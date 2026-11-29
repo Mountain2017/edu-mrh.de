@@ -6,19 +6,29 @@
 Das Spielerverzeichnis wird in Java gebaut, nach demselben Muster wie die Liste aus Station 1.4. \web{Station 2.2, Aufruf-Verfolger und Projekt Spielerverzeichnis}
 
 \begin{aufgabe}[Klassendiagramm]{1}
-\textbf{a)} Ergänze die Datentypen der Attribute und zeichne alle Vererbungspfeile ein.\par\vspace{1mm}
+\textbf{a)} Ergänze die Datentypen der Attribute und zeichne \textbf{alle Beziehungen} ein: Vererbung, Realisierung (implementiert) und Assoziationen mit Rollennamen (\code{d} steht jeweils für einen Parameter vom Typ \code{DatenElement}).\par\vspace{2mm}
 \centering
-\begin{tikzpicture}[font=\scriptsize]
-  \node[klasse,text width=3.5cm,anchor=north] (bb) at (2,0) {\textbf{Binaerbaum}\nodepart{second}- wurzel: \lsg[1.9cm]{BaumElement}\nodepart{third}+ einfuegen(d): boolean\\+ suchen(d): DatenElement};
-  \node[klasse,text width=3.8cm,anchor=north] (be) at (7.6,0) {\centering{\tiny«abstract»}\\\textit{\textbf{BaumElement}}\nodepart{second}\phantom{x}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
-  \node[klasse,text width=3.8cm,anchor=north] (de) at (13.4,0) {\centering{\tiny«interface»}\\\textbf{DatenElement}\nodepart{second}\phantom{x}\nodepart{third}+ gibSchluesselwert(): String\\+ istGleich(d): boolean\\+ istGroesserAls(d): boolean};
-  \node[klasse,text width=3.8cm,anchor=north] (kn) at (5.1,-2.6) {\textbf{Knoten}\nodepart{second}- daten: \lsg[2cm]{DatenElement}\\- links: \lsg[2cm]{BaumElement}\\- rechts: \lsg[2cm]{BaumElement}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
-  \node[klasse,text width=3.8cm,anchor=north] (ab) at (10.1,-2.6) {\textbf{Abschluss}\nodepart{second}\phantom{x}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
-  \node[klasse,text width=2.9cm,anchor=north] (sp) at (14.6,-2.6) {\textbf{Spieler}\nodepart{second}- name: String\\- level: int\nodepart{third}+ getLevel(): int\\…};
-  \node[font=\tiny,anchor=north west,text width=3.5cm] at (0.25,-2.7) {d steht jeweils für\\einen Parameter vom Typ\\DatenElement.};
-  \draw[implementiert] (sp.north) -- (sp.north |- de.south);
-  \draw[erbt,lsgbild] (kn.north) -- ++(0,0.3) -| ([xshift=-5mm]be.south);
-  \draw[erbt,lsgbild] (ab.north) -- ++(0,0.3) -| ([xshift=5mm]be.south);
+\begin{tikzpicture}[font=\scriptsize,rolle/.style={font=\scriptsize\ttfamily,inner sep=1.5pt}]
+  % Zeile 1
+  \node[klasse,text width=3.7cm,anchor=north west] (bb) at (0,0) {\textbf{Binaerbaum}\nodepart{second}- wurzel: \lsg[1.9cm]{BaumElement}\nodepart{third}+ einfuegen(d): boolean\\+ suchen(d): DatenElement};
+  \node[klasse,text width=4.1cm,anchor=north west] (be) at (5.6,0) {\centering{\tiny«abstract»}\\\textit{\textbf{BaumElement}}\nodepart{second}\phantom{x}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
+  \node[klasse,text width=4.1cm,anchor=north east] (de) at (17.0,0) {\centering{\tiny«interface»}\\\textbf{DatenElement}\nodepart{second}\phantom{x}\nodepart{third}+ gibSchluesselwert(): String\\+ istGleich(d): boolean\\+ istGroesserAls(d): boolean};
+  % Zeile 2
+  \node[klasse,text width=3.8cm,anchor=north west] (ab) at (0.6,-4.3) {\textbf{Abschluss}\nodepart{second}\phantom{x}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
+  \node[klasse,text width=3.8cm,anchor=north west] (kn) at (6.6,-4.3) {\textbf{Knoten}\nodepart{second}- daten: \lsg[2cm]{DatenElement}\\- links: \lsg[2cm]{BaumElement}\\- rechts: \lsg[2cm]{BaumElement}\nodepart{third}+ einfuegen(d): BaumElement\\+ suchen(d): DatenElement};
+  \node[klasse,text width=2.9cm,anchor=north east] (sp) at (17.0,-4.3) {\textbf{Spieler}\nodepart{second}- name: String\\- level: int\nodepart{third}+ getLevel(): int\\…};
+  \begin{scope}[lsgbild]
+    % Vererbung: gemeinsamer Stamm, ein Dreieck an BaumElement
+    \draw[thick] (ab.north) |- (7.1,-3.0) -- (7.1,0 |- kn.north);
+    \draw[erbt] (6.3,-3.0) -- (6.3,0 |- be.south);
+    % Realisierung
+    \draw[implementiert] (sp.north) -- (sp.north |- de.south);
+    % Assoziationen mit Rollennamen (am Ziel)
+    \draw[assoziation] (bb.east |- 0,-0.95) -- node[rolle,above,pos=0.5] {wurzel} (be.west |- 0,-0.95);
+    \draw[assoziation] (8.4,0 |- kn.north) -- node[rolle,left,pos=0.75] {links} (8.4,0 |- be.south);
+    \draw[assoziation] (9.3,0 |- kn.north) -- node[rolle,right,pos=0.75] {rechts} (9.3,0 |- be.south);
+    \draw[assoziation] (kn.east |- 0,-5.02) -| (11.3,-1.15) -- node[rolle,above,pos=0.45] {daten} (de.west |- 0,-1.15);
+  \end{scope}
 \end{tikzpicture}\par\vspace{1mm}
 \raggedright
 \textbf{b)} Warum haben \code{links} und \code{rechts} den Typ \code{BaumElement} und nicht \code{Knoten}?\par
@@ -35,13 +45,13 @@ Zeichne alle Verweise ein. Kein Verweis ist \code{null}!\par\vspace{1mm}
   \node[obj] (k2) at (2.2,-1.5) {k2: Knoten \nodepart{second} daten = Emil\\ links \quad rechts};
   \node[obj] (k3) at (6.8,-1.5) {k3: Knoten \nodepart{second} daten = Tara\\ links \quad rechts};
   \foreach \i/\x in {1/0.9,2/3.3,3/5.6,4/7.95} \node[aobj] (a\i) at (\x,-3) {a\i: Abschluss};
-  \draw[lsgzeiger] (v.east) -- (k1.west);
-  \draw[lsgzeiger] ([xshift=-4mm]k1.south) -- (k2.north);
-  \draw[lsgzeiger] ([xshift=4mm]k1.south) -- (k3.north);
-  \draw[lsgzeiger] ([xshift=-4mm]k2.south) -- (a1.north);
-  \draw[lsgzeiger] ([xshift=4mm]k2.south) -- (a2.north);
-  \draw[lsgzeiger] ([xshift=-4mm]k3.south) -- (a3.north);
-  \draw[lsgzeiger] ([xshift=4mm]k3.south) -- (a4.north);
+  \draw[zeiger,lsgbild] (v.east) -- (k1.west);
+  \draw[zeiger,lsgbild] ([xshift=-4mm]k1.south) -- (k2.north);
+  \draw[zeiger,lsgbild] ([xshift=4mm]k1.south) -- (k3.north);
+  \draw[zeiger,lsgbild] ([xshift=-4mm]k2.south) -- (a1.north);
+  \draw[zeiger,lsgbild] ([xshift=4mm]k2.south) -- (a2.north);
+  \draw[zeiger,lsgbild] ([xshift=-4mm]k3.south) -- (a3.north);
+  \draw[zeiger,lsgbild] ([xshift=4mm]k3.south) -- (a4.north);
 \end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.35\linewidth}
@@ -104,7 +114,7 @@ Emil.einfuegen(Lou) & \lsgtext{Knoten Emil} & \schreibzeile\lsgtext{\code{links}
 \lsgtext{Abschluss.einfuegen(Lou)} & \lsgtext{neuer Knoten Lou} & \schreibzeile\lsgtext{\code{rechts} von Kai: Jetzt hängt Lou im Baum!} \\\hline
 \end{tabularx}}\par\vspace{1mm}
 \begin{lueckentext}
-\textbf{b)} Wirklich verändert wird der Baum nur von \lsgrest{Kai, der die Antwort des Abschlusses (Knoten Lou) einträgt.}
+\textbf{b)} Wirklich verändert wird der Baum nur von \lsgrest{Kai: Er trägt den neuen Knoten Lou als rechts ein.}
 \end{lueckentext}
 \end{aufgabe}
 
