@@ -1,0 +1,147 @@
+name: Cache-Regel für gemeinsame Dateien (.htaccess)
+
+# Alle Seiten laden dieselben zentralen Dateien (embed/style.css, embed/script.js,
+# controls.js, sidebar-anker.js …). Ohne Cache-Control-Header behalten Browser sie
+# heuristisch tagelang, Design-Änderungen kommen dann verspätet an.
+# Dieser Workflow setzt für genau diese Dateien "Cache-Control: no-cache": Der Browser
+# fragt bei jedem Seitenaufruf kurz nach (ETag) und bekommt meist nur "304 Not Modified".
+#
+# Auf dem Server liegen bereits /.htaccess und /embed/.htaccess (nicht im Repo, u. a.
+# CORS-Freigabe für /embed/). Deshalb wird NICHT überschrieben, sondern:
+#   herunterladen → eigenen Block zwischen den Markern ersetzen/anhängen → hochladen
+#   → live prüfen → bei Fehler Original zurückspielen.
+# Der Inhalt der Dateien wird nie ins Log geschrieben (Repo und Logs sind öffentlich).
+# Idempotent: erneutes Ausführen ersetzt nur den eigenen Block.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - '.github/workflows/cache-regeln.yml'
+
+jobs:
+  cache-regeln:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      SITE: https://edu-mrh.de
+    steps:
+      - name: Blöcke schreiben
+        run: |
+          mkdir -p arbeit
+          # Root: gemeinsame Skripte im Seitenstamm (gilt per Vererbung auch in Unterordnern)
+          cat > arbeit/block-root <<'EOF'
+          # BEGIN edu-mrh Cache-Regel (verwaltet von .github/workflows/cache-regeln.yml – nicht von Hand ändern)
+          <IfModule mod_headers.c>
+              <FilesMatch "^(style\.css|script\.js|controls\.js|sidebar-anker\.js|zwei-klick\.js|mobileMenu\.js|baseScript\.js)$">
+                  Header set Cache-Control "no-cache"
+              </FilesMatch>
+          </IfModule>
+          # END edu-mrh Cache-Regel
+          EOF
+          # /embed/: das gemeinsame Design
+          cat > arbeit/block-embed <<'EOF'
+          # BEGIN edu-mrh Cache-Regel (verwaltet von .github/workflows/cache-regeln.yml – nicht von Hand ändern)
+          <IfModule mod_headers.c>
+              <FilesMatch "^(style\.css|script\.js|baseScript\.js)$">
+                  Header set Cache-Control "no-cache"
+              </FilesMatch>
+          </IfModule>
+          # END edu-mrh Cache-Regel
+          EOF
+
+      - name: Ausgangszustand prüfen (Seite muss vorher funktionieren)
+        run: |
+          code() { curl -s -o /dev/null -m 20 -w '%{http_code}' "$1"; }
+          test "$(code $SITE/)" = 200
+          test "$(code $SITE/embed/style.css)" = 200
+          test "$(code $SITE/controls.js)" = 200
+          code $SITE/checks/auswertung/auswertung.html > arbeit/checks-vorher
+          echo "checks/auswertung vorher: $(cat arbeit/checks-vorher)"
+          curl -sI -m 20 $SITE/embed/style.css | grep -i '^access-control-allow-origin' > arbeit/cors-vorher || true
+          echo "CORS vorher: $(cat arbeit/cors-vorher | tr -d '\r')"
+
+      - name: .htaccess-Dateien ergänzen
+        run: |
+          set -u
+          ftp() { # ftp <curl-Argumente> – erst mit Zertifikatsprüfung, sonst wie FTP-Deploy-Action (security: loose)
+            curl -sS --ssl-reqd --ftp-create-dirs -m 60 --user "$FTP_USERNAME:$FTP_PASSWORD" "$@" && return 0
+            rc=$?
+            if [ $rc -eq 60 ] || [ $rc -eq 51 ] || [ $rc -eq 35 ]; then
+              echo "TLS-Prüfung fehlgeschlagen ($rc), wiederhole ohne Zertifikatsprüfung"
+              curl -sS --ssl-reqd --ftp-create-dirs -m 60 --insecure --user "$FTP_USERNAME:$FTP_PASSWORD" "$@"
+              return $?
+            fi
+            return $rc
+          }
+          for ziel in root embed; do
+            if [ $ziel = root ]; then pfad=".htaccess"; else pfad="embed/.htaccess"; fi
+            set +e
+            ftp "ftp://$FTP_SERVER/$pfad" -o arbeit/$ziel.alt
+            rc=$?
+            set -e
+            if [ $rc -eq 0 ]; then
+              echo "$pfad vorhanden ($(wc -l < arbeit/$ziel.alt) Zeilen), wird ergänzt"
+              touch arbeit/$ziel.war-da
+            elif [ $rc -eq 78 ]; then
+              echo "$pfad nicht vorhanden, wird angelegt"
+              : > arbeit/$ziel.alt
+            else
+              echo "::error::Download von $pfad fehlgeschlagen (curl $rc) – breche ab, nichts geändert"
+              exit 1
+            fi
+            # eigenen alten Block entfernen, neuen anhängen
+            # (Leerzeilen am Ende weg, dann genau eine Leerzeile + Block → wiederholbar ohne Änderung)
+            sed '/^# BEGIN edu-mrh Cache-Regel/,/^# END edu-mrh Cache-Regel/d' arbeit/$ziel.alt \
+              | awk '{z[NR]=$0} NF{l=NR} END{for(i=1;i<=l;i++)print z[i]}' > arbeit/$ziel.neu
+            if [ -s arbeit/$ziel.neu ]; then echo >> arbeit/$ziel.neu; fi
+            cat arbeit/block-$ziel >> arbeit/$ziel.neu
+            # Sicherheitsnetz: alle alten Zeilen außer dem eigenen Block müssen erhalten sein
+            sed '/^# BEGIN edu-mrh Cache-Regel/,/^# END edu-mrh Cache-Regel/d' arbeit/$ziel.alt | grep -v '^\s*$' > arbeit/a || true
+            sed '/^# BEGIN edu-mrh Cache-Regel/,/^# END edu-mrh Cache-Regel/d' arbeit/$ziel.neu | grep -v '^\s*$' > arbeit/b || true
+            cmp -s arbeit/a arbeit/b || { echo "::error::Zusammenführen von $pfad hätte bestehende Regeln verändert – Abbruch"; exit 1; }
+            if cmp -s arbeit/$ziel.alt arbeit/$ziel.neu; then
+              echo "$pfad ist schon aktuell"
+            else
+              ftp -T arbeit/$ziel.neu "ftp://$FTP_SERVER/$pfad"
+              touch arbeit/$ziel.hochgeladen
+              echo "$pfad hochgeladen ($(wc -l < arbeit/$ziel.neu) Zeilen)"
+            fi
+          done
+
+      - name: Live prüfen, bei Fehler zurückrollen
+        if: always()
+        run: |
+          code() { curl -s -o /dev/null -m 20 -w '%{http_code}' "$1"; }
+          sleep 3
+          fehler=""
+          [ "$(code $SITE/)" = 200 ] || fehler="$fehler Startseite"
+          [ "$(code $SITE/embed/style.css)" = 200 ] || fehler="$fehler embed/style.css"
+          [ "$(code $SITE/controls.js)" = 200 ] || fehler="$fehler controls.js"
+          [ "$(code $SITE/checks/auswertung/auswertung.html)" = "$(cat arbeit/checks-vorher)" ] || fehler="$fehler checks-Schutz"
+          curl -sI -m 20 $SITE/embed/style.css | grep -i '^access-control-allow-origin' > arbeit/cors-nachher || true
+          cmp -s arbeit/cors-vorher arbeit/cors-nachher || fehler="$fehler CORS"
+          curl -sI -m 20 $SITE/embed/style.css | grep -qi '^cache-control:.*no-cache' || fehler="$fehler Header-embed"
+          curl -sI -m 20 $SITE/controls.js | grep -qi '^cache-control:.*no-cache' || fehler="$fehler Header-root"
+          if [ -z "$fehler" ]; then
+            echo "Alles in Ordnung:"
+            curl -sI -m 20 $SITE/embed/style.css | grep -i -E '^(cache-control|access-control-allow-origin|etag)'
+            curl -sI -m 20 $SITE/controls.js | grep -i '^cache-control'
+            exit 0
+          fi
+          echo "::error::Prüfung fehlgeschlagen:$fehler – spiele Originale zurück"
+          for ziel in root embed; do
+            if [ $ziel = root ]; then pfad=".htaccess"; else pfad="embed/.htaccess"; fi
+            [ -f arbeit/$ziel.hochgeladen ] || continue
+            if [ -f arbeit/$ziel.war-da ]; then
+              curl -sS --ssl-reqd -k -m 60 --user "$FTP_USERNAME:$FTP_PASSWORD" -T arbeit/$ziel.alt "ftp://$FTP_SERVER/$pfad" && echo "$pfad zurückgespielt"
+            else
+              curl -sS --ssl-reqd -k -m 60 --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/" -Q "DELE $pfad" -o /dev/null && echo "$pfad entfernt"
+            fi
+          done
+          sleep 3
+          echo "Nach Rücknahme: Startseite $(code $SITE/), embed/style.css $(code $SITE/embed/style.css)"
+          exit 1

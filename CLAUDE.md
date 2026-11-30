@@ -354,7 +354,9 @@ Wo was liegt (Stand 2026-10). `→ AB` = LaTeX-Arbeitsblätter in `arbeitsblaett
 maschinenlesbarer TDM-Vorbehalt, dazu `.well-known/tdmrep.json`), `Online-IDE API-Documentation.txt`, `.github/workflows/`
 (FTPS-Deploy aller versionierten Dateien inkl. `.md`, Online-IDE, SQL-IDE, Snap!, Pyodide;
 `deploy-embed-basis.yml` kopiert Root-`style.css`/`script.js` nach `/embed/`, die Quelle des
-gemeinsamen Designs ist also die Root-Datei).
+gemeinsamen Designs ist also die Root-Datei; `cache-regeln.yml` ergänzt in den Server-Dateien `/.htaccess` und `/embed/.htaccess`
+(liegen nicht im Repo, nie überschreiben) einen markierten Block `Cache-Control: no-cache` für die gemeinsamen
+Dateien, damit Design-Änderungen sofort ankommen).
 
 **Informatik** (`informatik/informatik.html`)
 - 9: `9/online-ide-intro.html`
