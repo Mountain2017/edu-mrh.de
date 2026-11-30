@@ -19,7 +19,7 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   Abschnitten (Tab-Modus) und schluckt alle anderen `#`-Klicks.
 - **Fertige Einzeldateien von Kolleg:innen** (z. B. Trainer von Peter Sobek) mit
   `python3 tools/fremdseite-einbinden.py QUELLE ZIEL --titel … --autor … --uebersicht <themenseite>.html
-  [--nachweis "Illustrationen erstellt mit Canva"]` anbinden (Kopfleiste, Fußzeile mit Urhebervermerk,
+  [--nachweis "Illustrationen erstellt mit Canva"] [--css "Layout-Korrekturen"]` anbinden (Kopfleiste, Fußzeile mit Urhebervermerk,
   controls.js, Titel) und prüfen; `--pruefen DATEI…` meldet nur (fremde Ladevorgänge = Fehler, Exit 1).
   Danach von Hand: Themenseite, Karte, `LICENSE.md`, Inhaltsindex; Bildlizenzen und Schulbuchtexte prüfen.
 - Neue Seiten auf der Fachseite (`<fach>/<fach>.html`) als Karte verlinken;
@@ -344,7 +344,7 @@ Wo was liegt (Stand 2026-10). `→ AB` = LaTeX-Arbeitsblätter in `arbeitsblaett
 
 **Gerüst**: `index.html` (Startseite), `checks/auswertung/` (Auswertung aller Online-Checks), `style.css`, `script.js`, `controls.js`,
 `sidebar-anker.js`, `mobileMenu.js`, `baseScript.js`, `templates/`,
-`tools/` (Geheim-Ordner verknüpfen, `fremdseite-einbinden.py`), `geheim/` (nur lokal, s. o.),
+`tools/` (Geheim-Ordner verknüpfen, `fremdseite-einbinden.py`, `lernsequenz-seitenleiste.py`), `geheim/` (nur lokal, s. o.),
 `contribute.html`, `impressum.html`, `datenschutz.html`, `LICENSE.md`, `robots.txt` (sperrt nur KI-Trainings-Crawler,
 maschinenlesbarer TDM-Vorbehalt, dazu `.well-known/tdmrep.json`), `Online-IDE API-Documentation.txt`, `.github/workflows/`
 (FTPS-Deploy aller versionierten Dateien inkl. `.md`, Online-IDE, SQL-IDE, Snap!, Pyodide;
@@ -483,7 +483,7 @@ Spiele-Station `#play`: Branch Blitz, Who's who, Nachfolge, Bill Quest, Rollensp
 `/checks/auswertung/`; → AB `ws-w1` bis `ws-w7`, eigene Vorlage; Modulübersicht ganz unten
 auf `w-seminar-time.html#materials`)
 
-**Weitere Fächer**: `mathe/` (12: Exponential-/ln-Funktion, Umkehrfunktion),
+**Weitere Fächer**: `mathe/` (12: Exponential-/ln-Funktion, Umkehrfunktion; Lerneinheiten von Angelika Wehle, als Einzeldateien mit `fremdseite-einbinden.py` übernommen, ohne Rahmenseite direkt auf `mathe.html` verlinkt: 8 `8/schnittpunkte-gleichungen/` (Teil 1 Schnittpunkte, Teil 2 grafisch lösen, Reiter-Logik der Seite), 12 `12/funktionenscharen/` (Ertragsgesetz; eingebunden mit `--css` gegen zu breite Tabellen auf dem Handy, beim Neu-Einbinden die Regeln aus dem Kopfblock wieder mitgeben; Fortschritt in `localStorage 'duenger-lerneinheit-v1'`); je eine Variante `*-seitenleiste.html` mit Seitenleiste im edu-mrh-Stil, erzeugt aus der eingebundenen Datei (bei neuer Fassung der Autorin erst einbinden, dann `python3 tools/lernsequenz-seitenleiste.py`; Seitenleisten-Blöcke zwischen `<!-- Seitenleiste (Variante) -->`)),
 `physik/` (9 Energie-Trainer `9/energie/` (Rahmenseite `energie.html` + `energie-trainer.html`), 9 Arbeit-Trainer `9/arbeit/` (Rahmenseite `arbeit.html` + `arbeit-trainer.html`, Kronen-Puzzle, Illustrationen mit Canva erstellt und eingebettet), 10 Berlinfahrt-Lernpfad, 11 Federpendel + Protokoll, 11 Spezielle Relativitätstheorie (siehe unten), 11 Gravitations-Trainer `11/gravitation/` (Rahmenseite `gravitation.html` + `gravitation-trainer.html`), 12 Lorentzkraft; die drei Trainer sind von Peter Sobek, als Einzeldateien übernommen – Urheberangabe in Kopf, Fußzeile und PDF-Zusammenfassung erhalten; Veröffentlichung mit seiner Genehmigung (Stand 2026-11), Vermerk in den Fußzeilen),
 `franzoesisch/` (8 Québec), `Latein/` (nur Fachseite, im Aufbau), `psychologie/` (Grawe),
 `Stadtrallye/` (Triest), `lernen-lernen/` (Modulreihe „Fit für die Qualifikationsphase“: `lerntest/index.html` = Lerntest Modul I, `methodenkoffer/methodenkoffer.html` = Methodenkoffer Modul III; nur über QR-Codes im Schülerheft erreichbar, URLs nicht ändern; Schrift lokal in `lernen-lernen/fonts/`).

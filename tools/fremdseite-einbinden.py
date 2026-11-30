@@ -12,7 +12,7 @@ Einbinden (prüft danach automatisch):
         --uebersicht arbeit.html \\
         [--beschreibung "Physik 9 (Gymnasium Bayern): …"] \\
         [--nachweis "Illustrationen erstellt mit Canva"] \\
-        [--icon ⚛️] [--jahr 2026]
+        [--icon ⚛️] [--jahr 2026] [--css "CSS-Regeln"]
 
 Was das Einbinden macht (idempotent: erneutes Ausführen ersetzt die eigenen
 Blöcke, die zwischen <!-- edu-mrh:… --> … <!-- /edu-mrh:… --> stehen):
@@ -23,6 +23,8 @@ Blöcke, die zwischen <!-- edu-mrh:… --> … <!-- /edu-mrh:… --> stehen):
     Nachweis und Links vor dem letzten </body>
   * <script defer src="https://edu-mrh.de/controls.js"> vor </body>
   * Kopf- und Fußzeile werden beim Drucken ausgeblendet
+  * --css: kleine Korrekturen am Layout der Seite (z. B. zu breite Tabellen auf
+    dem Handy), landen im Kopfblock und überstehen erneutes Einbinden
 
 Was das Prüfen meldet (data:-URIs werden vorher ausgeblendet):
   FEHLER  – Laden von fremden Servern (http(s)://, //host in src/href/url(),
@@ -193,7 +195,7 @@ CSS = """<style>
 .edumrh-nav{background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);position:relative;z-index:10}
 .edumrh-nav .em-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.2}
 .edumrh-nav .em-brand{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#3b82f6}
-.edumrh-nav .em-brand a{text-decoration:none;font-size:28px}
+.edumrh-nav .em-brand a{text-decoration:none;font-size:28px;color:inherit;padding:0;background:none}
 .edumrh-nav .em-links{display:flex;gap:10px;flex-wrap:wrap}
 .edumrh-nav .em-links a{display:inline-flex;align-items:center;padding:7px 16px;border:2px solid #3b82f6;border-radius:8px;color:#3b82f6;background:transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background .15s,color .15s}
 .edumrh-nav .em-links a:hover{background:#3b82f6;color:#fff}
@@ -226,6 +228,8 @@ def einbinden(a):
         t = re.sub(r"</head>", f"<title>{e(titel)}</title>\n</head>", t, count=1, flags=re.I)
 
     kopf = [CSS]
+    if a.css:
+        kopf.append(f"<style>/* Anpassung für edu-mrh.de (--css) */\n{a.css}\n</style>")
     if a.beschreibung:
         t = re.sub(r"\s*<meta[^>]+name\s*=\s*[\"']description[\"'][^>]*>", "", t, count=1, flags=re.I)
         kopf.insert(0, f'<meta name="description" content="{e(a.beschreibung)}">')
@@ -283,6 +287,7 @@ def main():
     p.add_argument("--nachweis", help='Bild-/Quellennachweis für die Fußzeile, z. B. "Illustrationen erstellt mit Canva"')
     p.add_argument("--icon", default="⚛️")
     p.add_argument("--jahr", default=str(date.today().year))
+    p.add_argument("--css", help="zusätzliche CSS-Regeln für die Seite (Layout-Korrekturen)")
     a = p.parse_args()
 
     if a.pruefen:

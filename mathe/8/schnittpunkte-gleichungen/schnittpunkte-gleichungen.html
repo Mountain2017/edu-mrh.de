@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnittpunkte und lineare Gleichungen | Mathematik – edu-mrh.de</title>
+<style>
+:root{
+  --ink:#1d2a3a; --muted:#5b6b7f; --bg:#f3f6fa; --card:#ffffff;
+  --primary:#1f5f8b; --primary-2:#2f7fb5; --primary-soft:#e6f0f8;
+  --accent:#e07a2e; --accent-soft:#fdf0e5;
+  --green:#2e8b57; --green-soft:#e6f5ec; --red:#c0392b; --red-soft:#fbeaea;
+  --yellow:#f2b705; --line:#dbe3ec;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:14px; --shadow:0 2px 10px rgba(29,42,58,.08),0 1px 2px rgba(29,42,58,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.25;margin:0 0 .5em}
+h1{font-size:1.9rem} h2{font-size:1.55rem;color:var(--primary)} h3{font-size:1.2rem}
+p{margin:.4em 0 .8em}
+header.top{background:linear-gradient(135deg,var(--primary),#174766);color:#fff;padding:22px 20px 18px}
+header.top .wrap{max-width:980px;margin:0 auto}
+header.top .kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+header.top h1{margin:.15em 0 .1em;color:#fff}
+header.top p{margin:0;opacity:.9}
+
+/* Tabs */
+nav.tabbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+nav.tabbar .wrap{max-width:980px;margin:0 auto;display:flex;overflow-x:auto;scrollbar-width:none}
+nav.tabbar .wrap::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:0;background:none;font:600 .95rem var(--sans);color:var(--muted);padding:14px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.tab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:.8rem}
+.tab:hover{color:var(--primary)}
+.tab[aria-selected="true"]{color:var(--primary);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"] .num{background:var(--primary);color:#fff}
+
+main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.panel{display:none;animation:fade .25s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin:0 0 20px}
+.card.intro{border-left:5px solid var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.card{padding:16px}body{font-size:16px}h1{font-size:1.5rem}}
+
+.m{font-family:var(--serif);font-style:italic}
+.mr{font-family:var(--serif)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-family:var(--serif);margin:0 3px;line-height:1.15}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.frac>span:last-child{padding:0 3px}
+.hl{background:var(--accent-soft);color:#9a4a10;padding:0 4px;border-radius:4px;font-weight:600}
+.hlb{background:var(--primary-soft);color:var(--primary);padding:0 4px;border-radius:4px;font-weight:600}
+
+/* controls */
+.control{margin:12px 0}
+.control label{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem;margin-bottom:4px}
+.control output{font-family:var(--serif);color:var(--primary);font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.check{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer;font-size:.95rem}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.btn{font:600 .95rem var(--sans);border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--primary);color:#fff;transition:.15s}
+.btn:hover{background:var(--primary-2)}
+.btn.ghost{background:var(--primary-soft);color:var(--primary)}
+.btn.ghost:hover{background:#d6e6f3}
+.btn.accent{background:var(--accent)}
+.btn.accent:hover{background:#c96a22}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+canvas.plot{width:100%;display:block;border-radius:10px;background:#fff;border:1px solid var(--line);touch-action:pan-y}
+
+/* Taxi */
+.taxi-stage{background:linear-gradient(#eaf3fb,#fff);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.meter{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.meter .disp{flex:1 1 140px;background:#16212e;color:#7ef0a6;border-radius:10px;padding:10px 14px;font-family:"Courier New",monospace}
+.meter .disp small{display:block;color:#9fb3c8;font-family:var(--sans);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.meter .disp b{font-size:1.6rem}
+.meter .disp.b{color:#ffc58f}
+
+details.reveal{background:var(--primary-soft);border-radius:10px;padding:10px 14px;margin:10px 0}
+details.reveal summary{cursor:pointer;font-weight:600;color:var(--primary)}
+details.reveal[open] summary{margin-bottom:6px}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table.wt{border-collapse:collapse;margin:10px 0;min-width:420px}
+table.wt th,table.wt td{border:1px solid var(--line);padding:6px 8px;text-align:center;min-width:64px}
+table.wt th{background:var(--primary-soft);font-family:var(--serif)}
+table.wt input{width:64px;padding:6px;border:2px solid var(--line);border-radius:8px;text-align:center;font:1rem var(--sans)}
+table.wt tr.diff td{border:0;color:var(--accent);font-weight:700;font-size:.9rem}
+
+input.ans{width:110px;padding:8px 10px;border:2px solid var(--line);border-radius:9px;font:1rem var(--sans);text-align:center;transition:.15s}
+input.ans:focus,table.wt input:focus{outline:none;border-color:var(--primary-2)}
+input.ok{border-color:var(--green)!important;background:var(--green-soft)}
+input.bad{border-color:var(--red)!important;background:var(--red-soft)}
+.fb{font-size:.9rem;margin-top:4px;min-height:1.2em}
+.fb.ok{color:var(--green)} .fb.bad{color:var(--red)}
+
+.steps{counter-reset:st;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:st;position:relative;padding:8px 10px 8px 44px;margin:6px 0;background:#f8fafc;border-radius:10px;border:1px solid #edf1f6}
+.steps li::before{content:counter(st);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.eq{font-family:var(--serif);font-size:1.08rem;display:block;margin:4px 0}
+.eq .op{color:var(--accent);font-family:var(--sans);font-size:.85rem;margin-left:10px;font-style:normal}
+
+.derive{display:grid;gap:12px}
+.derive .row{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #edf1f6}
+@media (max-width:600px){.derive .row{grid-template-columns:1fr}}
+.derive .lbl{font-weight:700;color:var(--muted);font-size:.9rem}
+.bigf{font-family:var(--serif);font-size:1.35rem}
+
+.infobox{border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.infobox.blue{background:var(--primary-soft);border-left-color:var(--primary)}
+.explain{font-size:.98rem}
+.explain p{margin:.3em 0}
+
+/* Hefteintrag */
+.heft{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:34px 30px 26px;position:relative;margin-top:18px}
+.heft .label{position:absolute;top:-14px;left:22px;background:var(--accent);color:#fff;font:700 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:4px}
+.heft h2{color:var(--ink);text-align:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.heft h3{color:var(--primary);margin-top:18px}
+.formula-box{border:2.5px solid var(--primary);border-radius:8px;padding:16px;margin:14px auto;text-align:center;max-width:560px;background:#fbfdff}
+.formula-box .main{font-family:var(--serif);font-size:1.7rem}
+.formula-box .sub{font-size:.92rem;color:var(--muted);margin-top:6px}
+.heft ol.merk{padding-left:0;list-style:none;counter-reset:mk}
+.heft ol.merk li{counter-increment:mk;position:relative;padding-left:40px;margin:10px 0}
+.heft ol.merk li::before{content:counter(mk) ".";position:absolute;left:4px;top:0;font:700 1.15rem var(--serif);color:var(--accent)}
+.heft-graph{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+@media (max-width:700px){.heft-graph{grid-template-columns:1fr}.heft{padding:30px 16px 20px}}
+.svg-graph{width:100%;height:auto;display:block;max-width:420px;margin:0 auto}
+
+/* Aufgaben */
+.task{position:relative}
+.task-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.task-head h3{margin:0}
+.badge{font:700 .75rem var(--sans);padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.badge.leicht{background:var(--green-soft);color:var(--green)}
+.badge.mittel{background:#fff4d6;color:#a87700}
+.badge.schwer{background:var(--red-soft);color:var(--red)}
+.badge.bsp{background:var(--primary-soft);color:var(--primary)}
+.fields{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
+.field label{display:block;font-size:.9rem;font-weight:600;margin-bottom:4px}
+.solution{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.solution.open{display:block;animation:fade .25s}
+.solved-tag{display:none;color:var(--green);font-weight:700;font-size:.9rem}
+.task.solved .solved-tag{display:inline}
+.task.solved{box-shadow:0 0 0 2px var(--green),var(--shadow)}
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.progress .bar{flex:1;height:10px;background:#e3e9f0;border-radius:6px;overflow:hidden}
+.progress .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#4fbf7f);transition:width .4s}
+.sub-q{margin:10px 0 2px;font-weight:600}
+.nextnav{display:flex;justify-content:space-between;margin-top:10px}
+.mini-graph{max-width:340px;margin:8px auto}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+
+@media print{
+  body{background:#fff;font-size:12pt}
+  header.top,nav.tabbar,.no-print,footer,.nextnav{display:none!important}
+  main{padding:0;max-width:none}
+  .panel{display:none!important}
+  .panel.active{display:block!important;animation:none}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .heft{border:2px solid #000;box-shadow:none}
+  .solution{display:block!important}
+}
+.verdict{margin-top:12px;padding:10px 14px;border-radius:10px;font-weight:600;text-align:center;background:#f3f6fa;transition:.2s}
+.verdict.eq{background:var(--green-soft);color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.dir-tag{display:inline-block;font:700 .75rem var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.cloze{display:grid;gap:8px;margin:10px 0}
+.cl-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;background:#f8fafc;border:1px solid #edf1f6;border-radius:10px}
+.cl-row .eq{margin:0;flex:0 0 auto;min-width:230px}
+.op2{color:var(--accent);font-weight:600;font-family:var(--serif)}
+input.ans.sm{width:72px;padding:5px 6px}
+.lt{color:var(--primary);font-weight:600}
+.rt{color:var(--accent);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.control.lc input{accent-color:var(--primary)}
+.control.rc input{accent-color:var(--accent)}
+.guided li{opacity:.35;transition:.25s}
+.guided li.on{opacity:1}
+.guided li.cur{border-color:var(--accent);background:var(--accent-soft)}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px;text-align:center;font-size:.92rem}
+.cases small{color:var(--muted)}
+.cases .svg-graph{max-width:170px}
+@media (max-width:600px){.cases{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+select.ans{width:auto;min-width:200px;text-align:left;background:#fff;font:1rem var(--sans);padding:8px 10px;border:2px solid var(--line);border-radius:9px}
+.task-graph{max-width:330px;margin:6px 0}
+.partbar{display:flex;gap:8px;padding:8px 12px 2px}
+.part{flex:1 1 0;min-width:150px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:600 .9rem var(--sans);color:var(--muted);cursor:pointer;text-align:left;transition:.15s}
+.part b{display:block;color:var(--accent);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em}
+.part:hover{border-color:var(--primary-2)}
+.part[aria-selected="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.btn.ghost.active-btn{background:var(--primary);color:#fff}
+.field .ans{display:block}
+.bank-wrap{position:sticky;top:var(--navh,110px);z-index:30;background:rgba(243,246,250,.96);backdrop-filter:blur(4px);padding:10px 4px 6px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:38px}
+.chip{padding:6px 12px;border-radius:999px;background:#fff;border:2px solid var(--primary);color:var(--primary);font:600 .95rem var(--sans);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:opacity .15s,background .15s}
+.chip:hover{background:var(--primary-soft)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.used{opacity:.22;pointer-events:none}
+.chip.ghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:grabbing;background:#fff}
+.gap{display:inline-block;min-width:7.5em;min-height:1.5em;vertical-align:baseline;border-bottom:2px dashed var(--primary-2);background:#f3f8fc;border-radius:4px 4px 0 0;padding:0 6px;text-align:center;cursor:pointer;color:var(--primary);font-weight:700;font-family:var(--sans);font-style:normal;transition:.15s}
+.gap.filled{border-bottom-style:solid;background:var(--primary-soft)}
+.gap.hover{background:var(--accent-soft);border-color:var(--accent)}
+.gap.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.gap.bad{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.gap.empty{background:#fff6e0;border-color:var(--yellow)}
+.heft.picking .gap:not(.filled){outline:2px dashed var(--accent);outline-offset:1px}
+@media print{.bank-wrap{position:static;background:#fff;border:1px solid #999;padding:6px}.chip{border-color:#555;color:#000;opacity:1!important}.gap{background:none;border-bottom:1.5px solid #000;color:#000}.gap.ok,.gap.bad{color:#000;background:none}}
+a.heftlink{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+</style>
+<!-- edu-mrh:kopf -->
+<link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+<meta name="description" content="Mathematik 8 (Gymnasium Bayern): Lerneinheit von Angelika Wehle – Schnittpunkte zweier Geraden berechnen und lineare Gleichungen grafisch lösen, mit Erarbeitung, Hefteintrag, Beispielen und Übungen mit Rückmeldung.">
+<style>
+.edumrh-nav{background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);position:relative;z-index:10}
+.edumrh-nav .em-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.2}
+.edumrh-nav .em-brand{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#3b82f6}
+.edumrh-nav .em-brand a{text-decoration:none;font-size:28px;color:inherit;padding:0;background:none}
+.edumrh-nav .em-links{display:flex;gap:10px;flex-wrap:wrap}
+.edumrh-nav .em-links a{display:inline-flex;align-items:center;padding:7px 16px;border:2px solid #3b82f6;border-radius:8px;color:#3b82f6;background:transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background .15s,color .15s}
+.edumrh-nav .em-links a:hover{background:#3b82f6;color:#fff}
+.edumrh-credit{max-width:1180px;margin:28px auto 16px;padding:0 16px;text-align:center;font:13px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5d6370}
+.edumrh-credit a{color:#1864ab;white-space:nowrap}
+@media (max-width:560px){.edumrh-nav .em-brand .t{display:none}.edumrh-nav .em-links{gap:6px}.edumrh-nav .em-links a{padding:6px 10px;font-size:13px}}
+@media print{.edumrh-nav,.edumrh-credit{display:none !important}}
+</style>
+<!-- /edu-mrh:kopf -->
+</head>
+<body>
+<!-- edu-mrh:nav -->
+<nav class="edumrh-nav" aria-label="edu-mrh Navigation"><div class="em-in">
+  <div class="em-brand"><a href="https://edu-mrh.de/" title="Startseite edu-mrh.de">∑</a><span class="t">edu-mrh Mathematik</span></div>
+  <div class="em-links">
+    <a href="../../mathe.html#jahrgang-8">Übersicht</a>
+    <a href="https://edu-mrh.de/impressum.html">Impressum</a>
+    <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a>
+  </div>
+</div></nav>
+<!-- /edu-mrh:nav -->
+<div id="jsWarn" style="background:#c0392b;color:#fff;padding:14px 18px;font:600 16px/1.5 system-ui,sans-serif;text-align:center">
+⚠ Die interaktiven Teile dieser Seite laufen in dieser Ansicht nicht (z.&nbsp;B. in der Vorschau von Teams oder einer Datei-App).<br>
+Bitte öffne die Datei in einem Browser: Safari, Chrome oder Edge.</div>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Mathematik · Jahrgangsstufe 8 · Gymnasium Bayern</div>
+    <h1>Schnittpunkte und lineare Gleichungen</h1>
+    <p>Teil 1: Schnittpunkte berechnen · Teil 2: Gleichungen grafisch lösen <span style="opacity:.7;font-size:.85em">· Version 3</span></p>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Kapitel">
+  <div class="wrap partbar" role="tablist" aria-label="Teil">
+    <button class="part" data-part="1" aria-selected="true"><b>Teil 1</b> Schnittpunkte berechnen</button>
+    <button class="part" data-part="2" aria-selected="false"><b>Teil 2</b> Gleichungen grafisch lösen</button>
+  </div>
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="0"><span class="num">1</span>Einstieg</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="1"><span class="num">2</span>Erarbeitung</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="2"><span class="num">3</span>Hefteintrag</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="3"><span class="num">4</span>Beispielaufgaben</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="4"><span class="num">5</span>Übungsaufgaben</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- =================================================================== -->
+<!-- ========================== TEIL 1 ================================== -->
+<!-- =================================================================== -->
+
+<!-- ============ 1.1 EINSTIEG ============ -->
+<section class="panel active" id="p1-0" role="tabpanel">
+  <div class="card intro">
+    <span class="dir-tag">Teil 1 · Einstieg</span>
+    <h2>Welches Taxi ist günstiger?</h2>
+    <p>Nach dem Konzert fährt kein Bus mehr. Ihr teilt euch ein Taxi, das spart Geld und CO₂ im Vergleich zu mehreren Elterntaxis. Vor der Halle stehen zwei Anbieter:</p>
+    <p><span class="hlb">Taxi Mond: 3,50 € Grundgebühr + 2,00 € pro km</span> &nbsp; <span class="hl">Taxi Stern: 6,00 € Grundgebühr + 1,50 € pro km</span></p>
+    <p>Lineare Funktionen kennst du schon. Beide Preise lassen sich also durch eine Gerade darstellen. Neu ist die Frage: <b>Bei welcher Strecke kosten beide Taxis gleich viel?</b> Verschiebe den Regler und finde es heraus.</p>
+  </div>
+
+  <div class="card">
+    <div class="taxi-stage">
+      <svg viewBox="0 0 600 190" width="100%" aria-label="Zwei Taxis auf einer Straße">
+        <rect x="0" y="62" width="600" height="128" fill="#4a5563"/>
+        <g id="dashes"></g><g id="kmMarks"></g>
+        <g id="taxiA"></g>
+        <g id="taxiB"></g>
+      </svg>
+    </div>
+    <div class="control">
+      <label for="kmSlider"><span>Gefahrene Strecke <span class="m">x</span></span> <output id="kmOut">0 km</output></label>
+      <input type="range" id="kmSlider" min="0" max="10" step="0.5" value="0">
+    </div>
+    <div class="meter">
+      <div class="disp"><small>Taxi Mond</small><b id="priceA">3,50 €</b></div>
+      <div class="disp b"><small>Taxi Stern</small><b id="priceB">6,00 €</b></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <canvas class="plot" id="plotTaxi" style="margin-top:10px"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Entdecke den Zusammenhang</h3>
+    <p>Bearbeite die Fragen zuerst selbst im Heft. Decke dann die Antwort auf.</p>
+    <details class="reveal"><summary>1. Gib für beide Taxis die Funktionsgleichung an (<span class="m">x</span>: Strecke in km, <span class="m">y</span>: Preis in €).</summary>
+      Taxi Mond: <span class="mr"><span class="m">y</span> = 2<span class="m">x</span> + 3,5</span> &nbsp;·&nbsp; Taxi Stern: <span class="mr"><span class="m">y</span> = 1,5<span class="m">x</span> + 6</span></details>
+    <details class="reveal"><summary>2. Bestimme mit dem Regler die Strecke, bei der beide Taxis gleich viel kosten.</summary>
+      Bei <b>5 km</b> zeigen beide Taxameter <b>13,50 €</b>. Bei kürzeren Strecken ist Taxi Mond günstiger, bei längeren Strecken Taxi Stern.</details>
+    <details class="reveal"><summary>3. Beschreibe, woran du diese Stelle im Diagramm erkennst.</summary>
+      Die beiden Geraden <b>schneiden sich</b> im Punkt S(5 | 13,5). Im Schnittpunkt haben beide Funktionen an derselben Stelle <span class="m">x</span> denselben Wert <span class="m">y</span>.</details>
+    <details class="reveal"><summary>4. Stelle eine Gleichung auf, deren Lösung genau diese Strecke ist.</summary>
+      „Preis Mond = Preis Stern“: <span class="mr">2<span class="m">x</span> + 3,5 = 1,5<span class="m">x</span> + 6</span>. Wie du diese Gleichung ohne Ausprobieren löst, erarbeitest du im nächsten Reiter.</details>
+  </div>
+  <div class="nextnav no-print"><span></span><button class="btn" data-go="1">Weiter zur Erarbeitung →</button></div>
+</section>
+
+<!-- ============ 1.2 ERARBEITUNG ============ -->
+<section class="panel" id="p1-1" role="tabpanel">
+  <div class="card">
+    <span class="dir-tag">Schritt 1</span>
+    <h2>Den Schnittpunkt berechnen</h2>
+    <p>Im Schnittpunkt S der beiden Taxi-Geraden gilt: <b>gleiche Strecke <span class="m">x</span>, gleicher Preis <span class="m">y</span></b>. Deshalb setzt du die beiden Funktionsterme gleich und erhältst eine <b>lineare Gleichung</b>.</p>
+    <div class="infobox blue" style="text-align:center;font-family:var(--serif);font-size:1.15rem">
+      <span class="m">f</span>(<span class="m">x</span>) = <span class="m">g</span>(<span class="m">x</span>) &nbsp;&nbsp;⇒&nbsp;&nbsp; 2<span class="m">x</span> + 3,5 = 1,5<span class="m">x</span> + 6
+    </div>
+    <p>Löse die Gleichung Schritt für Schritt. Fülle die Lücken aus und klicke auf „Überprüfen“.</p>
+    <div class="cloze" id="cloze1">
+      <div class="cl-row"><span class="eq">2<span class="m">x</span> + 3,5 = 1,5<span class="m">x</span> + 6</span><span class="op2">| − 1,5<span class="m">x</span></span></div>
+      <div class="cl-row"><span class="eq"><input class="ans sm" data-a="0.5" data-h="2x − 1,5x = ?" aria-label="Koeffizient"> <span class="m">x</span> + 3,5 = 6</span><span class="op2">| − 3,5</span></div>
+      <div class="cl-row"><span class="eq">0,5<span class="m">x</span> = <input class="ans sm" data-a="2.5" data-h="6 − 3,5 = ?" aria-label="rechte Seite"></span><span class="op2">| : 0,5</span></div>
+      <div class="cl-row"><span class="eq"><span class="m">x</span> = <input class="ans sm" data-a="5" data-h="Teilen durch 0,5 heißt verdoppeln." aria-label="x"></span></div>
+      <div class="cl-row"><span class="eq"><span class="m">y</span>-Koordinate: <span class="m">y</span> = 2 · 5 + 3,5 = <input class="ans sm" data-a="13.5" data-h="Setze x = 5 in eine der beiden Gleichungen ein." aria-label="y"></span></div>
+    </div>
+    <div class="fb" id="cloze1Fb"></div>
+    <div class="btn-row no-print"><button class="btn" data-cloze="cloze1">Überprüfen</button></div>
+    <div class="grid2" style="margin-top:14px">
+      <canvas class="plot" id="plotS"></canvas>
+      <div class="infobox" id="cloze1After" style="display:none;align-self:center">
+        <b>Ergebnis:</b> Die Gleichung hat die Lösung <span class="mr"><span class="m">x</span> = 5</span>, also <span class="mr">L = {5}</span>.<br><br>
+        Der Schnittpunkt ist <b>S(5 | 13,5)</b>: Bei 5 km kosten beide Taxis 13,50 €.<br><br>
+        <b>Merke:</b> Die <b>Lösung der Gleichung</b> ist die <b><span class="m">x</span>-Koordinate</b> des Schnittpunkts. Die <span class="m">y</span>-Koordinate erhältst du durch Einsetzen.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="dir-tag">Schritt 2</span>
+    <h2>Gibt es immer genau einen Schnittpunkt?</h2>
+    <p>Vergleiche Taxi Mond (<span class="mr"><span class="m">y</span> = 2<span class="m">x</span> + 3,5</span>) mit anderen Anbietern. Wähle einen Anbieter aus und beobachte Rechnung und Graph.</p>
+    <div class="btn-row no-print" id="rivalBtns">
+      <button class="btn ghost" data-rival="0">Taxi Stern: 6,00 € + 1,50 €/km</button>
+      <button class="btn ghost" data-rival="1">Taxi Sonne: 5,00 € + 2,00 €/km</button>
+      <button class="btn ghost" data-rival="2">Taxi Komet: 3,50 € + 2,00 €/km</button>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <ol class="steps" id="rivalSteps"></ol>
+        <div class="explain" id="rivalText"></div>
+      </div>
+      <canvas class="plot" id="plotRival"></canvas>
+    </div>
+    <details class="reveal"><summary>Erläutere, woran du schon an den Funktionsgleichungen erkennst, wie viele Schnittpunkte es gibt.</summary>
+      Entscheidend sind die <b>Steigungen</b>. Sind sie verschieden, schneiden sich die Geraden in genau einem Punkt. Sind sie gleich, sind die Geraden parallel. Dann entscheidet der <span class="m">y</span>-Achsenabschnitt: verschieden → kein Schnittpunkt, gleich → dieselbe Gerade.</details>
+  </div>
+
+  <div class="card">
+    <span class="dir-tag">Schritt 3</span>
+    <h2>Entdecke: Zwei Geraden und ihr Schnittpunkt</h2>
+    <p>Stelle mit den Reglern die Geraden <span class="lt"><span class="m">f</span>: <span class="m">y</span> = <span class="m">m</span><sub>1</sub><span class="m">x</span> + <span class="m">t</span><sub>1</sub></span> und <span class="rt"><span class="m">g</span>: <span class="m">y</span> = <span class="m">m</span><sub>2</sub><span class="m">x</span> + <span class="m">t</span><sub>2</sub></span> ein. Die Rechnung zum Schnittpunkt passt sich an.</p>
+    <div class="grid2" id="ex1"></div>
+  </div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="0">← Einstieg</button><button class="btn" data-go="2">Weiter zum Hefteintrag →</button></div>
+</section>
+
+<!-- ============ 1.3 HEFTEINTRAG ============ -->
+<section class="panel" id="p1-2" role="tabpanel">
+  <div class="card no-print">
+    <p style="margin:0"><b>So geht's:</b> Ziehe die Begriffe in die passenden Lücken. Auf dem Tablet kannst du auch zuerst einen Begriff und dann eine Lücke antippen. Tippe eine gefüllte Lücke an, um den Begriff zurückzulegen. Achtung: Es sind auch Begriffe dabei, die du nicht brauchst.</p>
+  </div>
+  <div class="bank-wrap">
+    <div class="bank" id="bank1"></div>
+    <div class="btn-row no-print" style="margin-top:6px">
+      <button class="btn" data-hc="check" data-n="1">Überprüfen</button>
+      <button class="btn ghost" data-hc="solve" data-n="1">Lösung zeigen</button>
+      <button class="btn ghost" data-hc="reset" data-n="1">Zurücksetzen</button>
+      <button class="btn ghost" onclick="window.print()">🖨 Drucken</button>
+    </div>
+    <div class="fb" id="heftFb1"></div>
+  </div>
+  <div class="heft" id="heft1" data-extra="Nullstelle|senkrecht|Ursprung">
+    <span class="label">Hefteintrag</span>
+    <h2>Schnittpunkt zweier Geraden berechnen</h2>
+
+    <h3>Zusammenhang</h3>
+    <p>Im Schnittpunkt S(<span class="m">x</span><sub>S</sub> | <span class="m">y</span><sub>S</sub>) der Graphen zweier linearer Funktionen <span class="m">f</span> und <span class="m">g</span> haben beide Funktionen an derselben Stelle denselben <span class="gap" data-a="Funktionswert"></span>. Deshalb ist <span class="m">x</span><sub>S</sub> die <span class="gap" data-a="Lösung"></span> der Gleichung <span class="mr"><span class="m">f</span>(<span class="m">x</span>) = <span class="m">g</span>(<span class="m">x</span>)</span>.</p>
+
+    <div class="formula-box">
+      <div class="main" style="font-size:1.45rem"><span class="m">f</span>(<span class="m">x</span>) = <span class="m">g</span>(<span class="m">x</span>)</div>
+      <div class="sub">Funktionsterme gleichsetzen → Gleichung lösen → <span class="m">x</span><sub>S</sub> einsetzen → <span class="m">y</span><sub>S</sub></div>
+    </div>
+
+    <h3>Merksätze</h3>
+    <div class="heft-graph">
+      <ol class="merk">
+        <li><b>Gleichsetzen:</b> Um den Schnittpunkt zu berechnen, setzt du die beiden <span class="gap" data-a="Funktionsterme"></span> gleich.</li>
+        <li><b>Lösen:</b> Die Gleichung löst du mit <span class="gap" data-a="Äquivalenzumformungen"></span>. Die Lösung ist die <span class="gap" data-a="x-Koordinate"></span> des Schnittpunkts.</li>
+        <li><b>Einsetzen:</b> Die <span class="gap" data-a="y-Koordinate"></span> erhältst du, indem du <span class="m">x</span><sub>S</sub> in einen der beiden Funktionsterme einsetzt. Mit dem anderen Term machst du die <span class="gap" data-a="Probe"></span>.</li>
+        <li><b>Anzahl der Lösungen:</b> Verschiedene <span class="gap" data-a="Steigungen"></span>: genau ein Schnittpunkt, genau eine Lösung. Gleiche Steigung, verschiedene <span class="m">y</span>-Achsenabschnitte: Beim Umformen entsteht eine <span class="gap" data-a="falsche Aussage"></span> (z.&nbsp;B. 3,5 = 5), die Geraden sind <span class="gap" data-a="parallel"></span>, L = { }. Gleiche Geraden: Es entsteht eine <span class="gap" data-a="wahre Aussage"></span> (z.&nbsp;B. 3,5 = 3,5), L = ℚ.</li>
+      </ol>
+      <div>
+        <div id="heftSvg1"></div>
+        <p style="text-align:center;font-size:.85rem;color:var(--muted);margin:4px 0 0">Schnittpunkt der Geraden <span class="mr"><span class="m">y</span> = 0,5<span class="m">x</span> + 1</span> und <span class="mr"><span class="m">y</span> = −<span class="m">x</span> + 4</span></p>
+      </div>
+    </div>
+
+    <div class="cases">
+      <div><div id="case1"></div><b>genau eine Lösung</b><br><small>Steigungen verschieden</small></div>
+      <div><div id="case2"></div><b>keine Lösung</b><br><small>parallel, L = { }</small></div>
+      <div><div id="case3"></div><b>unendlich viele</b><br><small>identisch, L = ℚ</small></div>
+    </div>
+
+    <h3>Beispiel</h3>
+    <p class="mr" style="line-height:2">0,5<span class="m">x</span> + 1 = −<span class="m">x</span> + 4 &nbsp;| + <span class="m">x</span> &nbsp;⇒&nbsp; 1,5<span class="m">x</span> + 1 = 4 &nbsp;| − 1 &nbsp;⇒&nbsp; 1,5<span class="m">x</span> = 3 &nbsp;| : 1,5 &nbsp;⇒&nbsp; <span class="m">x</span> = 2 &nbsp;⇒&nbsp; L = {2}<br>
+    <span style="font-family:var(--sans)">Einsetzen:</span> <span class="m">y</span> = 0,5 · 2 + 1 = 2 &nbsp;⇒&nbsp; <span style="font-family:var(--sans)">Schnittpunkt</span> S(2 | 2)</p>
+  </div>
+  <div class="nextnav no-print" style="margin-top:20px"><button class="btn ghost" data-go="1">← Erarbeitung</button><button class="btn" data-go="3">Weiter zu den Beispielaufgaben →</button></div>
+</section>
+
+<!-- ============ 1.4 BEISPIELE ============ -->
+<section class="panel" id="p1-3" role="tabpanel">
+  <div class="card intro">
+    <h2>Beispielaufgaben zu Teil 1</h2>
+    <p>Versuche jede Aufgabe zuerst selbst auf einem Blatt. Wenn du nicht weiterkommst, lies im <a href="#" class="heftlink" data-go="2">Hefteintrag</a> nach. Vergleiche dann mit dem Lösungsweg. Die Aufgaben werden von oben nach unten anspruchsvoller.</p>
+  </div>
+  <div id="examples1"></div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="2">← Hefteintrag</button><button class="btn" data-go="4">Weiter zu den Übungen →</button></div>
+</section>
+
+<!-- ============ 1.5 ÜBUNGEN ============ -->
+<section class="panel" id="p1-4" role="tabpanel">
+  <div class="card intro">
+    <h2>Übungsaufgaben zu Teil 1</h2>
+    <p>Trage deine Ergebnisse ein und klicke auf „Überprüfen“ (oder drücke Enter). Dezimalzahlen kannst du mit Komma schreiben (z.&nbsp;B. <b>−0,5</b>), Brüche auch als <b>-1/2</b>.</p>
+    <div class="progress"><b id="progTxt1"></b><div class="bar"><span id="progBar1"></span></div></div>
+    <button class="btn ghost no-print" data-reset="1">Alle Eingaben zurücksetzen</button>
+  </div>
+  <div id="tasks1"></div>
+  <div class="card intro no-print" style="border-left-color:var(--green)">
+    <h3>Geschafft?</h3>
+    <p>Wenn du die Aufgaben sicher lösen kannst, geht es weiter mit Teil 2. Dort drehst du die Blickrichtung um: Du deutest eine Gleichung als zwei Geraden und löst sie grafisch.</p>
+    <button class="btn" data-gopart="2">Weiter zu Teil 2 →</button>
+  </div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="3">← Beispielaufgaben</button><span></span></div>
+</section>
+
+<!-- =================================================================== -->
+<!-- ========================== TEIL 2 ================================== -->
+<!-- =================================================================== -->
+
+<!-- ============ 2.1 EINSTIEG ============ -->
+<section class="panel" id="p2-0" role="tabpanel">
+  <div class="card intro">
+    <span class="dir-tag">Teil 2 · Einstieg</span>
+    <h2>Kann man eine Gleichung zeichnen?</h2>
+    <p>In Teil 1 hast du zu zwei Geraden eine Gleichung aufgestellt. Jetzt drehst du die Blickrichtung um: Gegeben ist nur eine Gleichung, ohne Geraden und ohne Sachzusammenhang:</p>
+    <div class="infobox blue" style="text-align:center;font-family:var(--serif);font-size:1.3rem">
+      <span class="lt">3<span class="m">x</span> − 1</span> = <span class="rt">−<span class="m">x</span> + 7</span>
+    </div>
+    <p>Setze mit dem Regler verschiedene Zahlen für <span class="m">x</span> ein. Beobachte die Werte der <span class="lt">linken</span> und der <span class="rt">rechten Seite</span>. Jedes Wertepaar wird als Punkt eingezeichnet.</p>
+  </div>
+
+  <div class="card">
+    <div class="control">
+      <label for="xSlider"><span>Eingesetzte Zahl <span class="m">x</span></span> <output id="xOut">0</output></label>
+      <input type="range" id="xSlider" min="-2" max="6" step="0.5" value="0">
+    </div>
+    <div class="meter">
+      <div class="disp" style="color:#8fc9f2"><small>Linke Seite 3x − 1</small><b id="lsOut"></b></div>
+      <div class="disp b"><small>Rechte Seite −x + 7</small><b id="rsOut"></b></div>
+    </div>
+    <div class="verdict" id="verdict2"></div>
+    <div class="btn-row no-print">
+      <label class="check"><input type="checkbox" id="showLines2"> Geraden durch die Punkte zeigen</label>
+      <button class="btn ghost" id="clearTrace">Punkte löschen</button>
+    </div>
+    <canvas class="plot" id="plotTrace" style="margin-top:10px"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Entdecke den Zusammenhang</h3>
+    <p>Bearbeite die Fragen zuerst selbst im Heft. Decke dann die Antwort auf.</p>
+    <details class="reveal"><summary>1. Gib die Zahl an, für die beide Seiten denselben Wert haben.</summary>
+      Für <b><span class="m">x</span> = 2</b> haben beide Seiten den Wert 5: 3 · 2 − 1 = 5 und −2 + 7 = 5. Also ist L = {2}.</details>
+    <details class="reveal"><summary>2. Beschreibe, wie die blauen und die orangen Punkte liegen.</summary>
+      Die blauen Punkte liegen auf einer Geraden, nämlich auf dem Graphen von <span class="mr"><span class="m">f</span>(<span class="m">x</span>) = 3<span class="m">x</span> − 1</span>. Die orangen Punkte liegen auf dem Graphen von <span class="mr"><span class="m">g</span>(<span class="m">x</span>) = −<span class="m">x</span> + 7</span>. <b>Jede Seite der Gleichung ist ein Funktionsterm.</b></details>
+    <details class="reveal"><summary>3. Erläutere, wo du die Lösung der Gleichung im Diagramm findest.</summary>
+      Dort, wo beide Seiten gleich groß sind, treffen sich die beiden Geraden: im <b>Schnittpunkt</b> S(2 | 5). Die Lösung ist seine <b><span class="m">x</span>-Koordinate</b> 2. Die 5 ist nur der gemeinsame Wert beider Seiten.</details>
+  </div>
+  <div class="nextnav no-print"><button class="btn ghost" data-gopart="1">← zurück zu Teil 1</button><button class="btn" data-go="1">Weiter zur Erarbeitung →</button></div>
+</section>
+
+<!-- ============ 2.2 ERARBEITUNG ============ -->
+<section class="panel" id="p2-1" role="tabpanel">
+  <div class="card">
+    <span class="dir-tag">Schritt 1</span>
+    <h2>Eine Gleichung grafisch lösen</h2>
+    <p>Du kannst <b>jede Seite einer Gleichung als Funktionsterm</b> deuten. Gehe die Schritte für <span class="mr"><span class="lt">3<span class="m">x</span> − 1</span> = <span class="rt">−<span class="m">x</span> + 7</span></span> der Reihe nach durch.</p>
+    <div class="grid2">
+      <div>
+        <ol class="steps guided" id="guided"></ol>
+        <div class="btn-row no-print">
+          <button class="btn ghost" id="gPrev">← Zurück</button>
+          <button class="btn" id="gNext">Nächster Schritt →</button>
+        </div>
+      </div>
+      <canvas class="plot" id="plotG"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="dir-tag">Schritt 2</span>
+    <h2>Grenzen des Ablesens</h2>
+    <p>Löse die Gleichung <span class="mr"><span class="lt">3<span class="m">x</span> − 1</span> = <span class="rt">−4<span class="m">x</span> + 2</span></span> grafisch. Lies die Lösung so genau wie möglich ab und trage sie ein.</p>
+    <div class="grid2">
+      <canvas class="plot" id="plotRead"></canvas>
+      <div>
+        <div class="field"><label for="readIn">Abgelesene Lösung <span class="m">x</span> ≈</label><input class="ans" id="readIn" inputmode="decimal"></div>
+        <div class="btn-row no-print"><button class="btn" id="readCheck">Probe machen</button></div>
+        <div class="explain" id="readOut"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="dir-tag">Schritt 3</span>
+    <h2>Entdecke: Gleichungen und ihre Geraden</h2>
+    <p>Stelle mit den Reglern eine Gleichung der Form <span class="mr"><span class="lt"><span class="m">a</span>·<span class="m">x</span> + <span class="m">b</span></span> = <span class="rt"><span class="m">c</span>·<span class="m">x</span> + <span class="m">d</span></span></span> ein. Die linke Seite wird zur blauen Geraden <span class="m">f</span>, die rechte Seite zur orangen Geraden <span class="m">g</span>.</p>
+    <div class="grid2" id="ex2"></div>
+    <details class="reveal"><summary>Erläutere, warum man die Gleichung <span class="mr">1,5<span class="m">x</span> − 3 = 0</span> mit einer einzigen Geraden lösen kann.</summary>
+      Die rechte Seite 0 gehört zur Geraden <span class="m">y</span> = 0, also zur <b><span class="m">x</span>-Achse</b>. Der Schnittpunkt mit der <span class="m">x</span>-Achse ist die <b>Nullstelle</b> von <span class="mr"><span class="m">f</span>(<span class="m">x</span>) = 1,5<span class="m">x</span> − 3</span>, hier <span class="m">x</span> = 2. Klicke auf „Rechte Seite 0“ und prüfe das.</details>
+    <details class="reveal"><summary>Erläutere, was die grüne Gerade <span class="m">h</span> mit der Lösung zu tun hat.</summary>
+      Bringst du alles auf eine Seite, entsteht <span class="mr"><span class="m">f</span>(<span class="m">x</span>) − <span class="m">g</span>(<span class="m">x</span>) = 0</span>. Die Lösung ist dann die <b>Nullstelle</b> von <span class="m">h</span>. Sie liegt immer genau unter bzw. über dem Schnittpunkt S.</details>
+  </div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="0">← Einstieg</button><button class="btn" data-go="2">Weiter zum Hefteintrag →</button></div>
+</section>
+
+<!-- ============ 2.3 HEFTEINTRAG ============ -->
+<section class="panel" id="p2-2" role="tabpanel">
+  <div class="card no-print">
+    <p style="margin:0"><b>So geht's:</b> Ziehe die Begriffe in die passenden Lücken. Auf dem Tablet kannst du auch zuerst einen Begriff und dann eine Lücke antippen. Tippe eine gefüllte Lücke an, um den Begriff zurückzulegen. Achtung: Es sind auch Begriffe dabei, die du nicht brauchst.</p>
+  </div>
+  <div class="bank-wrap">
+    <div class="bank" id="bank2"></div>
+    <div class="btn-row no-print" style="margin-top:6px">
+      <button class="btn" data-hc="check" data-n="2">Überprüfen</button>
+      <button class="btn ghost" data-hc="solve" data-n="2">Lösung zeigen</button>
+      <button class="btn ghost" data-hc="reset" data-n="2">Zurücksetzen</button>
+      <button class="btn ghost" onclick="window.print()">🖨 Drucken</button>
+    </div>
+    <div class="fb" id="heftFb2"></div>
+  </div>
+  <div class="heft" id="heft2" data-extra="y-Achse|Steigung|Ursprung">
+    <span class="label">Hefteintrag</span>
+    <h2>Lineare Gleichungen grafisch lösen</h2>
+
+    <h3>Grundidee</h3>
+    <p>Bei einer linearen Gleichung <span class="mr"><span class="m">a</span><span class="m">x</span> + <span class="m">b</span> = <span class="m">c</span><span class="m">x</span> + <span class="m">d</span></span> kann man jede Seite als Term einer <span class="gap" data-a="linearen Funktion"></span> auffassen. Die Lösung der Gleichung ist die <span class="m">x</span>-Koordinate des <span class="gap" data-a="Schnittpunkts"></span> der beiden Geraden.</p>
+
+    <div class="formula-box">
+      <div class="main" style="font-size:1.3rem"><span class="m">a</span><span class="m">x</span> + <span class="m">b</span> = <span class="m">c</span><span class="m">x</span> + <span class="m">d</span></div>
+      <div class="main" style="font-size:1.1rem;margin-top:6px">↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓</div>
+      <div class="main" style="font-size:1.3rem"><span class="m">f</span>(<span class="m">x</span>) = <span class="m">a</span><span class="m">x</span> + <span class="m">b</span> &nbsp;&nbsp; <span class="m">g</span>(<span class="m">x</span>) = <span class="m">c</span><span class="m">x</span> + <span class="m">d</span></div>
+    </div>
+
+    <h3>Merksätze</h3>
+    <div class="heft-graph">
+      <ol class="merk">
+        <li><b>Deuten:</b> Fasse die <span class="gap" data-a="linke Seite"></span> als Term von <span class="m">f</span> und die <span class="gap" data-a="rechte Seite"></span> als Term von <span class="m">g</span> auf.</li>
+        <li><b>Zeichnen und ablesen:</b> Zeichne beide Geraden in ein Koordinatensystem. Die <span class="gap" data-a="x-Koordinate"></span> des Schnittpunkts ist die Lösung. Die <span class="gap" data-a="y-Koordinate"></span> ist <b>nicht</b> die Lösung, sondern der gemeinsame Wert beider Seiten.</li>
+        <li><b>Probe:</b> Abgelesene Werte sind oft nur <span class="gap" data-a="Näherungen"></span>. Überprüfe sie deshalb durch <span class="gap" data-a="Einsetzen"></span> oder rechne die Lösung exakt aus.</li>
+        <li><b>Sonderfall 0:</b> Steht auf einer Seite 0, gehört dazu die <span class="gap" data-a="x-Achse"></span>. Die Lösung ist dann die <span class="gap" data-a="Nullstelle"></span> der anderen Geraden.</li>
+      </ol>
+      <div>
+        <div id="heftSvg2"></div>
+        <p style="text-align:center;font-size:.85rem;color:var(--muted);margin:4px 0 0">Gleichung <span class="mr">3<span class="m">x</span> − 1 = −<span class="m">x</span> + 7</span> grafisch gelöst: L = {2}</p>
+      </div>
+    </div>
+  </div>
+  <div class="nextnav no-print" style="margin-top:20px"><button class="btn ghost" data-go="1">← Erarbeitung</button><button class="btn" data-go="3">Weiter zu den Beispielaufgaben →</button></div>
+</section>
+
+<!-- ============ 2.4 BEISPIELE ============ -->
+<section class="panel" id="p2-3" role="tabpanel">
+  <div class="card intro">
+    <h2>Beispielaufgaben zu Teil 2</h2>
+    <p>Versuche jede Aufgabe zuerst selbst auf einem Blatt. Wenn du nicht weiterkommst, lies im <a href="#" class="heftlink" data-go="2">Hefteintrag</a> nach. Vergleiche dann mit dem Lösungsweg. Die Aufgaben werden von oben nach unten anspruchsvoller.</p>
+  </div>
+  <div id="examples2"></div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="2">← Hefteintrag</button><button class="btn" data-go="4">Weiter zu den Übungen →</button></div>
+</section>
+
+<!-- ============ 2.5 ÜBUNGEN ============ -->
+<section class="panel" id="p2-4" role="tabpanel">
+  <div class="card intro">
+    <h2>Übungsaufgaben zu Teil 2</h2>
+    <p>Trage deine Ergebnisse ein und klicke auf „Überprüfen“ (oder drücke Enter). Dezimalzahlen kannst du mit Komma schreiben (z.&nbsp;B. <b>−0,5</b>), Brüche auch als <b>-1/2</b>.</p>
+    <div class="progress"><b id="progTxt2"></b><div class="bar"><span id="progBar2"></span></div></div>
+    <button class="btn ghost no-print" data-reset="2">Alle Eingaben zurücksetzen</button>
+  </div>
+  <div id="tasks2"></div>
+  <div class="nextnav no-print"><button class="btn ghost" data-go="3">← Beispielaufgaben</button><span></span></div>
+</section>
+
+</main>
+<footer>Lerneinheit „Schnittpunkte und lineare Gleichungen“ · Mathematik 8 · orientiert am LehrplanPLUS Gymnasium Bayern · <b>Version 3 (27.11.2026)</b></footer>
+
+<script>
+/* ---------- Hilfsfunktionen ---------- */
+const $ = s => document.querySelector(s);
+function fmt(n, d=2){
+  if (Math.abs(n) < 1e-9) n = 0;
+  return n.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-', '−');
+}
+function eur(n){ return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; }
+function parseNum(s){
+  if (s == null) return null;
+  s = String(s).trim().replace(/\s+/g,'').replace(/−|–/g,'-').replace(/,/g,'.');
+  if (s === '') return null;
+  const fr = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if (fr){ const d = parseFloat(fr[2]); return d === 0 ? null : parseFloat(fr[1]) / d; }
+  if (!/^[-+]?\d*\.?\d+$/.test(s)) return null;
+  return parseFloat(s);
+}
+function term(m, t, v='x'){
+  let s = '';
+  if (m === 0) return fmt(t);
+  if (m === 1) s += v; else if (m === -1) s += '−' + v; else s += fmt(m) + v;
+  if (t > 0) s += ' + ' + fmt(t); else if (t < 0) s += ' − ' + fmt(-t);
+  return s;
+}
+function eqString(m, t, v='x'){ return 'y = ' + term(m, t, v); }
+
+/* ---------- Canvas-Plot ---------- */
+const plots = [];
+function createPlot(canvas, o, draw){
+  const P = { canvas, o, draw };
+  P.render = function(){
+    const w = canvas.getBoundingClientRect().width;
+    if (!w) return;
+    const h = Math.round(w * (o.aspect || 0.65));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    const pad = { l: o.padL || 40, r: 18, t: 18, b: o.padB || 34 };
+    const X = x => pad.l + (x - o.xmin) / (o.xmax - o.xmin) * (w - pad.l - pad.r);
+    const Y = y => h - pad.b - (y - o.ymin) / (o.ymax - o.ymin) * (h - pad.t - pad.b);
+    const g = { ctx, X, Y, w, h, pad, o };
+    drawGrid(g); draw(g);
+  };
+  plots.push(P);
+  return P;
+}
+function drawGrid(g){
+  const { ctx, X, Y, o } = g;
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.lineWidth = 1;
+  // Gitter
+  ctx.strokeStyle = '#eef2f7';
+  for (let x = Math.ceil(o.xmin / o.xstep) * o.xstep; x <= o.xmax + 1e-9; x += o.xstep){ ctx.beginPath(); ctx.moveTo(X(x), Y(o.ymin)); ctx.lineTo(X(x), Y(o.ymax)); ctx.stroke(); }
+  for (let y = Math.ceil(o.ymin / o.ystep) * o.ystep; y <= o.ymax + 1e-9; y += o.ystep){ ctx.beginPath(); ctx.moveTo(X(o.xmin), Y(y)); ctx.lineTo(X(o.xmax), Y(y)); ctx.stroke(); }
+  // Achsen
+  const ax = (o.ymin <= 0 && o.ymax >= 0) ? 0 : o.ymin;
+  const ay = (o.xmin <= 0 && o.xmax >= 0) ? 0 : o.xmin;
+  ctx.strokeStyle = '#1d2a3a'; ctx.fillStyle = '#1d2a3a'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(X(o.xmin), Y(ax)); ctx.lineTo(X(o.xmax) + 8, Y(ax)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(ay), Y(o.ymin)); ctx.lineTo(X(ay), Y(o.ymax) - 8); ctx.stroke();
+  // Pfeilspitzen
+  ctx.beginPath(); ctx.moveTo(X(o.xmax)+10, Y(ax)); ctx.lineTo(X(o.xmax)+2, Y(ax)-4); ctx.lineTo(X(o.xmax)+2, Y(ax)+4); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X(ay), Y(o.ymax)-10); ctx.lineTo(X(ay)-4, Y(o.ymax)-2); ctx.lineTo(X(ay)+4, Y(o.ymax)-2); ctx.fill();
+  // Beschriftung
+  ctx.fillStyle = '#5b6b7f';
+  const lx = o.xlab || o.xstep, ly = o.ylab || o.ystep;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let x = Math.ceil(o.xmin / lx) * lx; x <= o.xmax + 1e-9; x += lx){ if (Math.abs(x) < 1e-9 && ay === 0 && ax === 0) continue; ctx.fillText(fmt(x), X(x), Y(ax) + 5); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let y = Math.ceil(o.ymin / ly) * ly; y <= o.ymax + 1e-9; y += ly){ if (Math.abs(y) < 1e-9) { if (ax===0 && ay===0) ctx.fillText('0', X(ay) - 5, Y(0) + 9); continue; } ctx.fillText(fmt(y), X(ay) - 6, Y(y)); }
+  ctx.fillStyle = '#1d2a3a'; ctx.font = 'italic 14px Georgia, serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(o.xname || 'x', X(o.xmax) + 8, Y(ax) - 6);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yname || 'y', X(ay) + 8, Y(o.ymax) - 8);
+}
+function gLine(g, m, t, color, width=2.5, dash=[], x1, x2){
+  const { ctx, X, Y, o } = g;
+  x1 = (x1 === undefined) ? o.xmin : x1; x2 = (x2 === undefined) ? o.xmax : x2;
+  ctx.save(); ctx.beginPath(); ctx.rect(X(o.xmin), Y(o.ymax), X(o.xmax) - X(o.xmin), Y(o.ymin) - Y(o.ymax)); ctx.clip();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(X(x1), Y(m*x1 + t)); ctx.lineTo(X(x2), Y(m*x2 + t)); ctx.stroke(); ctx.restore();
+}
+function gSeg(g, x1, y1, x2, y2, color, width=2, dash=[]){
+  const { ctx, X, Y } = g; ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke(); ctx.restore();
+}
+function gPoint(g, x, y, color, r=5, label, pos='tr'){
+  const { ctx, X, Y, o } = g;
+  if (x < o.xmin - 1e-9 || x > o.xmax + 1e-9 || y < o.ymin - 1e-9 || y > o.ymax + 1e-9) return;
+  ctx.fillStyle = color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X(x), Y(y), r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  if (label){
+    ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = color;
+    ctx.textAlign = pos.includes('l') ? 'right' : 'left'; ctx.textBaseline = pos.includes('b') ? 'top' : 'bottom';
+    ctx.fillText(label, X(x) + (pos.includes('l') ? -8 : 8), Y(y) + (pos.includes('b') ? 6 : -6));
+  }
+}
+function gText(g, x, y, txt, color, align='left', font='bold 13px system-ui, sans-serif'){
+  const { ctx, X, Y } = g; ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(txt, X(x), Y(y));
+}
+
+/* ---------- SVG-Graph (statisch) ---------- */
+function svgGraph(o){
+  const u = o.u || 26, pad = 24;
+  const W = (o.xmax - o.xmin) * u + 2*pad, H = (o.ymax - o.ymin) * u + 2*pad;
+  const X = x => pad + (x - o.xmin) * u, Y = y => pad + (o.ymax - y) * u;
+  const id = 'c' + Math.random().toString(36).slice(2, 8);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="svg-graph" role="img" aria-label="${o.aria || 'Graph im Koordinatensystem'}" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<defs><clipPath id="${id}"><rect x="${X(o.xmin)}" y="${Y(o.ymax)}" width="${(o.xmax-o.xmin)*u}" height="${(o.ymax-o.ymin)*u}"/></clipPath></defs>`;
+  for (let x = o.xmin; x <= o.xmax; x++) s += `<line x1="${X(x)}" y1="${Y(o.ymin)}" x2="${X(x)}" y2="${Y(o.ymax)}" stroke="#e6ebf1" stroke-width="1"/>`;
+  for (let y = o.ymin; y <= o.ymax; y++) s += `<line x1="${X(o.xmin)}" y1="${Y(y)}" x2="${X(o.xmax)}" y2="${Y(y)}" stroke="#e6ebf1" stroke-width="1"/>`;
+  s += `<line x1="${X(o.xmin)}" y1="${Y(0)}" x2="${X(o.xmax)+12}" y2="${Y(0)}" stroke="#1d2a3a" stroke-width="1.5"/>`;
+  s += `<polygon points="${X(o.xmax)+16},${Y(0)} ${X(o.xmax)+7},${Y(0)-4} ${X(o.xmax)+7},${Y(0)+4}" fill="#1d2a3a"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(o.ymin)}" x2="${X(0)}" y2="${Y(o.ymax)-12}" stroke="#1d2a3a" stroke-width="1.5"/>`;
+  s += `<polygon points="${X(0)},${Y(o.ymax)-16} ${X(0)-4},${Y(o.ymax)-7} ${X(0)+4},${Y(o.ymax)-7}" fill="#1d2a3a"/>`;
+  s += `<text x="${X(o.xmax)+10}" y="${Y(0)-8}" font-family="Georgia,serif" font-style="italic" font-size="13">x</text>`;
+  s += `<text x="${X(0)+8}" y="${Y(o.ymax)-6}" font-family="Georgia,serif" font-style="italic" font-size="13">y</text>`;
+  if (!o.noLabels){
+  const st = o.step || 1;
+  for (let x = Math.ceil(o.xmin/st)*st; x <= o.xmax; x += st) if (x !== 0) s += `<text x="${X(x)}" y="${Y(0)+13}" font-size="9" fill="#5b6b7f" text-anchor="middle" font-family="Arial">${String(x).replace('-','−')}</text>`;
+  for (let y = Math.ceil(o.ymin/st)*st; y <= o.ymax; y += st) if (y !== 0) s += `<text x="${X(0)-5}" y="${Y(y)+3}" font-size="9" fill="#5b6b7f" text-anchor="end" font-family="Arial">${String(y).replace('-','−')}</text>`;
+  s += `<text x="${X(0)-5}" y="${Y(0)+12}" font-size="9" fill="#5b6b7f" text-anchor="end" font-family="Arial">0</text>`;
+  }
+  (o.lines || []).forEach(l => {
+    s += `<line x1="${X(o.xmin)}" y1="${Y(l.m*o.xmin + l.t)}" x2="${X(o.xmax)}" y2="${Y(l.m*o.xmax + l.t)}" stroke="${l.color}" stroke-width="2.4" ${l.dash ? 'stroke-dasharray="6 4"' : ''} clip-path="url(#${id})"/>`;
+    if (l.label) s += `<text x="${X(l.lx)}" y="${Y(l.m*l.lx + l.t) + (l.ldy || -8)}" font-family="Georgia,serif" font-style="italic" font-size="12" fill="${l.color}" text-anchor="middle">${l.label}</text>`;
+  });
+  (o.vlines || []).forEach(v => {
+    s += `<line x1="${X(v.x)}" y1="${Y(v.y)}" x2="${X(v.x)}" y2="${Y(0)}" stroke="#2e8b57" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    if (v.label) s += `<text x="${X(v.x)}" y="${Y(0) + (v.y >= 0 ? 24 : -8)}" font-size="11" font-family="Arial" font-weight="bold" fill="#2e8b57" text-anchor="middle">${v.label}</text>`;
+  });
+  if (o.hline) s += `<line x1="${X(o.xmin)}" y1="${Y(o.hline)}" x2="${X(o.xmax)}" y2="${Y(o.hline)}" stroke="#e07a2e" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  (o.tri || []).forEach(tr => {
+    const c = '#e07a2e';
+    s += `<path d="M${X(tr.x)} ${Y(tr.y)} H${X(tr.x+tr.dx)} V${Y(tr.y+tr.dy)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    s += `<text x="${X(tr.x+tr.dx/2)}" y="${Y(tr.y)+ (tr.dy>0 ? 13 : -5)}" font-size="11" fill="${c}" text-anchor="middle" font-family="Arial" font-weight="bold">${tr.lx}</text>`;
+    s += `<text x="${X(tr.x+tr.dx)+5}" y="${Y(tr.y+tr.dy/2)+4}" font-size="11" fill="${c}" font-family="Arial" font-weight="bold">${tr.ly}</text>`;
+  });
+  (o.points || []).forEach(p => {
+    s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${p.color || '#1d2a3a'}" stroke="#fff" stroke-width="1.5"/>`;
+    if (p.label) s += `<text x="${X(p.x)+(p.dx||6)}" y="${Y(p.y)+(p.dy||-7)}" font-size="11" font-family="Arial" font-weight="bold" fill="${p.color || '#1d2a3a'}" text-anchor="${p.anchor || 'start'}">${p.label}</text>`;
+  });
+  return s + '</svg>';
+}
+
+
+/* ================= Navigation (Teil + Reiter) ================= */
+let curPart = 1, curTab = 0;
+const tabs = document.querySelectorAll('.tab'), parts = document.querySelectorAll('.part');
+function render(){
+  parts.forEach(p => p.setAttribute('aria-selected', +p.dataset.part === curPart ? 'true' : 'false'));
+  tabs.forEach((t, k) => t.setAttribute('aria-selected', k === curTab ? 'true' : 'false'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `p${curPart}-${curTab}`));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  requestAnimationFrame(() => plots.forEach(p => p.render()));
+}
+function showTab(i){ curTab = i; render(); }
+function showPart(p){ curPart = p; curTab = 0; render(); }
+tabs.forEach(t => t.addEventListener('click', () => showTab(+t.dataset.tab)));
+parts.forEach(p => p.addEventListener('click', () => showPart(+p.dataset.part)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); showTab(+b.dataset.go); }));
+document.querySelectorAll('[data-gopart]').forEach(b => b.addEventListener('click', () => showPart(+b.dataset.gopart)));
+window.addEventListener('resize', () => plots.forEach(p => p.render()));
+
+const BLUE = '#1f5f8b', ORANGE = '#e07a2e', GREEN = '#2e8b57', INK = '#1d2a3a';
+const mi = s => s.replace(/(^|[^a-zA-ZäöüÄÖÜß])([a-z])(?![a-zA-ZäöüÄÖÜß])/g, '$1<span class="m">$2</span>');
+const M = s => `<span class="mr">${mi(s)}</span>`;
+const mini = (o, cls='mini-graph') => svgGraph(o).replace('class="svg-graph"', `class="svg-graph ${cls}"`);
+const EQ = (s, op) => `<span class="eq">${mi(s)}${op ? `<span class="op">| ${mi(op)}</span>` : ''}</span>`;
+
+/* ================= TEIL 1 · Einstieg: Taxis ================= */
+const fA = x => 2*x + 3.5, fB = x => 1.5*x + 6;
+function carSvg(body, sign){
+  return `<rect x="6" y="46" width="76" height="26" rx="8" fill="${body}"/>
+    <path d="M20 46 L30 28 L60 28 L70 46 Z" fill="${body}"/>
+    <path d="M26 45 L33 32 L44 32 L44 45 Z M48 45 L48 32 L58 32 L65 45 Z" fill="#cfe8f7"/>
+    <rect x="31" y="19" width="28" height="10" rx="2" fill="${INK}"/>
+    <text x="45" y="27" font-size="7" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">${sign}</text>
+    <rect x="78" y="52" width="5" height="6" rx="1" fill="#fff6c2"/>
+    <circle cx="24" cy="74" r="9" fill="#222"/><circle cx="24" cy="74" r="4" fill="#aaa"/>
+    <circle cx="64" cy="74" r="9" fill="#222"/><circle cx="64" cy="74" r="4" fill="#aaa"/>`;
+}
+$('#taxiA').innerHTML = carSvg(BLUE, 'MOND');
+$('#taxiB').innerHTML = carSvg(ORANGE, 'STERN');
+const kmPx = km => 100 + km * 45;
+(function initRoad(){
+  let d = '', k = '';
+  for (let x = 0; x < 600; x += 40) d += `<rect x="${x}" y="96" width="22" height="3" fill="#f1f1f1"/>`;
+  for (let km = 0; km <= 10; km++){ const px = kmPx(km); k += `<line x1="${px}" y1="176" x2="${px}" y2="188" stroke="#fff" stroke-width="2"/>${km % 5 === 0 ? `<text x="${px}" y="185" dx="4" fill="#fff" font-size="10" font-family="Arial">${km} km</text>` : ''}`; }
+  $('#dashes').innerHTML = d; $('#kmMarks').innerHTML = k;
+})();
+const plotTaxi = createPlot($('#plotTaxi'), { xmin:0, xmax:10, ymin:0, ymax:26, xstep:1, ystep:2, ylab:4, xname:'Strecke x in km', yname:'Preis y in €', aspect:0.6 }, g => {
+  const km = +$('#kmSlider').value;
+  gLine(g, 2, 3.5, BLUE, 2.5); gLine(g, 1.5, 6, ORANGE, 2.5);
+  gText(g, 9.9, fA(9.6) + 1.4, 'Mond', BLUE, 'right'); gText(g, 9.9, fB(9.6) - 1.6, 'Stern', ORANGE, 'right');
+  gSeg(g, km, 0, km, Math.max(fA(km), fB(km)), '#9aa8b8', 1.5, [4,4]);
+  gPoint(g, km, fA(km), BLUE, 6); gPoint(g, km, fB(km), ORANGE, 6);
+  if (Math.abs(fA(km) - fB(km)) < 1e-9) gPoint(g, km, fA(km), GREEN, 8, 'S(5 | 13,5)', 'tl');
+});
+function updTaxi(){
+  const km = +$('#kmSlider').value, a = fA(km), b = fB(km), v = $('#verdict');
+  $('#kmOut').textContent = fmt(km) + ' km';
+  $('#priceA').textContent = eur(a); $('#priceB').textContent = eur(b);
+  $('#taxiA').setAttribute('transform', `translate(${kmPx(km) - 84},8)`);
+  $('#taxiB').setAttribute('transform', `translate(${kmPx(km) - 84},80)`);
+  const eq = Math.abs(a - b) < 1e-9; v.classList.toggle('eq', eq);
+  v.textContent = eq ? '✓ Gleich teuer! Beide Taxis kosten ' + eur(a) + '.' : a < b ? 'Taxi Mond ist um ' + eur(b - a) + ' günstiger.' : 'Taxi Stern ist um ' + eur(a - b) + ' günstiger.';
+  plotTaxi.render();
+}
+$('#kmSlider').addEventListener('input', updTaxi);
+
+/* ================= TEIL 1 · Erarbeitung ================= */
+let cloze1Done = false;
+document.querySelectorAll('[data-cloze]').forEach(btn => btn.addEventListener('click', () => {
+  const id = btn.dataset.cloze, box = document.getElementById(id), fb = document.getElementById(id + 'Fb');
+  let ok = 0, n = 0, hint = '';
+  box.querySelectorAll('input').forEach(inp => {
+    n++; const v = parseNum(inp.value); inp.classList.remove('ok', 'bad');
+    if (v !== null && Math.abs(v - parseFloat(inp.dataset.a)) < 1e-6){ inp.classList.add('ok'); ok++; }
+    else { inp.classList.add('bad'); if (!hint) hint = 'Tipp zur ersten roten Lücke: ' + inp.dataset.h; }
+  });
+  if (ok === n){ fb.className = 'fb ok'; fb.textContent = '✓ Alles richtig gelöst!'; cloze1Done = true; $('#cloze1After').style.display = ''; plotS.render(); }
+  else { fb.className = 'fb bad'; fb.textContent = `${ok} von ${n} Lücken richtig. ${hint}`; }
+}));
+const plotS = createPlot($('#plotS'), { xmin:0, xmax:9, ymin:0, ymax:22, xstep:1, ystep:2, ylab:4, xname:'x in km', yname:'y in €', aspect:0.75 }, g => {
+  gLine(g, 2, 3.5, BLUE, 2.5); gLine(g, 1.5, 6, ORANGE, 2.5);
+  gText(g, 0.3, 21, 'f(x) = 2x + 3,5', BLUE); gText(g, 0.3, 19.2, 'g(x) = 1,5x + 6', ORANGE);
+  if (cloze1Done){
+    gSeg(g, 5, 13.5, 5, 0, GREEN, 2, [4,4]); gSeg(g, 5, 13.5, 0, 13.5, '#9aa8b8', 1.5, [4,4]);
+    gPoint(g, 5, 13.5, GREEN, 7, 'S(5 | 13,5)', 'tl'); gText(g, 5.2, 1, 'x = 5 (Lösung)', GREEN);
+  } else gText(g, 4.5, 2, 'Schnittpunkt S = ?', '#5b6b7f', 'center');
+});
+
+/* Sonderfälle: Konkurrenz-Taxis */
+const rivals = [
+  { name:'Taxi Stern', m:1.5, t:6 },
+  { name:'Taxi Sonne', m:2, t:5 },
+  { name:'Taxi Komet', m:2, t:3.5 }
+];
+let rival = 0;
+const plotRival = createPlot($('#plotRival'), { xmin:0, xmax:9, ymin:0, ymax:22, xstep:1, ystep:2, ylab:4, xname:'x in km', yname:'y in €', aspect:0.8 }, g => {
+  const r = rivals[rival];
+  if (rival === 2){ gLine(g, 2, 3.5, BLUE, 7); gLine(g, r.m, r.t, ORANGE, 2.5, [8,6]); }
+  else { gLine(g, 2, 3.5, BLUE, 2.5); gLine(g, r.m, r.t, ORANGE, 2.5); }
+  gText(g, 0.3, 21, 'Mond: y = 2x + 3,5', BLUE); gText(g, 0.3, 19.2, r.name.replace('Taxi ', '') + ': ' + eqString(r.m, r.t), ORANGE);
+  if (rival === 0) gPoint(g, 5, 13.5, GREEN, 7, 'S(5 | 13,5)', 'tl');
+});
+function updRival(){
+  const r = rivals[rival];
+  document.querySelectorAll('[data-rival]').forEach(b => b.classList.toggle('active-btn', +b.dataset.rival === rival));
+  const st = [EQ('2x + 3,5 = ' + term(r.m, r.t), '− ' + term(r.m, 0))];
+  let txt;
+  if (rival === 0){
+    st.push(EQ('0,5x + 3,5 = 6', '− 3,5'), EQ('0,5x = 2,5', ': 0,5'), EQ('x = 5') + ' ⇒ L = {5}');
+    txt = `<p>Die Steigungen 2 und 1,5 sind <b>verschieden</b>. Die Geraden schneiden sich in <b>genau einem Punkt</b>. Die Gleichung hat genau eine Lösung.</p>`;
+  } else if (rival === 1){
+    st.push(`<span class="eq">3,5 = 5 &nbsp;→ <b style="color:var(--red)">falsche Aussage</b></span>`);
+    txt = `<p>Das <span class="m">x</span> fällt beim Umformen weg und es bleibt eine <b>falsche Aussage</b>. Keine Zahl erfüllt die Gleichung: <b>L = { }</b>.</p><p>Im Graphen siehst du den Grund: Gleicher Kilometerpreis bedeutet <b>gleiche Steigung</b>. Die Geraden sind <b>parallel</b>, Taxi Sonne ist immer 1,50 € teurer.</p>`;
+  } else {
+    st.push(`<span class="eq">3,5 = 3,5 &nbsp;→ <b style="color:var(--green)">wahre Aussage</b></span>`);
+    txt = `<p>Das <span class="m">x</span> fällt weg und es bleibt eine <b>wahre Aussage</b>. Jede Zahl erfüllt die Gleichung: <b>L = ℚ</b>, unendlich viele Lösungen.</p><p>Im Graphen siehst du den Grund: Beide Taxis haben denselben Tarif, die Geraden sind <b>identisch</b>. Sie haben alle Punkte gemeinsam.</p>`;
+  }
+  $('#rivalSteps').innerHTML = st.map(s => `<li>${s}</li>`).join('');
+  $('#rivalText').innerHTML = txt;
+  plotRival.render();
+}
+document.querySelectorAll('[data-rival]').forEach(b => b.addEventListener('click', () => { rival = +b.dataset.rival; updRival(); }));
+
+/* ================= Explorer (Teil 1: zwei Geraden · Teil 2: Gleichung) ================= */
+function makeExplorer(id, cfg){
+  const root = $('#' + id), K = ['a','b','c','d'];
+  const names = cfg.mode === 'lines'
+    ? ['<span class="m">f</span>: Steigung <span class="m">m</span><sub>1</sub>', '<span class="m">t</span><sub>1</sub>', '<span class="m">g</span>: Steigung <span class="m">m</span><sub>2</sub>', '<span class="m">t</span><sub>2</sub>']
+    : ['Linke Seite: <span class="m">a</span>', '<span class="m">b</span>', 'Rechte Seite: <span class="m">c</span>', '<span class="m">d</span>'];
+  root.innerHTML = `<div>
+      <div class="two">${K.map((k, i) => `<div class="control ${i < 2 ? 'lc' : 'rc'}"><label for="${id}${k}"><span>${names[i]}</span><output id="${id}${k}O"></output></label>
+        <input type="range" id="${id}${k}" min="${i % 2 ? -8 : -3}" max="${i % 2 ? 8 : 3}" step="0.5" value="${cfg.init[i]}"></div>`).join('')}</div>
+      <div class="infobox blue" style="text-align:center;font-family:var(--serif);font-size:1.15rem" id="${id}Eq"></div>
+      <ol class="steps" id="${id}Steps"></ol>
+      <div class="explain" id="${id}Text"></div>
+      ${cfg.h ? `<label class="check"><input type="checkbox" id="${id}H"> Alles auf eine Seite bringen: <span class="mr"><span class="m">h</span>(<span class="m">x</span>) = <span class="m">f</span>(<span class="m">x</span>) − <span class="m">g</span>(<span class="m">x</span>)</span> zeigen</label>` : ''}
+      <div class="btn-row no-print">${cfg.presets.map(p => `<button class="btn ghost" data-v="${p[1]}">${p[0]}</button>`).join('')}</div>
+    </div><canvas class="plot" id="${id}Plot"></canvas>`;
+  const val = () => K.map(k => +$('#' + id + k).value);
+  const showH = () => cfg.h && $('#' + id + 'H').checked;
+  const plot = createPlot($('#' + id + 'Plot'), { xmin:-8, xmax:8, ymin:-8, ymax:8, xstep:1, ystep:1, xlab:2, ylab:2, aspect:1, padL:30 }, g => {
+    const [a, b, c, d] = val();
+    if (a === c && b === d){ gLine(g, a, b, BLUE, 7); gLine(g, c, d, ORANGE, 2.5, [8,6]); }
+    else { gLine(g, a, b, BLUE, 3); gLine(g, c, d, ORANGE, 3); }
+    if (showH()) gLine(g, a - c, b - d, GREEN, 2, [6,4]);
+    if (a !== c){
+      const x = (d - b) / (a - c), y = a*x + b;
+      if (Math.abs(x) <= 8){
+        if (showH()) gPoint(g, x, 0, GREEN, 5);
+        if (cfg.mode === 'eq') gSeg(g, x, y, x, 0, GREEN, 1.8, [4,4]);
+        gPoint(g, x, y, INK, 6, 'S(' + fmt(x) + ' | ' + fmt(y) + ')', y > 5 ? 'br' : 'tr');
+      }
+    }
+  });
+  function upd(){
+    const [a, b, c, d] = val();
+    K.forEach((k, i) => $('#' + id + k + 'O').textContent = fmt([a,b,c,d][i]));
+    const L = term(a, b), R = term(c, d), dA = a - c, dB = d - b;
+    $('#' + id + 'Eq').innerHTML = cfg.mode === 'lines'
+      ? `<span class="lt">${M('f: y = ' + L)}</span> &nbsp;&nbsp; <span class="rt">${M('g: y = ' + R)}</span><br><span style="font-size:.95rem">Gleichsetzen: ${M(L + ' = ' + R)}</span>`
+      : `<span class="lt">${mi(L)}</span> = <span class="rt">${mi(R)}</span>`;
+    const st = []; let txt = '';
+    if (c !== 0) st.push(EQ(L + ' = ' + R, c > 0 ? '− ' + term(c, 0) : '+ ' + term(-c, 0)));
+    if (dA !== 0){
+      if (b !== 0) st.push(EQ(term(dA, b) + ' = ' + fmt(d), b > 0 ? '− ' + fmt(b) : '+ ' + fmt(-b)));
+      if (dA !== 1) st.push(EQ(term(dA, 0) + ' = ' + fmt(dB), ': ' + (dA < 0 ? '(' + fmt(dA) + ')' : fmt(dA))));
+      const x = dB / dA, y = a*x + b;
+      st.push(`<span class="eq"><span class="m">x</span> = ${fmt(x, 3)} &nbsp;⇒&nbsp; L = {${fmt(x, 3)}}</span>`);
+      if (cfg.mode === 'lines') st.push(`Einsetzen: ${M('y = ' + fmt(y, 3))} ⇒ <b>S(${fmt(x,3)} | ${fmt(y,3)})</b>`);
+      txt = `<p>Die Steigungen sind verschieden: Die Geraden schneiden sich in <b>genau einem Punkt</b>. Die Gleichung hat <b>genau eine Lösung</b>.</p>`;
+      if (cfg.mode === 'eq' && Math.abs(x*2 - Math.round(x*2)) > 1e-9) txt += `<p class="hl" style="display:block;padding:6px 10px">Die Lösung kannst du im Graphen nur <b>ungefähr</b> ablesen. Hier hilft nur Rechnen.</p>`;
+      if (Math.abs(x) > 8) txt += `<p>Der Schnittpunkt liegt außerhalb des Bildausschnitts.</p>`;
+      if (cfg.mode === 'eq' && c === 0 && d === 0) txt += `<p>Die rechte Seite ist 0: <span class="m">g</span> ist die <span class="m">x</span>-Achse. Die Lösung ist die <b>Nullstelle</b> von <span class="m">f</span>.</p>`;
+      else if (cfg.mode === 'eq' && c === 0) txt += `<p>Die rechte Seite ist eine Zahl ohne <span class="m">x</span>: <span class="m">g</span> ist eine <b>waagrechte Gerade</b>.</p>`;
+    } else {
+      const wahr = b === d;
+      st.push(`<span class="eq">${fmt(b)} = ${fmt(d)} &nbsp;→ ${wahr ? 'wahre' : 'falsche'} Aussage</span>`);
+      txt = wahr
+        ? `<p>Die Geraden sind <b>identisch</b>. Jede Zahl erfüllt die Gleichung: <b>L = ℚ</b>.</p>`
+        : `<p>Gleiche Steigung, verschiedene <span class="m">y</span>-Achsenabschnitte: Die Geraden sind <b>parallel</b>. Es gibt <b>keine Lösung</b>: L = { }.</p>`;
+    }
+    if (showH()) txt += `<p style="color:${GREEN}">${M('h(x) = ' + term(dA, b - d))}: Die Nullstelle von <span class="m">h</span> liegt genau unter bzw. über S.</p>`;
+    $('#' + id + 'Steps').innerHTML = st.map(s => `<li>${s}</li>`).join('');
+    $('#' + id + 'Text').innerHTML = txt;
+    plot.render();
+  }
+  root.querySelectorAll('input').forEach(i => i.addEventListener('input', upd));
+  root.querySelectorAll('[data-v]').forEach(btn => btn.addEventListener('click', () => {
+    btn.dataset.v.split(',').forEach((v, i) => $('#' + id + K[i]).value = v); upd();
+  }));
+  upd();
+}
+makeExplorer('ex1', { mode:'lines', init:[0.5, 1, -1, 4], presets:[['Beispiel','0.5,1,-1,4'], ['Parallel','2,3.5,2,5'], ['Identisch','2,3.5,2,3.5'], ['Mit Ursprungsgerade','-1,6,2,0']] });
+
+/* ================= TEIL 2 · Einstieg: Werte einsetzen ================= */
+const lsF = x => 3*x - 1, rsF = x => -x + 7;
+let trace = new Set([0]);
+const plotTrace = createPlot($('#plotTrace'), { xmin:-2, xmax:4, ymin:-8, ymax:12, xstep:0.5, ystep:1, xlab:1, ylab:2, xname:'eingesetzte Zahl x', yname:'Wert', aspect:0.7 }, g => {
+  const x = +$('#xSlider').value;
+  if ($('#showLines2').checked){ gLine(g, 3, -1, BLUE, 2); gLine(g, -1, 7, ORANGE, 2); }
+  trace.forEach(v => { gPoint(g, v, lsF(v), BLUE, 4); gPoint(g, v, rsF(v), ORANGE, 4); });
+  gSeg(g, x, lsF(x), x, rsF(x), '#9aa8b8', 1.5, [4,4]);
+  gPoint(g, x, lsF(x), BLUE, 7); gPoint(g, x, rsF(x), ORANGE, 7);
+  if (lsF(x) === rsF(x)) gPoint(g, x, lsF(x), GREEN, 8, 'S(2 | 5)', 'tl');
+});
+function updTrace(){
+  const x = +$('#xSlider').value, l = lsF(x), r = rsF(x), v = $('#verdict2');
+  trace.add(x);
+  $('#xOut').textContent = fmt(x); $('#lsOut').textContent = fmt(l); $('#rsOut').textContent = fmt(r);
+  v.classList.toggle('eq', l === r);
+  v.textContent = l === r ? `✓ Beide Seiten haben den Wert ${fmt(l)}. x = ${fmt(x)} ist eine Lösung!` : l < r ? `Die linke Seite ist um ${fmt(r - l)} kleiner als die rechte.` : `Die linke Seite ist um ${fmt(l - r)} größer als die rechte.`;
+  plotTrace.render();
+}
+$('#xSlider').addEventListener('input', updTrace);
+$('#showLines2').addEventListener('input', () => plotTrace.render());
+$('#clearTrace').addEventListener('click', () => { trace = new Set(); updTrace(); });
+
+/* ================= TEIL 2 · Erarbeitung ================= */
+const gSteps = [
+  `Deute die <span class="lt">linke Seite</span> als Funktionsterm: ${M('f(x) = 3x − 1')}. Zeichne die Gerade: <span class="m">t</span> = −1, <span class="m">m</span> = 3.`,
+  `Deute die <span class="rt">rechte Seite</span> als Funktionsterm: ${M('g(x) = −x + 7')}. Zeichne auch diese Gerade: <span class="m">t</span> = 7, <span class="m">m</span> = −1.`,
+  `Markiere den Schnittpunkt S(2 | 5). Nur an dieser Stelle haben beide Seiten der Gleichung denselben Wert.`,
+  `Lies die <b><span class="m">x</span>-Koordinate</b> ab: <span class="m">x</span> = 2, also L = {2}. Achtung: Die <span class="m">y</span>-Koordinate 5 ist <b>nicht</b> die Lösung. Sie ist der gemeinsame Wert beider Seiten.`,
+  `Probe: linke Seite 3 · 2 − 1 = 5, rechte Seite −2 + 7 = 5 ✓`
+];
+let gs = 0;
+$('#guided').innerHTML = gSteps.map(s => `<li>${s}</li>`).join('');
+const plotG = createPlot($('#plotG'), { xmin:-2, xmax:6, ymin:-3, ymax:10, xstep:1, ystep:1, ylab:2, aspect:1 }, g => {
+  if (gs >= 1){ gLine(g, 3, -1, BLUE, 2.8); gText(g, 3.6, 9.3, 'f', BLUE, 'left', 'italic bold 16px Georgia'); gPoint(g, 0, -1, BLUE, 4); }
+  if (gs >= 2){ gLine(g, -1, 7, ORANGE, 2.8); gText(g, -1.2, 9.3, 'g', ORANGE, 'left', 'italic bold 16px Georgia'); gPoint(g, 0, 7, ORANGE, 4); }
+  if (gs >= 3) gPoint(g, 2, 5, GREEN, 7, 'S(2 | 5)', 'tr');
+  if (gs >= 4){ gSeg(g, 2, 5, 2, 0, GREEN, 2, [4,4]); gPoint(g, 2, 0, GREEN, 5); gText(g, 2.15, -0.8, 'x = 2', GREEN); }
+});
+function updGuided(){
+  document.querySelectorAll('#guided li').forEach((li, k) => { li.classList.toggle('on', k < gs); li.classList.toggle('cur', k === gs - 1); });
+  $('#gPrev').disabled = gs === 0; $('#gNext').disabled = gs === gSteps.length;
+  $('#gNext').textContent = gs === 0 ? 'Start →' : 'Nächster Schritt →';
+  plotG.render();
+}
+$('#gNext').addEventListener('click', () => { if (gs < gSteps.length){ gs++; updGuided(); } });
+$('#gPrev').addEventListener('click', () => { if (gs > 0){ gs--; updGuided(); } });
+
+/* Grenzen des Ablesens: 3x − 1 = −4x + 2 → x = 3/7 (periodisch) */
+const XR = 3/7, YR = 2/7;
+let readDone = false;
+const plotRead = createPlot($('#plotRead'), { xmin:-1, xmax:1.5, ymin:-3, ymax:4, xstep:0.25, ystep:0.5, xlab:0.5, ylab:1, aspect:1 }, g => {
+  gLine(g, 3, -1, BLUE, 2.6); gLine(g, -4, 2, ORANGE, 2.6);
+  gText(g, 1.5, 3.4, 'f', BLUE, 'right', 'italic bold 16px Georgia'); gText(g, -0.4, 3.7, 'g', ORANGE, 'left', 'italic bold 16px Georgia');
+  if (readDone){ gSeg(g, XR, YR, XR, 0, GREEN, 2, [4,4]); gPoint(g, XR, YR, GREEN, 6, 'S', 'tr'); }
+});
+$('#readCheck').addEventListener('click', () => {
+  const inp = $('#readIn'), v = parseNum(inp.value), out = $('#readOut');
+  inp.classList.remove('ok', 'bad');
+  if (v === null){ inp.classList.add('bad'); out.innerHTML = '<p class="fb bad">Bitte trage deinen abgelesenen Wert ein.</p>'; return; }
+  const l = 3*v - 1, r = -4*v + 2, exact = Math.abs(v - XR) < 1e-9, near = Math.abs(v - XR) <= 0.1;
+  inp.classList.add(near ? 'ok' : 'bad');
+  let h = `<p><b>Probe mit x = ${fmt(v, 4)}:</b> links 3 · ${fmt(v, 4)} − 1 = ${fmt(l, 4)}, rechts −4 · ${fmt(v, 4)} + 2 = ${fmt(r, 4)}.</p>`;
+  h += exact ? `<p class="fb ok">Beide Seiten sind gleich. Du hast die exakte Lösung gefunden – sicher nicht nur durch Ablesen!</p>`
+       : near ? `<p class="fb ok">Gute Näherung. Die Probe zeigt aber: Beide Seiten sind nicht genau gleich. Dein Wert ist also nicht die exakte Lösung.</p>`
+       : `<p class="fb bad">Die beiden Seiten weichen deutlich voneinander ab. Schau noch einmal genau auf den Schnittpunkt.</p>`;
+  h += `<p><b>Exakte Rechnung:</b></p><ol class="steps"><li>${EQ('3x − 1 = −4x + 2', '+ 4x')}</li><li>${EQ('7x − 1 = 2', '+ 1')}${EQ('7x = 3', ': 7')}<span class="eq"><span class="m">x</span> = <span class="frac"><span>3</span><span>7</span></span> = 0,<span style="text-decoration:overline">428571</span> ⇒ L = {<span class="frac"><span>3</span><span>7</span></span>}</span></li></ol>
+        <p class="infobox" style="margin:6px 0"><b>Fazit:</b> Die Lösung <span class="frac"><span>3</span><span>7</span></span> ist ein periodischer Dezimalbruch. So eine Zahl kannst du im Koordinatensystem <b>niemals exakt</b> ablesen. Die Zeichnung zeigt dir, <b>wo</b> die Lösung ungefähr liegt (zwischen 0,4 und 0,45). Den <b>exakten</b> Wert liefert nur die Rechnung.</p>`;
+  out.innerHTML = h; readDone = true; plotRead.render();
+});
+
+makeExplorer('ex2', { mode:'eq', h:true, init:[3, -1, -1, 7], presets:[['Beispiel','3,-1,-1,7'], ['Nicht ablesbar','2,-1,-0.5,2.5'], ['Rechte Seite 0','1.5,-3,0,0'], ['Waagrechte Gerade','0.5,1,0,3'], ['Parallel','1,3,1,-2']] });
+
+/* ================= Hefteinträge ================= */
+$('#heftSvg1').innerHTML = svgGraph({
+  xmin:-3, xmax:6, ymin:-2, ymax:5, u:30, aria:'Schnittpunkt zweier Geraden',
+  lines:[{ m:0.5, t:1, color:BLUE, label:'f(x) = 0,5x + 1', lx:4.3, ldy:22 }, { m:-1, t:4, color:ORANGE, label:'g(x) = −x + 4', lx:-1.2, ldy:-12 }],
+  vlines:[{ x:2, y:2, label:'x = 2' }],
+  points:[{ x:2, y:2, label:'S(2 | 2)', color:INK, dx:8, dy:16 }]
+});
+$('#case1').innerHTML = svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:1,t:-0.5,color:BLUE},{m:-0.5,t:1,color:ORANGE}], points:[{x:1,y:0.5,color:INK}] });
+$('#case2').innerHTML = svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:0.5,t:1,color:BLUE},{m:0.5,t:-1.5,color:ORANGE}] });
+$('#case3').innerHTML = svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:-0.75,t:0.5,color:BLUE},{m:-0.75,t:0.5,color:ORANGE,dash:true}] });
+$('#heftSvg2').innerHTML = svgGraph({
+  xmin:-2, xmax:4, ymin:-3, ymax:8, u:28, aria:'Grafische Lösung der Gleichung 3x − 1 = −x + 7',
+  lines:[{ m:3, t:-1, color:BLUE, label:'f(x) = 3x − 1', lx:2.9, ldy:-4 }, { m:-1, t:7, color:ORANGE, label:'g(x) = −x + 7', lx:-0.6, ldy:-10 }],
+  vlines:[{ x:2, y:5, label:'x = 2' }],
+  points:[{ x:2, y:5, label:'S(2 | 5)', color:INK, dx:8, dy:4 }]
+});
+
+/* ================= Beispielaufgaben ================= */
+function renderExamples(target, list, key){
+  $('#' + target).innerHTML = list.map((e, i) => `
+  <div class="card task">
+    <div class="task-head"><h3>${e.title}</h3><span class="badge bsp">${e.level}</span></div>
+    <div>${e.text}</div>
+    <button class="btn accent no-print" data-sol="ex${key}_${i}" style="margin-top:10px">Lösung anzeigen</button>
+    <div class="solution" id="ex${key}_${i}"><h4>Lösungsweg</h4><ol class="steps">${e.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+  </div>`).join('');
+}
+renderExamples('examples1', [
+  { title:'Beispiel 1: Schnittpunkt berechnen', level:'Grundlagen',
+    text:`<p>Gegeben sind die Geraden ${M('g: y = 2x − 1')} und ${M('h: y = −x + 5')}. Berechne die Koordinaten ihres Schnittpunkts S.</p>`,
+    steps:[
+      `Funktionsterme gleichsetzen: ${EQ('2x − 1 = −x + 5', '+ x')}`,
+      `${EQ('3x − 1 = 5', '+ 1')}${EQ('3x = 6', ': 3')}${EQ('x = 2')}`,
+      `Einsetzen in <span class="m">g</span>: ${M('y = 2 · 2 − 1 = 3')}. Probe mit <span class="m">h</span>: −2 + 5 = 3 ✓`,
+      `Ergebnis: <b>S(2 | 3)</b>` + mini({ xmin:-2, xmax:6, ymin:-3, ymax:6, u:26, lines:[{m:2,t:-1,color:BLUE,label:'g',lx:3.3,ldy:-4},{m:-1,t:5,color:ORANGE,label:'h',lx:5,ldy:-8}], points:[{x:2,y:3,label:'S(2 | 3)',color:INK,dx:8,dy:4}] })
+    ] },
+  { title:'Beispiel 2: Schnittpunkt mit Dezimalzahlen', level:'Grundlagen',
+    text:`<p>Berechne die Koordinaten des Schnittpunkts der Geraden ${M('g: y = −0,5x + 2')} und ${M('h: y = 0,25x − 1')}.</p>`,
+    steps:[
+      `${EQ('−0,5x + 2 = 0,25x − 1', '− 0,25x')}`,
+      `${EQ('−0,75x + 2 = −1', '− 2')}${EQ('−0,75x = −3', ': (−0,75)')}${EQ('x = 4')}`,
+      `Einsetzen: ${M('y = −0,5 · 4 + 2 = 0')}. Probe: 0,25 · 4 − 1 = 0 ✓`,
+      `Ergebnis: <b>S(4 | 0)</b>. Der Schnittpunkt liegt auf der <span class="m">x</span>-Achse.`
+    ] },
+  { title:'Beispiel 3: Keine oder unendlich viele Lösungen', level:'Vertiefung',
+    text:`<p>Untersuche, ob sich die Geraden schneiden. Gib die Lösungsmenge der zugehörigen Gleichung an.<br>a) ${M('g: y = 2x + 1')} und ${M('h: y = 2x − 3')} &nbsp;&nbsp; b) ${M('g: y = 3(x + 1)')} und ${M('h: y = 3x + 3')}</p>`,
+    steps:[
+      `a) ${EQ('2x + 1 = 2x − 3', '− 2x')}<span class="eq">1 = −3 &nbsp;→ falsche Aussage</span> Keine Zahl erfüllt die Gleichung: <b>L = { }</b>.`,
+      `Grund: Beide Geraden haben die Steigung 2, aber verschiedene <span class="m">y</span>-Achsenabschnitte. Sie sind <b>parallel</b> und haben keinen Schnittpunkt.` + mini({ xmin:-3, xmax:3, ymin:-4, ymax:4, u:22, lines:[{m:2,t:1,color:BLUE},{m:2,t:-3,color:ORANGE}] }),
+      `b) Klammer ausmultiplizieren: ${EQ('3x + 3 = 3x + 3', '− 3x')}<span class="eq">3 = 3 &nbsp;→ wahre Aussage</span> Jede Zahl ist Lösung: <b>L = ℚ</b>.`,
+      `Grund: Beide Gleichungen beschreiben <b>dieselbe Gerade</b>. Alle Punkte sind gemeinsame Punkte.`
+    ] },
+  { title:'Beispiel 4: Ökostrom-Tarife vergleichen', level:'Anwendung',
+    text:`<p>Familie Huber möchte zu einem Ökostrom-Anbieter wechseln. Tarif A kostet monatlich 12 € Grundpreis und 0,30 € pro kWh. Tarif B kostet 6 € Grundpreis und 0,35 € pro kWh.<br>a) Berechne, bei welchem monatlichen Verbrauch beide Tarife gleich teuer sind.<br>b) Familie Huber verbraucht etwa 250 kWh im Monat. Beurteile, welcher Tarif für sie günstiger ist.</p>`,
+    steps:[
+      `Funktionsgleichungen (<span class="m">x</span>: Verbrauch in kWh, <span class="m">y</span>: Kosten in €): ${M('A: y = 0,3x + 12')}, ${M('B: y = 0,35x + 6')}`,
+      `a) Gleichsetzen: ${EQ('0,3x + 12 = 0,35x + 6', '− 0,3x')}${EQ('12 = 0,05x + 6', '− 6')}${EQ('6 = 0,05x', ': 0,05')}${EQ('x = 120')}`,
+      `Bei <b>120 kWh</b> kosten beide Tarife 0,3 · 120 + 12 = <b>48 €</b>. Schnittpunkt S(120 | 48).`,
+      `b) Bei 250 kWh: A: 0,3 · 250 + 12 = 87 €, B: 0,35 · 250 + 6 = 93,50 €.<br><b>Urteil:</b> Tarif A ist um 6,50 € günstiger. Oberhalb von 120 kWh wirkt sich der niedrigere Preis pro kWh stärker aus als der höhere Grundpreis. Am meisten sparen Hubers übrigens, wenn sie ihren Verbrauch senken: Jede eingesparte kWh kostet bei A 0,30 € weniger.`
+    ] }
+], 1);
+
+renderExamples('examples2', [
+  { title:'Beispiel 1: Eine Gleichung grafisch lösen', level:'Grundlagen',
+    text:`<p>Löse die Gleichung ${M('0,5x + 2 = −x + 5')} grafisch. Überprüfe dein Ergebnis mit einer Probe.</p>`,
+    steps:[
+      `Deute beide Seiten als Funktionsterme: ${M('f(x) = 0,5x + 2')} (<span class="m">t</span> = 2, <span class="m">m</span> = 0,5) und ${M('g(x) = −x + 5')} (<span class="m">t</span> = 5, <span class="m">m</span> = −1).`,
+      `Zeichne beide Geraden in ein Koordinatensystem.` + mini({ xmin:-2, xmax:6, ymin:-1, ymax:6, u:26, lines:[{m:0.5,t:2,color:BLUE,label:'f',lx:5,ldy:-8},{m:-1,t:5,color:ORANGE,label:'g',lx:4.6,ldy:-6}], vlines:[{x:2,y:3,label:'x = 2'}], points:[{x:2,y:3,label:'S(2 | 3)',color:INK,dx:8,dy:-6}] }),
+      `Lies die <span class="m">x</span>-Koordinate des Schnittpunkts ab: <span class="m">x</span> ≈ 2.`,
+      `Probe: linke Seite 0,5 · 2 + 2 = 3, rechte Seite −2 + 5 = 3 ✓ &nbsp;⇒&nbsp; <b>L = {2}</b>`
+    ] },
+  { title:'Beispiel 2: Vom Graphen zur Gleichung', level:'Grundlagen',
+    text:`<p>Die Abbildung zeigt die Geraden <span class="m">f</span> und <span class="m">g</span>.</p>` + mini({ xmin:-1, xmax:7, ymin:-3, ymax:5, u:26, lines:[{m:1,t:-2,color:BLUE,label:'f',lx:6.4,ldy:-6},{m:-0.5,t:4,color:ORANGE,label:'g',lx:0.8,ldy:-8}] }) +
+      `<p>a) Gib die Funktionsgleichungen von <span class="m">f</span> und <span class="m">g</span> an.<br>b) Gib die Gleichung an, deren Lösung man am Schnittpunkt ablesen kann.<br>c) Lies die Lösung ab und überprüfe sie rechnerisch.</p>`,
+    steps:[
+      `a) <span class="m">f</span> schneidet die <span class="m">y</span>-Achse bei −2 und steigt um 1 pro Einheit: ${M('f(x) = x − 2')}. <span class="m">g</span> schneidet die <span class="m">y</span>-Achse bei 4 und fällt um 1 auf 2 Einheiten: ${M('g(x) = −0,5x + 4')}.`,
+      `b) Die Terme werden gleichgesetzt: ${M('x − 2 = −0,5x + 4')}`,
+      `c) Abgelesen: S(4 | 2), also <span class="m">x</span> = 4. Rechnerisch: ${EQ('x − 2 = −0,5x + 4', '+ 0,5x')}${EQ('1,5x − 2 = 4', '+ 2')}${EQ('1,5x = 6', ': 1,5')}<span class="eq">${mi('x = 4')} ⇒ L = {4} ✓</span>`
+    ] },
+  { title:'Beispiel 3: Eine Seite ohne x', level:'Vertiefung',
+    text:`<p>Löse die Gleichungen grafisch. Erläutere, welche besonderen Geraden zur rechten Seite gehören.<br>a) ${M('1,5x − 3 = 0')} &nbsp;&nbsp; b) ${M('0,5x + 1 = 3')}</p>`,
+    steps:[
+      `a) Linke Seite: ${M('f(x) = 1,5x − 3')}. Rechte Seite: ${M('y = 0')}, das ist die <b><span class="m">x</span>-Achse</b>. Die Lösung ist also die <b>Nullstelle</b> von <span class="m">f</span>: <span class="m">x</span> = 2.` + mini({ xmin:-1, xmax:5, ymin:-3, ymax:4, u:24, lines:[{m:1.5,t:-3,color:BLUE,label:'f',lx:4.4,ldy:-4}], points:[{x:2,y:0,label:'N(2 | 0)',color:GREEN,dx:6,dy:16}] }),
+      `Probe: 1,5 · 2 − 3 = 0 ✓ &nbsp;⇒&nbsp; L = {2}`,
+      `b) Linke Seite: ${M('f(x) = 0,5x + 1')}. Rechte Seite: ${M('g(x) = 3')}, eine <b>waagrechte Gerade</b> (Steigung 0). Sie schneidet <span class="m">f</span> in S(4 | 3).` + mini({ xmin:-1, xmax:6, ymin:-1, ymax:5, u:24, lines:[{m:0.5,t:1,color:BLUE,label:'f',lx:5.5,ldy:-6},{m:0,t:3,color:ORANGE,label:'g',lx:0.5,ldy:-6}], vlines:[{x:4,y:3,label:'x = 4'}], points:[{x:4,y:3,label:'S(4 | 3)',color:INK,dx:6,dy:-8}] }),
+      `Probe: 0,5 · 4 + 1 = 3 ✓ &nbsp;⇒&nbsp; L = {4}`
+    ] },
+  { title:'Beispiel 4: Wenn das Ablesen nicht reicht', level:'Vertiefung',
+    text:`<p>Löse die Gleichung ${M('x + 1 = −2x + 3')} grafisch. Beurteile, ob dein abgelesener Wert die exakte Lösung ist.</p>`,
+    steps:[
+      `Geraden: ${M('f(x) = x + 1')} und ${M('g(x) = −2x + 3')}.` + mini({ xmin:-2, xmax:3, ymin:-1, ymax:4, u:30, lines:[{m:1,t:1,color:BLUE,label:'f',lx:2.5,ldy:-6},{m:-2,t:3,color:ORANGE,label:'g',lx:-0.6,ldy:-6}], vlines:[{x:2/3,y:5/3,label:'x ≈ 0,7'}], points:[{x:2/3,y:5/3,color:INK}] }),
+      `Abgelesen: <span class="m">x</span> ≈ 0,7. Probe: links 0,7 + 1 = 1,7, rechts −2 · 0,7 + 3 = 1,6. Die Seiten sind <b>nicht gleich</b>: 0,7 ist nur eine Näherung.`,
+      `Exakte Rechnung: ${EQ('x + 1 = −2x + 3', '+ 2x')}${EQ('3x + 1 = 3', '− 1')}${EQ('3x = 2', ': 3')}<span class="eq"><span class="m">x</span> = <span class="frac"><span>2</span><span>3</span></span> ⇒ L = {<span class="frac"><span>2</span><span>3</span></span>}</span>`,
+      `<b>Urteil:</b> Die grafische Lösung liefert hier nur einen Näherungswert. Die exakte Lösung <span class="frac"><span>2</span><span>3</span></span> = 0,666… lässt sich im Koordinatensystem nicht genau ablesen.`
+    ] }
+], 2);
+
+/* ================= Übungsaufgaben ================= */
+const ANZ = [['', '– bitte wählen –'], ['eine', 'genau eine Lösung'], ['keine', 'keine Lösung'], ['unendlich', 'unendlich viele Lösungen']];
+const TG = o => svgGraph(o).replace('class="svg-graph"', 'class="svg-graph task-graph"');
+const TASKS = {
+  1: [
+    { level:'leicht', title:'Aufgabe 1: Schnittpunkt berechnen',
+      text:`Berechne die Koordinaten des Schnittpunkts S der Geraden ${M('g: y = 3x − 4')} und ${M('h: y = x + 2')}.`,
+      fields:[ { label:'x-Koordinate', a:3, hints:[{ v:1.5, m:'3x − x = 2x, nicht 4x.' }, { v:-1, m:'Prüfe den Schritt „+ 4“: 2x − 4 = 2 ergibt 2x = 6.' }], generic:'Setze gleich: 3x − 4 = x + 2.' },
+               { label:'y-Koordinate', a:5, hints:[{ v:3, m:'Das ist die x-Koordinate. Setze x = 3 in eine Gleichung ein.' }], generic:'Setze deine x-Koordinate z. B. in y = x + 2 ein.' } ],
+      sol:[ EQ('3x − 4 = x + 2', '− x'), EQ('2x − 4 = 2', '+ 4') + EQ('2x = 6', ': 2') + EQ('x = 3'), `${M('y = 3 + 2 = 5')} ⇒ <b>S(3 | 5)</b>` ] },
+    { level:'leicht', title:'Aufgabe 2: Leihfahrräder',
+      text:`Anbieter A verlangt 1,00 € pro Ausleihe und 0,15 € pro Minute. Anbieter B verlangt keine Ausleihgebühr, aber 0,25 € pro Minute. Berechne, bei welcher Fahrzeit beide gleich viel kosten, und gib diesen Preis an.`,
+      fields:[ { label:'Fahrzeit in min', a:10, hints:[{ v:4, m:'Prüfe die Gleichung: 0,15x + 1 = 0,25x. Nach „− 0,15x“ bleibt 1 = 0,1x.' }, { v:2.5, m:'Das ist der Preis. Gesucht ist zuerst die Zeit x.' }, { v:0.1, m:'Fast: 1 = 0,1x, also musst du 1 durch 0,1 teilen.' }], generic:'Stelle die Gleichung 0,15x + 1 = 0,25x auf.' },
+               { label:'Preis in €', a:2.5, hints:[{ v:10, m:'Das ist die Zeit. Setze x = 10 in eine Gleichung ein.' }], generic:'Setze deine Zeit z. B. in y = 0,25x ein.' } ],
+      sol:[ `${M('A: y = 0,15x + 1')}, ${M('B: y = 0,25x')}`, EQ('0,15x + 1 = 0,25x', '− 0,15x') + EQ('1 = 0,1x', ': 0,1') + EQ('x = 10'), `${M('y = 0,25 · 10 = 2,5')}: Bei <b>10 Minuten</b> kosten beide <b>2,50 €</b>.` ] },
+    { level:'mittel', title:'Aufgabe 3: Schnittpunkt mit negativen Steigungen',
+      text:`Berechne die Koordinaten des Schnittpunkts der Geraden ${M('g: y = −0,5x + 3')} und ${M('h: y = 1,5x − 5')}.`,
+      fields:[ { label:'x-Koordinate', a:4, hints:[{ v:-4, m:'Vorzeichenfehler: −2x = −8 ⇒ x = 4.' }, { v:1, m:'Das ist die y-Koordinate.' }], generic:'Setze gleich: −0,5x + 3 = 1,5x − 5.' },
+               { label:'y-Koordinate', a:1, hints:[{ v:4, m:'Das ist die x-Koordinate. Setze x = 4 ein.' }, { v:5, m:'Setze sorgfältig ein: −0,5 · 4 + 3 = −2 + 3.' }], generic:'Setze deine x-Koordinate in eine der Gleichungen ein.' } ],
+      sol:[ EQ('−0,5x + 3 = 1,5x − 5', '− 1,5x'), EQ('−2x + 3 = −5', '− 3') + EQ('−2x = −8', ': (−2)') + EQ('x = 4'), `${M('y = −0,5 · 4 + 3 = 1')} ⇒ <b>S(4 | 1)</b>. Probe: 1,5 · 4 − 5 = 1 ✓` ] },
+    { level:'mittel', title:'Aufgabe 4: Gerade mit Klammer',
+      text:`Berechne die Koordinaten des Schnittpunkts der Geraden ${M('g: y = 2(x + 1)')} und ${M('h: y = −x + 11')}.`,
+      fields:[ { label:'x-Koordinate', a:3, hints:[{ v:10/3, m:'Klammer vollständig ausmultiplizieren: 2(x + 1) = 2x + 2.' }, { v:13/3, m:'Rechne „| − 2“ statt „| + 2“: 3x = 9.' }], generic:'Klammer ausmultiplizieren, dann alle x auf eine Seite.' },
+               { label:'y-Koordinate', a:8, hints:[{ v:3, m:'Das ist die x-Koordinate.' }], generic:'Setze x = 3 in eine der beiden Gleichungen ein.' } ],
+      sol:[ EQ('2x + 2 = −x + 11', '+ x'), EQ('3x + 2 = 11', '− 2') + EQ('3x = 9', ': 3') + EQ('x = 3'), `${M('y = −3 + 11 = 8')} ⇒ <b>S(3 | 8)</b>. Probe: 2 · (3 + 1) = 8 ✓` ] },
+    { level:'mittel', title:'Aufgabe 5: Anzahl der Lösungen',
+      text:`Entscheide, wie viele Schnittpunkte die Geraden haben, also wie viele Lösungen die Gleichung hat. Tipp: Vergleiche zuerst die Steigungen.`,
+      fields:[ { type:'select', label:`a) ${M('y = 3x + 2')} und ${M('y = 3x − 1')}`, a:'keine', generic:'Gleiche Steigung 3, verschiedene y-Achsenabschnitte → parallel.' },
+               { type:'select', label:`b) ${M('y = 2x + 4')} und ${M('y = 2(x + 2)')}`, a:'unendlich', generic:'Multipliziere die Klammer aus: 2x + 4. Beide Geraden sind gleich.' },
+               { type:'select', label:`c) ${M('y = 0,5x + 1')} und ${M('y = −x + 1')}`, a:'eine', generic:'Die Steigungen 0,5 und −1 sind verschieden.' } ],
+      sol:[ `a) Steigung beide 3, Achsenabschnitte 2 ≠ −1: parallel ⇒ <b>keine Lösung</b>. Rechnung: 2 = −1 ist falsch.`, `b) 2(<span class="m">x</span> + 2) = 2<span class="m">x</span> + 4: identische Geraden ⇒ <b>unendlich viele Lösungen</b>.`, `c) Steigungen verschieden ⇒ <b>genau eine Lösung</b>, nämlich S(0 | 1).` ] },
+    { level:'schwer', title:'Aufgabe 6: Schnittpunkt vorgeben',
+      text:`Die Geraden ${M('g: y = 2x + t')} und ${M('h: y = −x + 4')} sollen sich an der Stelle <span class="m">x</span> = 1 schneiden. Bestimme <span class="m">t</span> und die <span class="m">y</span>-Koordinate des Schnittpunkts.`,
+      fields:[ { label:'t =', a:1, hints:[{ v:3, m:'3 ist der y-Wert im Schnittpunkt. Es muss 2 · 1 + t = 3 gelten.' }, { v:5, m:'Rechne „| − 2“: 2 + t = 3.' }], generic:'Berechne zuerst h(1). Dann muss g(1) denselben Wert haben.' },
+               { label:'y-Koordinate', a:3, hints:[{ v:1, m:'Das ist die x-Stelle. Berechne h(1) = −1 + 4.' }], generic:'Setze x = 1 in h ein.' } ],
+      sol:[ `Im Schnittpunkt haben beide Funktionen an der Stelle 1 denselben Wert: ${M('h(1) = −1 + 4 = 3')}.`, `Bedingung: <span class="eq">2 · 1 + <span class="m">t</span> = 3<span class="op">| − 2</span></span><span class="eq"><span class="m">t</span> = 1</span>`, `Also ${M('g: y = 2x + 1')}, Schnittpunkt <b>S(1 | 3)</b>.` ] },
+    { level:'schwer', title:'Aufgabe 7: Regentonnen im Schulgarten',
+      text:`Im Schulgarten wird mit Regenwasser gegossen. Tonne A enthält 120 Liter, täglich werden 8 Liter entnommen. Tonne B enthält 80 Liter, täglich werden 4 Liter entnommen. Es regnet nicht (<span class="m">x</span>: Zeit in Tagen, <span class="m">y</span>: Wassermenge in Litern).<br>a) Berechne, nach wie vielen Tagen beide Tonnen gleich viel Wasser enthalten.<br>b) Gib diese Wassermenge an.<br>c) Berechne, nach wie vielen Tagen Tonne A leer ist.`,
+      fields:[ { label:'a) Tage', a:10, hints:[{ v:-10, m:'Vorzeichen: −4x = −40 ⇒ x = 10.' }, { v:40, m:'Das ist die Wassermenge. Gesucht ist die Zeit.' }, { v:16.67, m:'Achte auf die Vorzeichen: A: y = −8x + 120, B: y = −4x + 80.' }], generic:'A: y = −8x + 120, B: y = −4x + 80. Setze gleich.' },
+               { label:'b) Liter', a:40, hints:[{ v:10, m:'Das ist die Zeit. Setze x = 10 ein.' }], generic:'Setze x = 10 z. B. in y = −4x + 80 ein.' },
+               { label:'c) Tage', a:15, hints:[{ v:20, m:'Das ist Tonne B (80 : 4). Gesucht ist Tonne A.' }, { v:-15, m:'Eine Zeit ist nicht negativ. Prüfe das Vorzeichen.' }], generic:'Leer heißt y = 0: −8x + 120 = 0.' } ],
+      sol:[ `a) ${EQ('−8x + 120 = −4x + 80', '+ 8x')}${EQ('120 = 4x + 80', '− 80')}${EQ('40 = 4x', ': 4')}${EQ('x = 10')} Nach <b>10 Tagen</b> enthalten beide gleich viel.`,
+            `b) ${M('y = −4 · 10 + 80 = 40')} ⇒ jeweils <b>40 Liter</b>.`,
+            `c) ${EQ('−8x + 120 = 0', '− 120')}${EQ('−8x = −120', ': (−8)')}${EQ('x = 15')} Tonne A ist nach <b>15 Tagen</b> leer, Tonne B erst nach 20 Tagen.` ] }
+  ],
+  2: [
+    { level:'leicht', title:'Aufgabe 1: Lösung am Graphen ablesen',
+      text:`Die Abbildung zeigt die Geraden ${M('f: y = x − 1')} und ${M('g: y = −0,5x + 5')}. Gib die Lösung der Gleichung ${M('x − 1 = −0,5x + 5')} an, indem du sie am Graphen abliest.` +
+        TG({ xmin:-1, xmax:7, ymin:-2, ymax:6, u:26, lines:[{m:1,t:-1,color:BLUE,label:'f',lx:6.3,ldy:-6},{m:-0.5,t:5,color:ORANGE,label:'g',lx:0.8,ldy:-8}] }),
+      fields:[ { label:'x =', a:4, hints:[{ v:3, m:'Du hast die y-Koordinate des Schnittpunkts abgelesen. Die Lösung ist die x-Koordinate.' }, { v:5, m:'5 ist der y-Achsenabschnitt von g. Gesucht ist der Schnittpunkt.' }, { v:1, m:'Das ist die Nullstelle von f. Gesucht ist der Schnittpunkt von f und g.' }], generic:'Suche den Schnittpunkt der beiden Geraden und lies seine x-Koordinate ab.' } ],
+      sol:[ `Linke Seite ↔ <span class="m">f</span>, rechte Seite ↔ <span class="m">g</span>. Die Geraden schneiden sich in S(4 | 3).`, `Die Lösung ist die <span class="m">x</span>-Koordinate: <b><span class="m">x</span> = 4</b>, L = {4}.`, `Probe: 4 − 1 = 3 und −0,5 · 4 + 5 = 3 ✓` ] },
+    { level:'leicht', title:'Aufgabe 2: Gleichung als Geraden deuten',
+      text:`Die Gleichung ${M('2x − 3 = −x + 6')} soll grafisch gelöst werden. Gib für die beiden Geraden <span class="m">f</span> (linke Seite) und <span class="m">g</span> (rechte Seite) jeweils Steigung und <span class="m">y</span>-Achsenabschnitt an.`,
+      fields:[ { label:'f: m =', a:2, generic:'Die Steigung ist die Zahl vor dem x auf der linken Seite.' },
+               { label:'f: t =', a:-3, hints:[{ v:3, m:'Vorzeichen beachten: 2x − 3 = 2x + (−3).' }], generic:'t ist die Zahl ohne x, mit Vorzeichen.' },
+               { label:'g: m =', a:-1, hints:[{ v:1, m:'−x bedeutet −1 · x.' }, { v:0, m:'−x bedeutet −1 · x, die Steigung ist also nicht 0.' }], generic:'−x bedeutet −1 · x.' },
+               { label:'g: t =', a:6, generic:'t ist die Zahl ohne x auf der rechten Seite.' } ],
+      sol:[ `Linke Seite: ${M('f(x) = 2x − 3')} ⇒ <span class="m">m</span> = 2, <span class="m">t</span> = −3.`, `Rechte Seite: ${M('g(x) = −x + 6')} ⇒ <span class="m">m</span> = −1, <span class="m">t</span> = 6.`, `Zur Kontrolle: Die Geraden schneiden sich in S(3 | 3), also L = {3}.` ] },
+    { level:'leicht', title:'Aufgabe 3: Gleichung mit 0 auf einer Seite',
+      text:`Die Lösung der Gleichung ${M('−2x + 6 = 0')} ist die Nullstelle der Funktion ${M('f(x) = −2x + 6')}. Bestimme sie.`,
+      fields:[ { label:'x =', a:3, hints:[{ v:-3, m:'Vorzeichen: −2x = −6, geteilt durch −2 ergibt +3.' }, { v:6, m:'6 ist der y-Achsenabschnitt. Gesucht ist die Stelle mit f(x) = 0.' }], generic:'Rechne „| − 6“ und dann „| : (−2)“.' } ],
+      sol:[ EQ('−2x + 6 = 0', '− 6'), EQ('−2x = −6', ': (−2)') + EQ('x = 3'), `Grafisch: Die Gerade schneidet die <span class="m">x</span>-Achse (die Gerade <span class="m">y</span> = 0) in N(3 | 0).` ] },
+    { level:'mittel', title:'Aufgabe 4: Waagrechte Gerade',
+      text:`Die Gleichung ${M('0,5x − 1 = 2')} soll grafisch gelöst werden.<br>a) Die rechte Seite gehört zu einer Geraden ${M('g: y = …')}. Gib den fehlenden Wert an.<br>b) Bestimme die Lösung der Gleichung.`,
+      fields:[ { label:'a) g: y =', a:2, hints:[{ v:0, m:'Die rechte Seite ist 2, nicht 0.' }], generic:'Die rechte Seite ist eine Zahl ohne x.' },
+               { label:'b) x =', a:6, hints:[{ v:2, m:'2 ist der gemeinsame y-Wert. Gesucht ist die x-Koordinate des Schnittpunkts.' }, { v:1.5, m:'Rechne zuerst „| + 1“: 0,5x = 3.' }, { v:2.5, m:'Rechne zuerst „| + 1“ und dann „| : 0,5“.' }], generic:'Schneide f: y = 0,5x − 1 mit der waagrechten Geraden y = 2.' } ],
+      sol:[ `a) Die rechte Seite enthält kein <span class="m">x</span>: ${M('g: y = 2')} ist eine <b>waagrechte Gerade</b>.`, `b) <span class="m">f</span> erreicht den Wert 2 bei <span class="m">x</span> = 6: ${EQ('0,5x − 1 = 2', '+ 1')}${EQ('0,5x = 3', ': 0,5')}${EQ('x = 6')}`, `Schnittpunkt S(6 | 2), L = {6}.` + mini({ xmin:-1, xmax:7, ymin:-2, ymax:4, u:24, lines:[{m:0.5,t:-1,color:BLUE,label:'f',lx:1,ldy:-6},{m:0,t:2,color:ORANGE,label:'g',lx:0.5,ldy:-6}], vlines:[{x:6,y:2,label:'x = 6'}], points:[{x:6,y:2,color:INK}] }) ] },
+    { level:'mittel', title:'Aufgabe 5: Anzahl der Lösungen am Graphen',
+      text:`Jede Abbildung zeigt die beiden Geraden zu einer Gleichung. Entscheide, wie viele Lösungen die Gleichung jeweils hat.<div class="cases" style="margin:8px 0">
+        <div>a)${svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:-1,t:2,color:BLUE},{m:-1,t:-1,color:ORANGE}] })}</div>
+        <div>b)${svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:2,t:0,color:BLUE},{m:2,t:0,color:ORANGE,dash:true}] })}</div>
+        <div>c)${svgGraph({ xmin:-3, xmax:3, ymin:-3, ymax:3, u:18, noLabels:true, lines:[{m:0.5,t:1,color:BLUE},{m:0,t:-1,color:ORANGE}] })}</div></div>`,
+      fields:[ { type:'select', label:'a)', a:'keine', generic:'Die Geraden sind parallel und schneiden sich nicht.' },
+               { type:'select', label:'b)', a:'unendlich', generic:'Die Geraden liegen aufeinander.' },
+               { type:'select', label:'c)', a:'eine', generic:'Die Geraden schneiden sich in einem Punkt.' } ],
+      sol:[ `a) Parallele Geraden, kein Schnittpunkt ⇒ <b>keine Lösung</b>, L = { }.`, `b) Identische Geraden ⇒ <b>unendlich viele Lösungen</b>, L = ℚ.`, `c) Die Geraden schneiden sich (auch eine waagrechte Gerade kann geschnitten werden) ⇒ <b>genau eine Lösung</b>.` ] },
+    { level:'mittel', title:'Aufgabe 6: Ablesen und exakt rechnen',
+      text:`Die Abbildung zeigt die Geraden zur Gleichung ${M('2x + 1 = −x + 3')}. Lies die Lösung ungefähr ab. Berechne dann die exakte Lösung und gib sie als Bruch an.` +
+        TG({ xmin:-2, xmax:3, ymin:-2, ymax:5, u:30, lines:[{m:2,t:1,color:BLUE,label:'f',lx:1.8,ldy:-6},{m:-1,t:3,color:ORANGE,label:'g',lx:-1.4,ldy:-6}] }),
+      fields:[ { label:'Exakte Lösung x =', a:2/3, approx:'Gute Näherung! Gib jetzt die exakte Lösung als Bruch an, z. B. 2/3.', hints:[{ v:1.5, m:'Prüfe die Umformung: 2x + x = 3x, also 3x = 2.' }, { v:-2/3, m:'Vorzeichen: Aus 3x + 1 = 3 folgt 3x = 2.' }, { v:4/3, m:'Rechne „| − 1“: 3x = 3 − 1 = 2.' }], generic:'Rechne: | + x, dann | − 1, dann | : 3.' } ],
+      sol:[ `Abgelesen: <span class="m">x</span> ≈ 0,7 (Schnittpunkt etwa bei (0,7 | 2,3)).`, `${EQ('2x + 1 = −x + 3', '+ x')}${EQ('3x + 1 = 3', '− 1')}${EQ('3x = 2', ': 3')}<span class="eq"><span class="m">x</span> = <span class="frac"><span>2</span><span>3</span></span></span>`, `L = {<span class="frac"><span>2</span><span>3</span></span>}. Der abgelesene Wert 0,7 ist nur eine Näherung.` ] },
+    { level:'schwer', title:'Aufgabe 7: Eine Gerade passend machen',
+      text:`Die Gleichung ${M('0,5x + 1 = mx + 4')} soll die Lösung <span class="m">x</span> = −2 haben. Bestimme <span class="m">m</span>. Tipp: Überlege, durch welchen Punkt die Gerade der rechten Seite gehen muss.`,
+      fields:[ { label:'m =', a:2, hints:[{ v:-2, m:'Vorzeichen prüfen: 0 = −2m + 4 ⇒ 2m = 4 ⇒ m = 2.' }, { v:0, m:'0 ist der gemeinsame Wert beider Seiten bei x = −2, nicht die Steigung.' }, { v:1.5, m:'Setze x = −2 in beide Seiten ein: links 0,5 · (−2) + 1 = 0.' }], generic:'Setze x = −2 ein: 0,5 · (−2) + 1 = m · (−2) + 4.' } ],
+      sol:[ `Linke Seite bei <span class="m">x</span> = −2: 0,5 · (−2) + 1 = 0. Die Geraden müssen sich also in S(−2 | 0) schneiden.`, `Rechte Seite: <span class="eq">0 = <span class="m">m</span> · (−2) + 4<span class="op">| − 4</span></span><span class="eq">−4 = −2<span class="m">m</span><span class="op">| : (−2)</span></span><span class="eq"><span class="m">m</span> = 2</span>`, `Kontrolle: ${M('0,5x + 1 = 2x + 4')} ⇒ −1,5<span class="m">x</span> = 3 ⇒ <span class="m">x</span> = −2 ✓` ] },
+    { level:'schwer', title:'Aufgabe 8: Balkonkraftwerk',
+      text:`Familie Yilmaz kauft für 600 € ein Balkonkraftwerk (kleine Solaranlage). Es spart ihr pro Jahr etwa 120 € Stromkosten.<br>a) Die Anschaffung hat sich bezahlt gemacht, wenn ${M('120x = 600')} gilt (<span class="m">x</span>: Zeit in Jahren). Deute beide Seiten als Geraden und bestimme die Lösung.<br>b) Berechne den Gewinn (Ersparnis minus Kosten) nach 8 Jahren.<br>c) Bestimme, nach wie vielen Jahren der Gewinn 1200 € beträgt.`,
+      fields:[ { label:'a) x =', a:5, hints:[{ v:72000, m:'Du hast multipliziert. Teile 600 durch 120.' }, { v:0.2, m:'Du hast 120 durch 600 geteilt. Richtig ist 600 : 120.' }], generic:'Schneide die Ursprungsgerade y = 120x mit der waagrechten Geraden y = 600.' },
+               { label:'b) Gewinn in €', a:360, hints:[{ v:960, m:'Das ist nur die Ersparnis. Ziehe noch die 600 € Kosten ab.' }], generic:'Gewinn: 120 · 8 − 600.' },
+               { label:'c) x =', a:15, hints:[{ v:10, m:'Nach 10 Jahren ist nur die Ersparnis 1200 €. Der Gewinn ist 120x − 600 = 1200.' }, { v:5, m:'Löse 120x − 600 = 1200.' }], generic:'Löse die Gleichung 120x − 600 = 1200.' } ],
+      sol:[ `a) Linke Seite: ${M('f(x) = 120x')} (Ursprungsgerade, Ersparnis). Rechte Seite: ${M('g(x) = 600')} (waagrechte Gerade, Kosten). Schnittpunkt S(5 | 600) ⇒ nach <b>5 Jahren</b> ist das Gerät bezahlt.` + mini({ xmin:0, xmax:8, ymin:0, ymax:10, u:22, noLabels:true, lines:[{m:1.2,t:0,color:BLUE,label:'Ersparnis',lx:6.6,ldy:-6},{m:0,t:6,color:ORANGE,label:'Kosten 600 €',lx:1.6,ldy:-6}], vlines:[{x:5,y:6,label:'5 Jahre'}], points:[{x:5,y:6,color:INK}] }),
+            `b) 120 · 8 − 600 = 960 − 600 = <b>360 €</b>`,
+            `c) ${EQ('120x − 600 = 1200', '+ 600')}${EQ('120x = 1800', ': 120')}${EQ('x = 15')} Nach <b>15 Jahren</b> beträgt der Gewinn 1200 €. Zusätzlich spart die Anlage jedes Jahr CO₂ ein.` ] }
+  ]
+};
+const solved = { 1: [], 2: [] };
+function renderTasks(key){
+  const list = TASKS[key]; solved[key] = new Array(list.length).fill(false);
+  $('#tasks' + key).innerHTML = list.map((t, i) => `
+  <div class="card task" id="task${key}_${i}">
+    <div class="task-head"><h3>${t.title} <span class="solved-tag">✓ gelöst</span></h3><span class="badge ${t.level}">${t.level}</span></div>
+    <div>${t.text}</div>
+    <div class="fields">${t.fields.map((f, j) => `
+      <div class="field"><label for="in${key}_${i}_${j}">${f.label}</label>
+        ${f.type === 'select'
+          ? `<select class="ans" id="in${key}_${i}_${j}">${ANZ.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`
+          : `<input class="ans" id="in${key}_${i}_${j}" inputmode="decimal" autocomplete="off">`}
+        <div class="fb" id="fb${key}_${i}_${j}"></div></div>`).join('')}
+    </div>
+    <div class="btn-row no-print">
+      <button class="btn" data-check="${key}_${i}">Überprüfen</button>
+      <button class="btn accent" data-sol="sol${key}_${i}">Lösung anzeigen</button>
+    </div>
+    <div class="solution" id="sol${key}_${i}"><h4>Lösungsweg</h4><ol class="steps">${t.sol.map(s => `<li>${s}</li>`).join('')}</ol></div>
+  </div>`).join('');
+  updProgress(key);
+}
+function updProgress(key){
+  const n = solved[key].filter(Boolean).length, N = solved[key].length;
+  $('#progTxt' + key).textContent = `${n} von ${N} gelöst`;
+  $('#progBar' + key).style.width = (n / N * 100) + '%';
+}
+function checkTask(key, i){
+  let all = true;
+  TASKS[key][i].fields.forEach((f, j) => {
+    const inp = $(`#in${key}_${i}_${j}`), fb = $(`#fb${key}_${i}_${j}`);
+    inp.classList.remove('ok', 'bad');
+    const good = () => { inp.classList.add('ok'); fb.className = 'fb ok'; fb.textContent = '✓ Richtig!'; };
+    const bad = msg => { all = false; inp.classList.add('bad'); fb.className = 'fb bad'; fb.textContent = msg; };
+    if (f.type === 'select'){
+      if (!inp.value) return bad('Bitte wähle eine Antwort.');
+      return inp.value === f.a ? good() : bad('✗ ' + f.generic);
+    }
+    const v = parseNum(inp.value);
+    if (v === null) return bad(inp.value.trim() ? 'Bitte gib eine Zahl ein (z. B. −0,5 oder -1/2).' : 'Bitte trage ein Ergebnis ein.');
+    if (Math.abs(v - f.a) < 1e-6) return good();
+    const h = (f.hints || []).find(h => Math.abs(h.v - v) < 0.01);
+    if (!h && f.approx && Math.abs(v - f.a) < 0.06) return bad('≈ ' + f.approx);
+    bad('✗ ' + (h ? h.m : f.generic));
+  });
+  solved[key][i] = all;
+  $(`#task${key}_${i}`).classList.toggle('solved', all);
+  updProgress(key);
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-check]');
+  if (c){ const [k, i] = c.dataset.check.split('_').map(Number); checkTask(k, i); }
+  const s = e.target.closest('[data-sol]');
+  if (s){ const box = document.getElementById(s.dataset.sol), open = box.classList.toggle('open'); s.textContent = open ? 'Lösung verbergen' : 'Lösung anzeigen'; }
+  const r = e.target.closest('[data-reset]');
+  if (r) renderTasks(+r.dataset.reset);
+});
+document.addEventListener('keydown', e => {
+  const m = e.key === 'Enter' && e.target.id && e.target.id.match(/^in(\d)_(\d+)_/);
+  if (m) checkTask(+m[1], +m[2]);
+});
+
+/* ================= Start ================= */
+renderTasks(1); renderTasks(2);
+updTaxi(); updRival(); updTrace(); updGuided();
+
+/* ================= Hefteintrag als Lückentext (Drag & Drop / Antippen) ================= */
+function setNavH(){ document.documentElement.style.setProperty('--navh', document.querySelector('nav.tabbar').offsetHeight + 'px'); }
+setNavH(); window.addEventListener('resize', setNavH);
+const heftCloze = {};
+function initHeftCloze(n){
+  const heft = $('#heft' + n), bank = $('#bank' + n), fb = $('#heftFb' + n);
+  const gaps = [...heft.querySelectorAll('.gap')];
+  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
+  const words = gaps.map(g => g.dataset.a).concat((heft.dataset.extra || '').split('|').filter(Boolean))
+    .map((w, i) => [hash(w + i * 13), w]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  bank.innerHTML = words.map((w, i) => `<span class="chip" id="chip${n}_${i}" data-w="${w}" tabindex="0" role="button">${w}</span>`).join('');
+  let sel = null;
+  const select = c => { if (sel) sel.classList.remove('sel'); sel = c; if (c) c.classList.add('sel'); heft.classList.toggle('picking', !!c); };
+  const clearMarks = () => { gaps.forEach(g => g.classList.remove('ok', 'bad', 'empty')); fb.textContent = ''; fb.className = 'fb'; };
+  function unplace(g){
+    const c = g.dataset.chip && document.getElementById(g.dataset.chip);
+    if (c) c.classList.remove('used');
+    delete g.dataset.chip; g.innerHTML = '&nbsp;'; g.classList.remove('filled', 'ok', 'bad', 'empty');
+  }
+  function place(c, g){
+    if (g.dataset.chip) unplace(g);
+    g.textContent = c.dataset.w; g.dataset.chip = c.id; g.classList.add('filled'); g.classList.remove('ok', 'bad', 'empty');
+    c.classList.add('used'); select(null);
+  }
+  gaps.forEach(g => {
+    g.innerHTML = '&nbsp;'; g.tabIndex = 0; g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Lücke');
+    g.addEventListener('click', () => { if (sel) place(sel, g); else if (g.dataset.chip) unplace(g); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); g.click(); } });
+  });
+  // Ziehen mit Maus, Stift oder Finger
+  let start = null, ghost = null, hover = null, chip = null, scrollTimer = null, lastY = 0;
+  const gapAt = (x, y) => { const el = document.elementFromPoint(x, y); const g = el && el.closest('.gap'); return g && heft.contains(g) ? g : null; };
+  function autoscroll(){
+    const top = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navh')) + bank.parentElement.offsetHeight;
+    if (lastY < top + 40) window.scrollBy(0, -14); else if (lastY > innerHeight - 50) window.scrollBy(0, 14);
+  }
+  bank.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.chip'); if (!c || c.classList.contains('used')) return;
+    chip = c; start = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId);
+  });
+  bank.addEventListener('pointermove', e => {
+    if (!start) return;
+    if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6){
+      ghost = chip.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); ghost.removeAttribute('id');
+      document.body.appendChild(ghost); select(null);
+      scrollTimer = setInterval(autoscroll, 30);
+    }
+    if (ghost){
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; lastY = e.clientY;
+      const g = gapAt(e.clientX, e.clientY);
+      if (g !== hover){ if (hover) hover.classList.remove('hover'); hover = g; if (g) g.classList.add('hover'); }
+    }
+  });
+  const end = e => {
+    if (!start) return;
+    clearInterval(scrollTimer);
+    if (ghost){
+      const g = gapAt(e.clientX, e.clientY);
+      if (g) place(chip, g);
+      ghost.remove(); ghost = null;
+      if (hover){ hover.classList.remove('hover'); hover = null; }
+    } else if (e.type === 'pointerup') select(sel === chip ? null : chip);
+    start = null; chip = null;
+  };
+  bank.addEventListener('pointerup', end); bank.addEventListener('pointercancel', end);
+  bank.addEventListener('keydown', e => { const c = e.target.closest('.chip'); if (c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); select(sel === c ? null : c); } });
+
+  heftCloze[n] = {
+    check(){
+      let ok = 0, empty = 0;
+      gaps.forEach(g => {
+        g.classList.remove('ok', 'bad', 'empty');
+        if (!g.dataset.chip){ g.classList.add('empty'); empty++; }
+        else if (g.textContent === g.dataset.a){ g.classList.add('ok'); ok++; }
+        else g.classList.add('bad');
+      });
+      if (ok === gaps.length){ fb.className = 'fb ok'; fb.textContent = '✓ Perfekt! Alle Lücken sind richtig gefüllt. Übertrage den Hefteintrag jetzt in dein Heft.'; }
+      else { fb.className = 'fb bad'; fb.textContent = `${ok} von ${gaps.length} Lücken richtig.` + (empty ? ` ${empty} Lücke(n) noch leer.` : '') + ' Tippe rote Lücken an, um den Begriff zurückzulegen.'; }
+    },
+    reset(){ gaps.forEach(unplace); select(null); clearMarks(); },
+    solve(){
+      this.reset();
+      gaps.forEach(g => { const c = [...bank.querySelectorAll('.chip:not(.used)')].find(c => c.dataset.w === g.dataset.a); if (c) place(c, g); });
+      this.check();
+    }
+  };
+}
+initHeftCloze(1); initHeftCloze(2);
+document.addEventListener('click', e => { const b = e.target.closest('[data-hc]'); if (b) heftCloze[b.dataset.n][b.dataset.hc](); });
+
+/* Skript läuft: Warnhinweis ausblenden */
+document.getElementById('jsWarn').style.display = 'none';
+document.documentElement.classList.add('js-ok');
+
+</script>
+<!-- edu-mrh:fuss -->
+<footer class="edumrh-credit">Schnittpunkte und lineare Gleichungen · gebaut von <b>Angelika Wehle</b> (&copy; 2026), veröffentlicht mit freundlicher Genehmigung<br>
+  <a href="../../mathe.html#jahrgang-8">← Zurück zur Themenseite</a> · <a href="https://edu-mrh.de/impressum.html">Impressum</a> · <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></footer>
+<script defer src="https://edu-mrh.de/controls.js"></script>
+<!-- /edu-mrh:fuss -->
+</body>
+</html>
