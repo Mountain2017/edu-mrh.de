@@ -24,6 +24,11 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   Danach von Hand: Themenseite, Karte, `LICENSE.md`, Inhaltsindex; Bildlizenzen und Schulbuchtexte prüfen.
 - Neue Seiten auf der Fachseite (`<fach>/<fach>.html`) als Karte verlinken;
   neue Fächer zusätzlich in `index.html` (Sidebar + info-grid-Karte).
+  Themen mit mehreren Seiten als **Themenkarte** (`.themen-grid` > `.themen-karte` mit `.tk-info`,
+  optional `.tk-start` zur Übersicht, `.link-liste` mit `.nr`/`.titel`/`.tag`, Extras als
+  `.tk-extras`; Doku im Kommentar in `style.css`, Beispiel `informatik/informatik.html`), keine
+  Wände aus `.btn` in Absätzen. Link-Beschriftungen kurz: Nummer + Titel, **kein Zusatz wie
+  „(Station mit Arbeitsblatt)“**; nur Besonderes als `.tag` (z. B. „Java“, „Zusatz“).
 - **KI-Prompt** auf `contribute.html#ai-template` (`<pre id="prompt-text">`, HTML-escaped)
   beschreibt Gerüst, Bausteine und alle `/embed/`-Werkzeuge für Leute ohne Repo
   (auch Vorlage für den fobizz-Assistenten, der nur verlinkt ist, kein iframe).
