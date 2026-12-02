@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viable Data 2½: Pilot Lab | W-Seminar English 12 – edu-mrh.de</title>
+    <meta name="description" content="W-Seminar 'Time' (English, Year 12), viable data 2½: a guide that tells you which numbers and charts fit your pilot study (survey, test, experiment, interview, coding, existing data) – and a lab that calculates them from your own CSV file: mean, median, SD, Cohen's d, permutation test, t-test, ANOVA, r, chi-square, Cronbach's alpha, Cohen's kappa, box plots, histograms, scatter plots. Everything stays in your browser.">
+
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <link rel="stylesheet" href="viable-data.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <script defer src="viable-data.js"></script>
+    <script defer src="pilot-lab.js"></script>
+
+    <style>
+        .seq.four { grid-template-columns: repeat(4, 1fr); }
+        .hero-lab text { font-family: var(--sans); }
+        .hero-lab .cell { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.22); }
+        .hero-lab .head { fill: rgba(217,171,47,.18); stroke: #d9ab2f; }
+        .hero-lab .tx { font-size: 12px; fill: #cfd2f5; }
+        .hero-lab .tx.b { font-weight: 600; fill: #fff; }
+        .hero-lab .big { font: 600 22px var(--serif); fill: #fff; }
+        .hero-lab .sub { font-size: 12px; fill: #aeb3e3; }
+        .hero-lab .arc { fill: none; stroke: #d9ab2f; stroke-width: 2; stroke-dasharray: 5 6; animation: flow 1.2s linear infinite; }
+        @keyframes flow { to { stroke-dashoffset: -22; } }
+
+        .step-h { display: flex; gap: .7rem; align-items: baseline; margin: 2rem 0 .25rem; }
+        .step-h .no { font: 600 .8rem var(--sans); color: #fff; background: var(--c, var(--s1)); border-radius: 99px; padding: .15rem .6rem; letter-spacing: .04em; text-transform: uppercase; }
+        .step-h h3 { margin: 0; }
+        .types.compact .tcard { font-size: .85rem; }
+        .goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .9rem; }
+        .goal { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .75rem .9rem; cursor: pointer; font: .88rem/1.4 var(--sans); color: var(--ink-soft); }
+        .goal b { display: block; font-family: var(--serif); font-size: 1.08rem; color: var(--ink); margin-bottom: .1rem; }
+        .goal:hover { border-color: var(--s1); }
+        .goal[aria-pressed="true"] { border-color: var(--s1); box-shadow: 0 0 0 2px var(--s1) inset; background: #f5f8ff; }
+        .goal:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+        .recipe { margin-top: 1.25rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem 1.5rem; }
+        .recipe[hidden] { display: none; }
+        .recipe > h3 { font-size: 1.5rem; color: var(--s1); }
+        .recipe .rgrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; }
+        .mlist { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .55rem; }
+        .mlist li { border-left: 4px solid var(--k, var(--s1)); padding: .2rem 0 .2rem .75rem; }
+        .mlist b { font-family: var(--serif); font-size: 1.02rem; }
+        .mlist .pl { display: block; font-size: .86rem; color: var(--ink-soft); margin-top: .15rem; }
+        .mlist .pl::before { content: 'In a pilot: '; font-weight: 600; color: var(--warn); }
+        .mlist a.gl { font-size: .78rem; margin-left: .35rem; white-space: nowrap; }
+        .recipe h4 { margin-top: 0; }
+        .recipe .note { font-size: .92rem; background: #f5f8ff; border-radius: 10px; padding: .6rem .8rem; margin-top: .8rem; }
+        .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+        .t a.btn-go, .t button.btn-go { display: inline-block; font: 600 .92rem var(--sans); background: var(--c, var(--s1)); color: #fff; border: 0; border-radius: 99px; padding: .55rem 1.15rem; text-decoration: none; cursor: pointer; }
+        .t button.btn-go.ghost { background: #fff; color: var(--c, var(--s1)); box-shadow: 0 0 0 1.5px var(--c, var(--s1)) inset; }
+        .t button.btn-go:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+        .layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .layouts .panel table.dt { font-size: .82rem; }
+        .layouts .panel table.dt td, .layouts .panel table.dt th { padding: .25rem .45rem; font-family: var(--mono); }
+        .layouts .dlk { font-size: .85rem; margin-top: .5rem; }
+
+        .load { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+        .load .panel h3 { font-size: 1.1rem; }
+        .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 1rem; text-align: center; font-size: .9rem; color: var(--ink-soft); transition: border-color .15s, background .15s; }
+        .drop.over { border-color: var(--s4); background: #f6f2ff; }
+        .drop label { color: var(--s4); font-weight: 600; cursor: pointer; text-decoration: underline; }
+        .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .t textarea.paste { width: 100%; box-sizing: border-box; min-height: 6.5rem; font: .82rem/1.45 var(--mono); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .6rem; resize: vertical; }
+        .exlist { display: grid; gap: .3rem; margin-top: .4rem; }
+        .t .exlist button { text-align: left; font: .86rem var(--sans); background: #f8f9fc; border: 1px solid var(--line); border-radius: 8px; padding: .4rem .6rem; cursor: pointer; color: var(--ink); }
+        .t .exlist button:hover { border-color: var(--s4); }
+        .t .exlist button small { color: var(--ink-soft); }
+        .loaded { margin-top: 1rem; font-size: .95rem; }
+        .loaded .pill { margin-left: .6rem; }
+        .loaded b { font-family: var(--mono); font-size: .9rem; }
+        .privacy { font-size: .82rem; color: var(--ok); }
+
+        .labgrid { display: grid; grid-template-columns: minmax(260px, .42fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; align-items: start; }
+        .ctrl { position: sticky; top: 76px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem; max-height: calc(100vh - 96px); overflow: auto; }
+        .ctrl h3 { font-size: 1.05rem; color: var(--s4); margin: 0 0 .5rem; }
+        .ctrl h3 + * { margin-top: 0; }
+        .ctrl .fld { margin-bottom: .7rem; }
+        .ctrl .fld > label, .ctrl .fld > .lb { display: block; font-weight: 600; font-size: .85rem; margin-bottom: .2rem; }
+        .ctrl .fld small { display: block; font-size: .78rem; color: var(--ink-soft); margin-top: .15rem; line-height: 1.35; }
+        .t .ctrl select, .t .ctrl input[type=number] { width: 100%; box-sizing: border-box; font: .92rem var(--sans); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .45rem; background: #fff; color: var(--ink); }
+        .ctrl .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .chk { display: flex; gap: .4rem; align-items: flex-start; font-size: .86rem; margin: .2rem 0; cursor: pointer; line-height: 1.35; }
+        .chk input { margin-top: .15rem; accent-color: var(--s4); }
+        .itemlist { display: grid; gap: .15rem; max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: .35rem .5rem; }
+        .itemlist .ir { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; }
+        .itemlist .ir .chk { margin: 0; }
+        .itemlist .rev { font-size: .76rem; color: var(--ink-soft); }
+        .ctrl hr { border: 0; border-top: 1px solid var(--line); margin: .9rem 0; }
+        .modepick { width: 100%; }
+
+        .firstlook { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+        .firstlook summary, .preview summary { cursor: pointer; font-family: var(--serif); font-weight: 600; font-size: 1.15rem; }
+        .flags { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .35rem; }
+        .flags li { font-size: .9rem; padding: .35rem .6rem .35rem 1.9rem; border-radius: 8px; position: relative; line-height: 1.45; }
+        .flags li::before { position: absolute; left: .6rem; top: .35rem; font-weight: 700; }
+        .flags li.w { background: #fffbeb; } .flags li.w::before { content: '!'; color: var(--warn); }
+        .flags li.b { background: #fef2f2; } .flags li.b::before { content: '!'; color: var(--bad); }
+        .flags li.g { background: #ecfdf5; } .flags li.g::before { content: '✓'; color: var(--ok); }
+        .preview { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; margin-top: 1rem; }
+        .preview .scroll-x { max-height: 22rem; overflow: auto; }
+        .preview table.dt { font-size: .82rem; margin-top: .5rem; }
+        .preview table.dt td, .preview table.dt th { padding: .25rem .45rem; white-space: nowrap; }
+        .preview tr.off td { opacity: .4; text-decoration: line-through; }
+        .preview tr.off td:first-child { text-decoration: none; opacity: 1; }
+        .preview th small { font-weight: 400; color: var(--ink-soft); }
+
+        .results { margin-top: 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .results:empty { display: none; }
+        .rc { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--k, var(--s4)); border-radius: 14px; padding: 1rem 1.1rem; min-width: 0; }
+        .rc.wide { grid-column: 1 / -1; }
+        .rc h4 { margin: 0 0 .25rem; font-size: 1.05rem; display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+        .rc h4 a { font: 400 .78rem var(--sans); white-space: nowrap; }
+        .rc .big { font-family: var(--serif); font-size: 1.65rem; font-weight: 600; color: var(--k, var(--s4)); line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .rc .big small { font-size: .95rem; color: var(--ink-soft); font-weight: 400; }
+        .rc .means { font-size: .93rem; margin: .4rem 0 0; line-height: 1.55; }
+        .rc .means b.lbl { color: var(--ink); }
+        .rc .careful { font-size: .88rem; color: var(--ink-soft); background: #fffbeb; border-radius: 8px; padding: .4rem .6rem; margin-top: .5rem; line-height: 1.5; }
+        .rc .careful::before { content: 'Careful: '; font-weight: 600; color: var(--warn); }
+        .rc table.dt { font-size: .85rem; }
+        .rc table.dt td, .rc table.dt th { padding: .3rem .45rem; }
+        .rc table.dt td:not(.num) { white-space: normal; }
+        .rc .chart { max-width: none; }
+        .res-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+        .res-head h3 { margin: 0; font-size: 1.5rem; }
+        .hint-empty { background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 1.2rem; color: var(--ink-soft); margin-top: 1rem; }
+        .chart .lbl2 { font: 11px var(--sans); fill: var(--ink); }
+
+        .can { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; }
+        .can .panel ul { margin-top: .5rem; }
+        .starter { margin-top: 1.25rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.25rem; }
+        .starter ol { margin: .4rem 0 0; padding-left: 1.3rem; }
+        .starter li { margin: .35rem 0; font-family: var(--serif); font-size: 1.05rem; }
+
+        @media (max-width: 1024px) {
+            .goals, .layouts, .load, .recipe .rgrid { grid-template-columns: 1fr 1fr; }
+            .recipe .rgrid { grid-template-columns: 1fr; }
+            .labgrid { grid-template-columns: 1fr; }
+            .ctrl { position: static; max-height: none; }
+            .results { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .goals, .layouts, .load, .can, .seq.four { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hero-lab .arc { animation: none; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="icon"><a href="https://edu-mrh.de/">🇬🇧</a></span>
+                <span>edu-mrh English</span>
+            </div>
+            <div class="nav-links">
+                <a href="w-seminar-time.html#materials" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content t">
+
+        <!-- ============================ HERO ============================ -->
+        <header class="hero-d" id="start">
+            <div class="t-wrap">
+                <div class="hero-grid">
+                    <div>
+                        <p class="kicker">W-Seminar English, Year 12 · Time · Viable data 2½</p>
+                        <h1>Plug in. Look. Think.</h1>
+                        <p class="lead">You have a few rows of pilot data and no idea which numbers to calculate? Tell the lab what you did. It suggests the measures and charts that fit, calculates them from your own table – and tells you what they mean, and what they <em>don’t</em> mean yet.</p>
+                    </div>
+                    <svg class="hero-lab" viewBox="0 0 520 300" role="img" aria-labelledby="hero-t">
+                        <title id="hero-t">Your table goes in, numbers, charts and plain-language explanations come out.</title>
+                        <g>
+                            <rect class="head" x="10" y="40" width="60" height="28" rx="4"/><text class="tx b" x="40" y="58" text-anchor="middle">id</text>
+                            <rect class="head" x="72" y="40" width="70" height="28" rx="4"/><text class="tx b" x="107" y="58" text-anchor="middle">group</text>
+                            <rect class="head" x="144" y="40" width="76" height="28" rx="4"/><text class="tx b" x="182" y="58" text-anchor="middle">minutes</text>
+                            <rect class="cell" x="10" y="70" width="60" height="26" rx="4"/><text class="tx" x="40" y="87" text-anchor="middle">E01</text>
+                            <rect class="cell" x="72" y="70" width="70" height="26" rx="4"/><text class="tx" x="107" y="87" text-anchor="middle">fast</text>
+                            <rect class="cell" x="144" y="70" width="76" height="26" rx="4"/><text class="tx" x="182" y="87" text-anchor="middle">2.5</text>
+                            <rect class="cell" x="10" y="98" width="60" height="26" rx="4"/><text class="tx" x="40" y="115" text-anchor="middle">E02</text>
+                            <rect class="cell" x="72" y="98" width="70" height="26" rx="4"/><text class="tx" x="107" y="115" text-anchor="middle">slow</text>
+                            <rect class="cell" x="144" y="98" width="76" height="26" rx="4"/><text class="tx" x="182" y="115" text-anchor="middle">3.5</text>
+                            <rect class="cell" x="10" y="126" width="60" height="26" rx="4"/><text class="tx" x="40" y="143" text-anchor="middle">E03</text>
+                            <rect class="cell" x="72" y="126" width="70" height="26" rx="4"/><text class="tx" x="107" y="143" text-anchor="middle">fast</text>
+                            <rect class="cell" x="144" y="126" width="76" height="26" rx="4"/><text class="tx" x="182" y="143" text-anchor="middle">3.5</text>
+                            <rect class="cell" x="10" y="154" width="60" height="26" rx="4"/><text class="tx" x="40" y="171" text-anchor="middle">…</text>
+                            <rect class="cell" x="72" y="154" width="70" height="26" rx="4"/><text class="tx" x="107" y="171" text-anchor="middle">…</text>
+                            <rect class="cell" x="144" y="154" width="76" height="26" rx="4"/><text class="tx" x="182" y="171" text-anchor="middle">…</text>
+                            <text class="sub" x="115" y="205" text-anchor="middle">your pilot data (.csv)</text>
+                        </g>
+                        <path class="arc" d="M232 110 C 270 110, 270 110, 300 110"/>
+                        <g transform="translate(310 26)">
+                            <line x1="20" y1="170" x2="190" y2="170" stroke="rgba(255,255,255,.3)"/>
+                            <line x1="65" y1="60" x2="65" y2="150" stroke="#93b4ff" stroke-width="1.5"/>
+                            <rect x="47" y="85" width="36" height="45" rx="4" fill="rgba(37,99,235,.25)" stroke="#93b4ff" stroke-width="1.5"/>
+                            <line x1="47" y1="110" x2="83" y2="110" stroke="#93b4ff" stroke-width="3"/>
+                            <line x1="145" y1="40" x2="145" y2="130" stroke="#f0b26a" stroke-width="1.5"/>
+                            <rect x="127" y="60" width="36" height="45" rx="4" fill="rgba(194,106,6,.25)" stroke="#f0b26a" stroke-width="1.5"/>
+                            <line x1="127" y1="82" x2="163" y2="82" stroke="#f0b26a" stroke-width="3"/>
+                            <text class="tx" x="65" y="188" text-anchor="middle">fast</text>
+                            <text class="tx" x="145" y="188" text-anchor="middle">slow</text>
+                            <text class="big" x="0" y="230">d = 0.6</text>
+                            <text class="sub" x="0" y="252">medium – but only 8 per group:</text>
+                            <text class="sub" x="0" y="268">could be anything from small to huge.</text>
+                        </g>
+                    </svg>
+                </div>
+                <ol class="seq four">
+                    <li><a href="data-design.html"><span class="n">Part 1</span><b>Design</b><small>criteria, data types, sample, plan</small></a></li>
+                    <li><a href="data-refine.html"><span class="n">Part 2</span><b>Refine</b><small>pilot, check the numbers, fix</small></a></li>
+                    <li><span class="here"><span class="n">Part 2½ · you are here</span><b>Pilot lab</b><small>your data in, numbers and charts out</small></span></li>
+                    <li><a href="data-evaluate.html"><span class="n">Part 3</span><b>Evaluate</b><small>describe, compare, relate, conclude</small></a></li>
+                </ol>
+            </div>
+        </header>
+
+        <!-- ============================ GUIDE ============================ -->
+        <section class="sec" id="guide" style="--c: var(--s1)">
+            <div class="t-wrap">
+                <h2>What did you do?</h2>
+                <p class="lead">Two clicks – and you see which numbers and charts fit your study, why, and what they can tell you after a small pilot. You don’t need to know how they are calculated. You need to know what they tell you.</p>
+
+                <div class="step-h"><span class="no">Step 1</span><h3>I did a …</h3></div>
+                <div class="types compact" role="group" aria-label="Type of study">
+                    <button class="tcard" type="button" data-pick="survey" style="--c: var(--s1)"><span class="tci"><b>Survey</b>questions, ratings, scales</span></button>
+                    <button class="tcard" type="button" data-pick="test" style="--c: var(--s2)"><span class="tci"><b>Test</b>right/wrong items, scores</span></button>
+                    <button class="tcard" type="button" data-pick="experiment" style="--c: var(--s3)"><span class="tci"><b>Experiment</b>I changed one thing and measured</span></button>
+                    <button class="tcard" type="button" data-pick="interview" style="--c: var(--s6)"><span class="tci"><b>Interview</b>answers in people’s own words</span></button>
+                    <button class="tcard" type="button" data-pick="coding" style="--c: var(--s4)"><span class="tci"><b>Coding texts</b>categories in lyrics, films, texts</span></button>
+                    <button class="tcard" type="button" data-pick="existing" style="--c: var(--s5)"><span class="tci"><b>Existing data</b>statistics others collected</span></button>
+                </div>
+
+                <div class="step-h"><span class="no">Step 2</span><h3>… and I want to …</h3></div>
+                <div class="goals" id="goals" role="group" aria-label="What you want to find out"></div>
+
+                <div class="recipe" id="recipe" hidden aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ============================ LAYOUT ============================ -->
+        <section class="sec" id="layout" style="--c: var(--s3)">
+            <div class="t-wrap">
+                <h2>Lay out your table</h2>
+                <p class="lead">The lab reads a simple table (CSV). Most problems in analysis start here – so get the layout right once, and everything else follows.</p>
+                <div class="grid3">
+                    <div class="panel">
+                        <h3>One row, one case</h3>
+                        <ul>
+                            <li>One row per <b>person</b> – or per segment, song, year.</li>
+                            <li>One column per thing you measured or noted.</li>
+                            <li>The first row holds short column names: <code>group</code>, <code>estimate</code>, <code>tp1</code>.</li>
+                        </ul>
+                    </div>
+                    <div class="panel">
+                        <h3>Clean cells</h3>
+                        <ul>
+                            <li>Numbers only: <code>3.5</code>, not <code>3.5 min</code>. Decimal point or comma both work.</li>
+                            <li>Same spelling every time: <code>fast</code> is not <code>Fast</code> or <code>fast&nbsp;</code>.</li>
+                            <li>Missing? Leave the cell empty. Never type 0 for “no answer”.</li>
+                        </ul>
+                    </div>
+                    <div class="panel">
+                        <h3>From Excel or Forms</h3>
+                        <ul>
+                            <li>Microsoft Forms → “Open results in Excel”, delete the columns you don’t need, rename the rest.</li>
+                            <li>Excel: <i>File → Save as → CSV UTF-8</i> – or simply copy the cells and paste them into the lab.</li>
+                            <li>Keep the original file untouched (backup!) and work on a copy.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="layouts">
+                    <div class="panel">
+                        <h3>Groups: one column says who is in which group</h3>
+                        <div class="scroll-x"><table class="dt"><thead><tr><th>id</th><th>group</th><th>estimate</th></tr></thead>
+                            <tbody><tr><td>E01</td><td>fast</td><td>2.5</td></tr><tr><td>E02</td><td>slow</td><td>3.5</td></tr><tr><td>E03</td><td>silence</td><td>3.0</td></tr></tbody></table></div>
+                        <p class="small">Not one column per group: different people don’t belong in the same row. Works for two groups, three groups and a control group.</p>
+                        <p class="dlk">Templates: <a href="data/lab-two-groups.csv" download>two groups</a> · <a href="data/lab-control.csv" download>with control group</a></p>
+                    </div>
+                    <div class="panel">
+                        <h3>Same people twice: one column per measurement</h3>
+                        <div class="scroll-x"><table class="dt"><thead><tr><th>id</th><th>monday</th><th>friday</th></tr></thead>
+                            <tbody><tr><td>P01</td><td>55</td><td>60</td></tr><tr><td>P02</td><td>50</td><td>48</td></tr><tr><td>P03</td><td>60</td><td>66</td></tr></tbody></table></div>
+                        <p class="small">Here one row is one person with both values side by side – that is what makes the comparison “paired”.</p>
+                        <p class="dlk">Template: <a href="data/lab-paired.csv" download>before/after</a> · also <a href="data/lab-relate.csv" download>two measures per person</a></p>
+                    </div>
+                    <div class="panel">
+                        <h3>Scales and tests: one column per item</h3>
+                        <div class="scroll-x"><table class="dt"><thead><tr><th>id</th><th>year</th><th>tp1</th><th>tp2</th><th>tp3</th><th>…</th></tr></thead>
+                            <tbody><tr><td>S01</td><td>10</td><td>2</td><td>2</td><td>4</td><td>…</td></tr><tr><td>S02</td><td>10</td><td>3</td><td>2</td><td>4</td><td>…</td></tr><tr><td>S07</td><td>12</td><td>4</td><td>4</td><td>2</td><td>…</td></tr></tbody></table></div>
+                        <p class="small">Raw answers (1–5, or 1/0 for right/wrong) – not the total. The lab checks the items and builds the score for you.</p>
+                        <p class="dlk">Templates: <a href="data/lab-survey.csv" download>survey scale</a> · <a href="data/lab-test.csv" download>test items</a></p>
+                    </div>
+                    <div class="panel">
+                        <h3>Categories and codes: the category as a word</h3>
+                        <div class="scroll-x"><table class="dt"><thead><tr><th>segment</th><th>person</th><th>coder_a</th><th>coder_b</th></tr></thead>
+                            <tbody><tr><td>S01</td><td>P1</td><td>new</td><td>new</td></tr><tr><td>S05</td><td>P2</td><td>stress</td><td>routine</td></tr><tr><td>S09</td><td>P3</td><td>new</td><td>new</td></tr></tbody></table></div>
+                        <p class="small">One row per answer or segment. Keep the person column – then you can count <em>people</em>, not just mentions.</p>
+                        <p class="dlk">Templates: <a href="data/lab-categories.csv" download>answers in categories</a> · <a href="data/lab-interview-codes.csv" download>interview codes</a> · <a href="data/lab-trend.csv" download>values over time</a></p>
+                    </div>
+                </div>
+                <p class="invented">All example files are invented pilot data – small, like a real pilot, and each with a little problem for you to find.</p>
+            </div>
+        </section>
+
+        <!-- ============================ LAB ============================ -->
+        <section class="sec" id="lab" style="--c: var(--s4)">
+            <div class="t-wrap">
+                <h2>The lab</h2>
+                <p class="lead">Load your table, choose what you want to find out, tick what you want to see. Every number comes with a sentence on what it means.</p>
+                <p class="privacy">🔒 Your file never leaves this browser: nothing is uploaded, the calculation runs on your device.</p>
+
+                <div class="load" id="load">
+                    <div class="panel">
+                        <h3>Your file</h3>
+                        <div class="drop" id="drop">
+                            Drop a <code>.csv</code> file here or <label for="file">choose one</label>.
+                            <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain">
+                        </div>
+                        <p class="small" style="margin-top:.5rem">Excel and Forms: save as CSV, or paste (next box).</p>
+                    </div>
+                    <div class="panel">
+                        <h3>Paste</h3>
+                        <label class="small" for="paste">Copy cells from Excel (including the header row) or CSV text and paste them here.</label>
+                        <textarea class="paste" id="paste" spellcheck="false" placeholder="id;group;estimate&#10;E01;fast;2,5&#10;E02;slow;3,5"></textarea>
+                        <div class="pills" style="margin:.5rem 0 0"><button class="pill" type="button" id="paste-go" style="--c: var(--s4)">Use pasted data</button></div>
+                    </div>
+                    <div class="panel">
+                        <h3>Practice data</h3>
+                        <p class="small">No data yet? Try a pilot data set.</p>
+                        <div class="exlist" id="exlist"></div>
+                    </div>
+                </div>
+                <div class="loaded" id="loaded" aria-live="polite"></div>
+
+                <div class="labgrid" id="labgrid" hidden>
+                    <aside class="ctrl" id="ctrl" aria-label="Analysis settings"></aside>
+                    <div>
+                        <details class="firstlook" id="firstlook" open></details>
+                        <details class="preview" id="preview"></details>
+                        <div class="res-head" id="res-head" hidden>
+                            <h3 id="res-title">Results</h3>
+                            <div class="pills" style="margin:0"><button class="pill" type="button" id="copy-res" style="--c: var(--s4)">Copy results as text</button><button class="pill" type="button" id="dl-res" style="--c: var(--s4)">Download (.txt)</button></div>
+                        </div>
+                        <p class="small" id="copy-msg" aria-live="polite"></p>
+                        <div class="results" id="results"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================ READ ============================ -->
+        <section class="sec" id="read" style="--c: var(--s2)">
+            <div class="t-wrap">
+                <h2>What can a pilot tell you?</h2>
+                <p class="lead">A pilot is a rehearsal, not a result. Its numbers are rough – but they are exactly what you need to improve your study before the real data collection.</p>
+                <div class="can">
+                    <div class="panel">
+                        <h3>It can show you …</h3>
+                        <ul>
+                            <li>whether your table works: right columns, right format, nothing missing,</li>
+                            <li>items nobody understands, everyone answers the same, or that point the wrong way,</li>
+                            <li>impossible values – and the instruction that caused them,</li>
+                            <li>whether two coders agree and where your categories are fuzzy,</li>
+                            <li>whether your manipulation worked,</li>
+                            <li>a first guess of the effect size – and how many people you need.</li>
+                        </ul>
+                    </div>
+                    <div class="panel">
+                        <h3>It cannot show you …</h3>
+                        <ul>
+                            <li>whether your hypothesis is right: a difference in 16 people can be chance,</li>
+                            <li>that there is no effect: p &gt; .05 with 8 per group is what you expect even if the effect is real,</li>
+                            <li>percentages of “students”: 3 of 5 is a description of 5 people,</li>
+                            <li>anything for your results chapter: pilot data stay out of the main data.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="starter">
+                    <h3>Three sentences for your refinement log</h3>
+                    <ol>
+                        <li>My pilot data showed …</li>
+                        <li>The problem I noticed was …</li>
+                        <li>For the real study I will change …</li>
+                    </ol>
+                    <p class="small" style="margin-top:.6rem">Write them into your <a href="data-refine.html#log">refinement log</a> – they go into your method chapter later: “The instrument was piloted with … As a result, …”.</p>
+                </div>
+                <div class="next">
+                    <span>Instrument fixed? Collect your real data – then analyse it properly in part 3.</span>
+                    <a class="go" href="data-evaluate.html">Part 3: Evaluate →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================ MATERIALS ============================ -->
+        <section class="dl" id="materials">
+            <div class="t-wrap">
+                <h2>Materials</h2>
+                <div class="dl-list">
+                    <a href="data-refine.html"><b>Viable data 2: Refine</b><span>Pilot, Cronbach’s α, item analysis, κ, fixes</span></a>
+                    <a href="data-evaluate.html"><b>Viable data 3: Evaluate</b><span>Describe, compare, correlate, diagnose</span></a>
+                    <a href="glossary.html"><b>Glossary</b><span>Every measure and method, sorted by the question it answers</span></a>
+                    <a href="w-seminar-time.html#materials"><b>Seminar overview</b><span>All modules and materials</span></a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a> | <a href="https://edu-mrh.de/">Startseite</a></p>
+        </div>
+    </footer>
+
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>Viable data 2½: Pilot lab</h3>
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Close sidebar">✕</button>
+        </div>
+        <nav class="sidebar-menu">
+            <ul>
+                <li><a href="#start">Start</a></li>
+                <li><a href="#guide">What did you do?</a></li>
+                <li><a href="#layout">Lay out your table</a></li>
+                <li><a href="#lab">The lab</a></li>
+                <li><a href="#read">What a pilot can tell you</a></li>
+                <li><a href="data-refine.html">← Part 2: Refine</a></li>
+                <li><a href="data-evaluate.html">→ Part 3: Evaluate</a></li>
+                <li><a href="glossary.html">→ Glossary: measures and methods</a></li>
+            </ul>
+        </nav>
+    </aside>
+</body>
+</html>
