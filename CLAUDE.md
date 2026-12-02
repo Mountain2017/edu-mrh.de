@@ -227,7 +227,7 @@ QR-Codes (nicht löschen).
 | M1 Orientierung | Seminarregeln, Bewertung, Backups; Dimensionen von Zeit | `w-seminar-time.html`, W1–W3 | fertig |
 | M2 Forschungsfrage | Frage vs. These, Marker, Eingrenzung, 1–3 Optionen | `research-question.html`, W4 | fertig |
 | M3 Recherche | 5 Leitfragen (refinery questions), Suchstrings, Orte, Lesen/Notieren, Quellencheck | `research-methods.html`, W5, Check 1 | fertig |
-| M4 Viable data | Gütekriterien, Datentypen (Umfrage, Test, Experiment, Interview inkl. Experteninterview, Textcodierung, vorhandene Daten), theoretische Arbeiten ohne Teilnehmende (`data-design.html#theory`: Studien als Daten/Forschungssynthese, Neu-Rahmung vorhandener Werke; Beispiel „Vergeht die Zeit mit dem Alter schneller?“, `data/review-age.csv`), Studiendesign, Pilot + Verfeinern (α, Itemanalyse, κ, Power, Redeanteil im Interview, Suchregel/Extraktionsbogen, Experten-Check), Auswerten (d, Permutationstest, r, Nullbefund, Studien kombinieren, Themen in Interviews); Experten als Quelle auch in M3 (`research-methods.html#expert`) | `data-design.html`, `data-refine.html`, `data-evaluate.html`, Glossar `glossary.html` (alle Maße, Tests und Verfahren nach Leitfrage gruppiert, „you use it“/„recognise it“, Testwahl-Tabelle, „Read a results line“; auch für M5), W6 (Design your study), W7 (Refine and evaluate), Folien `material/PowerPoint/W-Seminar-Time-Session4.pptx` (29 Folien, Stand 2026-11-12 mit Interview, Studien als Daten, Frageversionen; Website-Änderungen dort nachziehen), Check 2 | fertig |
+| M4 Viable data | Gütekriterien, Datentypen (Umfrage, Test, Experiment, Interview inkl. Experteninterview, Textcodierung, vorhandene Daten), theoretische Arbeiten ohne Teilnehmende (`data-design.html#theory`: Studien als Daten/Forschungssynthese, Neu-Rahmung vorhandener Werke; Beispiel „Vergeht die Zeit mit dem Alter schneller?“, `data/review-age.csv`), Studiendesign, Pilot + Verfeinern (α, Itemanalyse, κ, Power, Redeanteil im Interview, Suchregel/Extraktionsbogen, Experten-Check), Auswerten (d, Permutationstest, r, Nullbefund, Studien kombinieren, Themen in Interviews); Experten als Quelle auch in M3 (`research-methods.html#expert`); **Teil 2½ Pilot-Labor** (`pilot-lab.html`, ohne Python, s. u.) | `data-design.html`, `data-refine.html`, `pilot-lab.html`, `data-evaluate.html`, Glossar `glossary.html` (alle Maße, Tests und Verfahren nach Leitfrage gruppiert, „you use it“/„recognise it“, Testwahl-Tabelle, „Read a results line“; auch für M5), W6 (Design your study), W7 (Refine and evaluate), Folien `material/PowerPoint/W-Seminar-Time-Session4.pptx` (29 Folien, Stand 2026-11-12 mit Interview, Studien als Daten, Frageversionen; Website-Änderungen dort nachziehen), Check 2 | fertig |
 | M5 Statistik | Auswertung mit Python (Grundlagen-Skripte); erste Python-Zellen schon in M4 | geplant (12/2) | offen |
 | M6 Quellen einbauen | Zitieren, Paraphrasieren, MLA, Quellen in die eigene Argumentation integrieren | geplant, Check 3 | offen |
 | M7 Werkzeuge | LaTeX/Overleaf, Git, Kanban | geplant, wenn Ideen stehen | offen |
@@ -260,6 +260,18 @@ QR-Codes (nicht löschen).
   Standardbibliothek + Modul `edu` für Diagramme: bars, hist, scatter, boxplot, line, table).
   Pyodide liegt selbst gehostet unter `/embed/pyodide/` (Workflow `deploy-pyodide.yml`);
   lokal testen: `data-pyodide` am Script-Tag auf eine lokale Kopie zeigen lassen.
+- **Pilot-Labor (`pilot-lab.html` + `pilot-lab.js`, Teil 2½ zwischen Refine und Evaluate)**: Wegweiser
+  „I did a … (Datentyp, `.tcard[data-pick]` wie in Teil 1, gemerkt in `wsDataTrack`) and I want to …“ (Ziele
+  `GOALS`/`FOR_TYPE`, Empfehlungen je Ziel in `RECIPES`: Maße, Diagramme, „In a pilot“-Hinweis, Glossar-Anker),
+  Tabellen-Layouts, Labor: eigene CSV (Datei, Einfügen aus Excel – Trennzeichen `,`/`;`/Tab und Dezimalkomma
+  erkannt) oder Übungsdaten `data/lab-*.csv` (erfunden, pilotgroß, je mit eingebautem Problem: Sekunden statt
+  Minuten, „Friends“/„friends“, umgepoltes Item tp3, Deckeneffekt tp5, Test-Item q1 alle richtig/q4 negativ,
+  Kodierer-Verwechslung routine/stress, Sprung 2020). „First look“ (Spaltentypen, Nicht-Zahlen, Extremwerte,
+  Schreibvarianten, Leerzellen), Zeilen abwählbar, Analysen je Modus in `A.<modus>` (describe, two, multi,
+  paired, relate, cats, scale, agree, trend) mit Satz „What it means“ + „Careful“ (kleine Stichprobe, KI für d/r,
+  benötigte n). Statistik in reinem JS (Welch-t, ANOVA, χ², r/ρ, Permutation/Vorzeichentest, α, κ), gegen scipy
+  geprüft; Diagramme über `VD.chart` plus eigene `hbars`/`slopeChart`. Skala: Score als neue Spalte anhängen
+  oder als CSV herunterladen. Daten nur im Browser (`localStorage 'wsLab'`, Ziel `'wsLabGoal'`).
 - Laufend: Snapshots des Schreibstands etwa alle 4 Wochen, KI-Log,
   3-2-1-Backup; geplante betreute Schreibstunde als Sprachreferenz.
 - **Leistungsnachweis 12/1 (Planung):** drei Online-Checks nach M3 (Check 1), M4 (Check 2), M6 (Check 3),
@@ -485,7 +497,8 @@ US-System + Midterms 2026, Stand der Zahlen 9.11.2026 in `us-midterms.js`: `SEAT
 Spiele-Station `#play`: Branch Blitz, Who's who, Nachfolge, Bill Quest, Rollenspiel Gridlock), 13 `ireland/` (Selbstlernsequenz ca. 90 min, ohne Arbeitsblatt: Geschichte Irlands in „Moments“ (Kap. 1–6), Ursachenketten „Trace it back“, Identitäten (6 Personas), Schreibwerkstatt Speech/Article mit „assess“, historische oder moderne Stimme; Bilder nur als Links auf Wikipedia (Stand 11/2026 geprüft); Logik `ireland.js`, Speicher `localStorage 'irl13:'`); W-Seminar „Time“ (12/13) in
 `englisch/w-seminar-time/` (Kursplan siehe eigener Abschnitt: `w-seminar-time.html`,
 `research-question.html`, `research-methods.html`, Viable data `data-design.html`,
-`data-refine.html`, `data-evaluate.html` (Python im Browser, Daten in `data/`), Glossar `glossary.html`,
+`data-refine.html`, Pilot-Labor `pilot-lab.html` (eigene CSV → passende Maße und Diagramme, ohne Python),
+`data-evaluate.html` (Python im Browser, Daten in `data/`), Glossar `glossary.html`,
 `checks/check-1-research-methods.html` (verschlüsselt), Auswertung zentral in
 `/checks/auswertung/`; → AB `ws-w1` bis `ws-w7`, eigene Vorlage; Modulübersicht ganz unten
 auf `w-seminar-time.html#materials`)
