@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Strichomat: Stammfunktionen | Mathematik – edu-mrh.de</title>
+<style>
+/* VOICE: absurd-komisches Labor, aber saubere Mathematik
+   IDEA: Werkbank eines zerstreuten Professors mit Ableitungsmaschine
+   PICTURE: der Strichomat (SVG): Trichter, Zahnräder, Anzeige, Auswurf
+   COLOUR and TYPE: Petrol, Senfgelb, Ziegelrot; nur Systemschriften (offline)
+   LAYOUT: Kopfleiste mit Fördergeld, darunter eine Bühne pro Spielschritt */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7efee,#0d1f22);--card:light-dark(#ffffff,#163033);--ink:light-dark(#10282b,#e8f1ef);
+--mut:light-dark(#4d6466,#9fb6b5);--pet:light-dark(#1d5c63,#2f8f96);--mus:#e2a823;--red:light-dark(#b8432c,#ff8a6b);
+--ok:light-dark(#2a7d45,#72d496);--line:light-dark(#c6d6d4,#2c4a4d);--scr:light-dark(#d9f2e6,#0b2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{background:var(--pet);color:#fff;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+header h1{font-size:22px;margin:0;letter-spacing:.01em}
+.hud{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-left:auto;font-size:15px}
+.money{display:flex;align-items:center;gap:8px}.mbar{flex:none;width:120px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--mus);transition:width .4s}
+.prog{display:flex;gap:4px}.prog b{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}.prog b.on{background:var(--mus)}
+main{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+.phase{font-size:14px;color:var(--mut);font-weight:600}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:4px 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 10px}
+.lead{max-width:68ch;margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) 200px minmax(0,1fr);gap:16px;align-items:start}
+.mach{padding-top:20px}
+.math{font-family:"Cambria Math","STIX Two Math","Times New Roman",Times,serif;font-size:1.3em;white-space:nowrap}
+.math i{font-style:italic}.big .math{font-size:2.1em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.75em;line-height:1.15;margin:0 .12em}
+.fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .15em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.grp{display:flex;flex-direction:column;gap:2px}.grp label{font-size:13px;color:var(--mut)}
+.step{display:flex;align-items:center}
+.step input{width:64px;height:44px;font-size:18px;text-align:center;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0}
+.step button{width:38px;height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.step button:first-child{border-radius:8px 0 0 8px;border-right:0}.step button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.op{font-family:"Cambria Math","Times New Roman",serif;font-size:24px;padding-top:16px}
+.del{margin-left:auto;background:none;border:0;color:var(--mut);font-size:20px;width:44px;height:44px;cursor:pointer}
+.prev{margin-top:12px;color:var(--mut)}.prev .math{color:var(--ink)}
+button{font:inherit}
+.primary{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 26px;font-size:19px;font-weight:700;min-height:48px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.primary:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:2px dashed var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;margin-top:10px;cursor:pointer}
+.opt{background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:48px;cursor:pointer}
+.opt.sel{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;align-items:center}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.res{margin-top:14px}.res p{margin:6px 0}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+.say{display:flex;gap:12px;align-items:flex-start;margin:14px 0}.say .face{font-size:40px;line-height:1}
+.say blockquote{margin:0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;max-width:70ch}
+.say small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.recipe{background:var(--mus);color:#1b1b1b;border-radius:12px;padding:10px 16px;display:inline-block;margin-bottom:14px}
+.recipe .math{font-size:1.15em}
+.slot{display:inline-block;min-width:3em;border-bottom:3px solid var(--red);text-align:center;padding:0 .2em}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:16px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+textarea{width:100%;min-height:90px;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.log{margin-top:12px}.log p{margin:6px 0;padding:8px 10px;background:var(--bg);border-radius:8px}
+.scroll{overflow-x:auto}
+/* Maschine */
+.machine{width:100%;height:auto;display:block}
+.gear{transform-box:fill-box;transform-origin:center}
+.run .gear{animation:spin .75s linear}.run .g2{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lamp{fill:#6b7b7c;transition:fill .2s}.okm .lamp{fill:#4fd27a}.badm .lamp{fill:#ff5a3c}
+.badm .machine{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-6px) rotate(-2deg)}40%,80%{transform:translateX(6px) rotate(2deg)}}
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
+@media(prefers-reduced-motion:reduce){.run .gear,.badm .machine{animation:none}}
+@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr)}.bench .out{order:1}.bench .in{order:2}.bench .mach{order:3;max-width:220px;margin:0 auto;padding:0}.intro-grid{grid-template-columns:minmax(0,1fr)}.hud{margin-left:0}}
+</style>
+<!-- edu-mrh:kopf -->
+<link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+<meta name="description" content="Mathematik 12 (Gymnasium Bayern): Lernspiel von Angelika Wehle – Ableitungen rückwärts denken: Originale zu Ableitungen bauen, die Konstante entdecken, eine falsche Regel widerlegen und die Regel für Stammfunktionen von Potenzen finden.">
+<style>
+.edumrh-nav{background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);position:relative;z-index:10}
+.edumrh-nav .em-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.2}
+.edumrh-nav .em-brand{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#3b82f6}
+.edumrh-nav .em-brand a{text-decoration:none;font-size:28px;color:inherit;padding:0;background:none}
+.edumrh-nav .em-links{display:flex;gap:10px;flex-wrap:wrap}
+.edumrh-nav .em-links a{display:inline-flex;align-items:center;padding:7px 16px;border:2px solid #3b82f6;border-radius:8px;color:#3b82f6;background:transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background .15s,color .15s}
+.edumrh-nav .em-links a:hover{background:#3b82f6;color:#fff}
+.edumrh-credit{max-width:1180px;margin:28px auto 16px;padding:0 16px;text-align:center;font:13px/1.8 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5d6370}
+.edumrh-credit a{color:#1864ab;white-space:nowrap}
+@media (max-width:560px){.edumrh-nav .em-brand .t{display:none}.edumrh-nav .em-links{gap:6px}.edumrh-nav .em-links a{padding:6px 10px;font-size:13px}}
+@media print{.edumrh-nav,.edumrh-credit{display:none !important}}
+</style>
+<style>/* Anpassung für edu-mrh.de (--css) */
+.say .face{flex:none}
+</style>
+<!-- /edu-mrh:kopf -->
+</head>
+<body>
+<!-- edu-mrh:nav -->
+<nav class="edumrh-nav" aria-label="edu-mrh Navigation"><div class="em-in">
+  <div class="em-brand"><a href="https://edu-mrh.de/" title="Startseite edu-mrh.de">∑</a><span class="t">edu-mrh Mathematik</span></div>
+  <div class="em-links">
+    <a href="../../mathe.html#jahrgang-12">Übersicht</a>
+    <a href="https://edu-mrh.de/impressum.html">Impressum</a>
+    <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a>
+  </div>
+</div></nav>
+<!-- /edu-mrh:nav -->
+<header><h1>⚙ Der Strichomat</h1>
+<div class="hud"><span id="drv"></span><div class="prog" id="prog" aria-hidden="true"></div>
+<div class="money">Fördergeld <div class="mbar"><i id="mb"></i></div><b id="mv"></b></div></div></header>
+<main id="stage" aria-live="polite"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const T=(n,d,e)=>({...F(n,d),e});
+const norm=p=>{const m={};for(const t of p){const c=m[t.e]||{n:0,d:1};m[t.e]=F(c.n*t.d+t.n*c.d,c.d*t.d)}
+  return Object.keys(m).map(Number).filter(e=>m[e].n!==0).sort((a,b)=>b-a).map(e=>({...m[e],e}))};
+const deriv=p=>norm(p.filter(t=>t.e>0).map(t=>T(t.n*t.e,t.d,t.e-1)));
+const same=(p,q)=>{p=norm(p);q=norm(q);return p.length===q.length&&p.every((t,i)=>t.n===q[i].n&&t.d===q[i].d&&t.e===q[i].e)};
+const fr=(n,d)=>d===1?String(n):`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const fmt=p=>{p=norm(p);if(!p.length)return'<span class="math">0</span>';
+  return'<span class="math">'+p.map((t,i)=>{const neg=t.n<0,an=Math.abs(t.n);let s=i===0?(neg?'−':''):(neg?' − ':' + ');
+    if(!(an===1&&t.d===1&&t.e>0))s+=fr(an,t.d);if(t.e>=1)s+='<i>x</i>'+(t.e>1?`<sup>${t.e}</sup>`:'');return s}).join('')+'</span>'};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const START=1000000;
+let S;
+const reset=()=>{S={i:0,drv:1,money:START,answers:{},note:'',recipe:null,fails:{p1:0,court:0,recipe:0,final:0}}};
+
+const PANNE=['Der Strichomat hustet eine verbeulte Parabel aus.','Aus dem Auswurf quillt lila Rauch. Es riecht nach verbrannter Kreide.',
+'Die Maschine spielt beleidigt eine Mundharmonika-Melodie.','Ein Zahnrad rollt davon. Der Professor jagt ihm hinterher.',
+'Die Anzeige blinkt: FALSCHES ORIGINAL. Irgendwo seufzt ein Hausmeister.','Der Trichter rülpst. Das war kein gutes Zeichen.'];
+const JUBEL=['Pling! Original rekonstruiert. Der Professor küsst den Trichter.','Treffer! Die Förderstiftung schickt ein Fax mit drei Smileys.',
+'Exakt! Der Strichomat schnurrt wie eine zufriedene Katze.','Passt! Der Professor tanzt einen kurzen, peinlichen Walzer.'];
+
+const MACHINE=`<svg class="machine" viewBox="0 0 220 190" role="img" aria-label="Der Strichomat: links Trichter, rechts Auswurf">
+<path d="M22 8h76l-24 42H46z" fill="var(--mus)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+<text x="60" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1b1b">EINGANG</text>
+<rect x="24" y="50" width="164" height="104" rx="16" fill="var(--pet)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="40" y="64" width="86" height="38" rx="6" fill="var(--scr)" stroke="var(--ink)" stroke-width="2"/>
+<text x="83" y="91" text-anchor="middle" font-size="22" font-family="Times New Roman,serif" font-style="italic" fill="var(--ink)">d/dx</text>
+<circle class="lamp" cx="164" cy="74" r="9" stroke="var(--ink)" stroke-width="2"/>
+<circle class="gear g1" cx="64" cy="130" r="15" fill="none" stroke="var(--mus)" stroke-width="9" stroke-dasharray="5 4"/>
+<circle class="gear g2" cx="98" cy="128" r="11" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="4 3"/>
+<path d="M188 104h26v30h-38z" fill="var(--red)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+<text x="150" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">AUSGANG ▸</text>
+<path d="M44 154v26M168 154v26M34 180h20M158 180h20" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+</svg>`;
+
+const STEPS=[
+{type:'intro'},
+{type:'task',id:'t1',ph:'p1',label:'Phase 1 · Auftrag 1 von 5',title:'Das erste Häckselopfer',text:'Der Strichomat hat diesen Ausgang ausgespuckt. Baut ein Original, das beim Ableiten genau das ergibt.',target:[T(2,1,1)]},
+{type:'task',id:'t2',ph:'p1',label:'Phase 1 · Auftrag 2 von 5',title:'Noch ein Schnipsel',text:'Wieder nur der Ausgang. Wie sah das Original aus?',target:[T(3,1,2)]},
+{type:'cmoment'},
+{type:'task',id:'t3',ph:'p1',label:'Phase 1 · Auftrag 3 von 5',title:'Ein Muster?',text:'Habt ihr schon einen Verdacht, wie man vom Ausgang zum Original kommt? Testet ihn hier.',target:[T(4,1,3)]},
+{type:'task',id:'t4',ph:'p1',label:'Phase 1 · Auftrag 4 von 5',title:'Das Lieblingsoriginal des Professors',text:'Baut es nach und prüft, ob euer Verdacht auch hier noch hält.',target:[T(1,1,2)]},
+{type:'task',id:'t5',ph:'p1',label:'Phase 1 · Auftrag 5 von 5',title:'Bestätigung oder Zufall?',text:'Klappt euer Verfahren auch hier?',target:[T(1,1,3)]},
+{type:'court'},
+{type:'recipe'},
+{type:'task',id:'f1',ph:'final',final:true,label:'Schlussprüfung · 1 von 2',title:'Der Riesenbrocken',text:'Dieser Ausgang lag ganz unten im Häcksler. Ausprobieren dauert hier ewig – nutzt euer Rezept.',target:[T(100,1,99)]},
+{type:'task',id:'f2',ph:'final',final:true,label:'Schlussprüfung · 2 von 2',title:'Das Sammelsurium',text:'Ein Ausgang aus drei Summanden. Funktioniert euer Rezept auch hier – Summand für Summand?',target:[T(6,1,2),T(-4,1,1),T(1,1,0)]},
+{type:'end'}];
+
+const hud=()=>{const m=Math.max(0,S.money);$('#mb').style.width=Math.min(100,m/START*100)+'%';
+  $('#mv').textContent=S.money.toLocaleString('de-DE')+' €';
+  const st=STEPS[S.i];$('#drv').textContent=['task','court','recipe'].includes(st.type)?'Am Steuer: Person '+(S.drv?'B':'A'):'';
+  $('#prog').innerHTML=STEPS.slice(1,-1).map((_,k)=>`<b class="${k<S.i?'on':''}"></b>`).join('')};
+const pay=a=>{S.money-=a;hud();if(S.money<0&&S.money+a>=0)return'<p class="bad">Die Förderstiftung ist pleite. Der Professor verkauft seinen Hut. Ihr dürft trotzdem weitermachen.</p>';return''};
+const say=(face,who,txt)=>`<div class="say"><span class="face" aria-hidden="true">${face}</span><blockquote><small>${who}</small>${txt}</blockquote></div>`;
+const PROF=t=>say('👨‍🔬','Professor Strich',t),BAR=t=>say('👑','Baronin von Plus',t),CLERK=t=>say('📜','Gerichtsschreiber',t);
+const go=i=>{S.i=i;const st=STEPS[i];if(['task','court','recipe'].includes(st.type))S.drv^=1;
+  R[st.type](st);hud();window.scrollTo(0,0)};
+const next=()=>go(S.i+1);
+const animate=(cb)=>{const m=$('.mach');m.classList.remove('okm','badm');void m.offsetWidth;m.classList.add('run');
+  setTimeout(()=>{m.classList.remove('run');cb(m)},reduce?60:780)};
+
+const R={};
+R.intro=()=>{stage.innerHTML=`<div class="intro-grid"><div>
+<h2>Professor Strich hat ein Problem</h2>
+${PROF('Meine geniale Maschine, der <b>Strichomat</b>, leitet jede Funktion ab. Leider habe ich gestern alle Originalfunktionen in den Häcksler geworfen. Übrig sind nur die <b>Ableitungen</b>, die die Maschine ausgespuckt hat. Wenn die Förderstiftung das erfährt, bin ich erledigt!')}
+<p class="lead"><b>Euer Auftrag:</b> Baut die Originale nach. Ihr seht jeweils nur den Ausgang, also die Ableitung. Ihr baut ein Original, die Maschine leitet es ab – und vergleicht. Jede Panne kostet Fördergeld.</p>
+<p class="lead">Ihr spielt zu zweit: Wechselt euch nach jedem Auftrag am Gerät ab. Wer nicht bedient, prüft mit.</p>
+<div class="actions"><button class="primary" id="go">Los geht’s</button></div></div>
+<div class="mach">${MACHINE}</div></div>`;$('#go').onclick=next};
+
+R.task=st=>{S.terms=[{n:1,d:1,e:1}];
+stage.innerHTML=`<div class="phase">${st.label}</div><h2>${st.title}</h2><p class="lead">${st.text}</p>
+${st.final&&S.recipe?`<div class="recipe">Euer Rezept: ${S.recipe}</div>`:''}
+<div class="bench">
+<section class="card in"><h3>Euer Original (Eingang)</h3><div id="rows"></div>
+<button class="ghost" id="add">+ Summand</button><div class="prev">Eingang: <span id="pv"></span></div></section>
+<div class="mach">${MACHINE}</div>
+<section class="card out"><h3>Gesucht: dieser Ausgang</h3><div class="big">${fmt(st.target)}</div><div class="res" id="res"></div></section>
+</div><div class="actions" id="act"><button class="primary" id="run">Ableiten!</button></div>`;
+const rows=$('#rows');
+const stepper=(k,v,lbl)=>`<div class="grp"><label>${lbl}</label><div class="step"><button data-s="-1" data-k="${k}" aria-label="${lbl} verringern">−</button><input data-k="${k}" type="number" inputmode="numeric" value="${v}" aria-label="${lbl}"><button data-s="1" data-k="${k}" aria-label="${lbl} erhöhen">+</button></div></div>`;
+const draw=()=>{rows.innerHTML=S.terms.map((t,i)=>`<div class="row" data-i="${i}">${stepper('n',t.n,'Zähler')}<span class="op">/</span>${stepper('d',t.d,'Nenner')}<span class="op">· <i>x</i> ^</span>${stepper('e',t.e,'Exponent')}${S.terms.length>1?`<button class="del" aria-label="Summand entfernen">✕</button>`:''}</div>`).join('');
+  $('#add').style.display=S.terms.length>=4?'none':'';pv()};
+const clamp=(k,v)=>{v=parseInt(v,10);if(isNaN(v))v=k==='d'?1:0;if(k==='d')return Math.max(1,Math.min(999,v));if(k==='e')return Math.max(0,Math.min(150,v));return Math.max(-999,Math.min(999,v))};
+const pv=()=>{$('#pv').innerHTML=fmt(S.terms.map(t=>T(t.n,t.d,t.e)))};
+rows.addEventListener('input',e=>{const inp=e.target;if(inp.tagName!=='INPUT')return;const i=+inp.closest('.row').dataset.i;
+  const v=parseInt(inp.value,10);S.terms[i][inp.dataset.k]=isNaN(v)?(inp.dataset.k==='d'?1:0):clamp(inp.dataset.k,v);pv()});
+rows.addEventListener('change',e=>{const inp=e.target;if(inp.tagName!=='INPUT')return;const i=+inp.closest('.row').dataset.i;inp.value=S.terms[i][inp.dataset.k]=clamp(inp.dataset.k,inp.value);pv()});
+rows.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('.row'),i=+row.dataset.i;
+  if(b.classList.contains('del')){S.terms.splice(i,1);draw();return}
+  const k=b.dataset.k,v=clamp(k,S.terms[i][k]+(+b.dataset.s));S.terms[i][k]=v;row.querySelector(`input[data-k="${k}"]`).value=v;pv()});
+$('#add').onclick=()=>{if(S.terms.length<4){S.terms.push({n:1,d:1,e:0});draw()}};
+draw();
+$('#run').onclick=()=>{const inP=norm(S.terms.map(t=>T(t.n,t.d,t.e))),out=deriv(inP),btn=$('#run');btn.disabled=true;
+  animate(m=>{btn.disabled=false;const res=$('#res');setTimeout(()=>res.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'}),30);
+  if(same(out,st.target)){m.classList.add('okm');S.answers[st.id]=inP;
+    res.innerHTML=`<p>Die Maschine liefert: ${fmt(out)}</p><p class="good">✓ ${pick(JUBEL)}</p>`;
+    $('#act').innerHTML='<button class="primary" id="nx">Weiter →</button>';$('#nx').onclick=next;$('#nx').focus()}
+  else{m.classList.add('badm');S.fails[st.ph]++;const broke=pay(50000);
+    res.innerHTML=`<p>Die Maschine liefert: ${fmt(out)}</p><p class="bad">✗ ${pick(PANNE)}</p><p>${hint(out,norm(st.target))}</p><p style="color:var(--mut);font-size:15px">−50.000 € Reparaturkosten</p>${broke}`}})};
+};
+const hint=(out,tg)=>{if(!out.length)return'Euer Eingang enthält kein <i>x</i> – beim Ableiten bleibt nichts übrig.';
+  if(out.length===1&&tg.length===1){const o=out[0],t=tg[0];
+    if(o.e!==t.e)return`Der Exponent passt nicht: Heraus kommt eine Potenz mit Exponent ${o.e}, gesucht ist Exponent ${t.e}.`;
+    const r=F(o.n*t.d,o.d*t.n);if(r.n<0)return'Der Exponent stimmt, aber das Vorzeichen nicht.';
+    if(r.d===1)return`Der Exponent stimmt! Aber der Faktor ist ${r.n}-mal zu groß.`;
+    if(r.n===1)return`Der Exponent stimmt! Aber der Faktor ist ${r.d}-mal zu klein.`;
+    return`Der Exponent stimmt! Aber der Faktor ist das ${fr(r.n,r.d)}-Fache des gesuchten.`}
+  if(out.length!==tg.length)return`Heraus kommen ${out.length} Summanden, gesucht sind ${tg.length}. Vergleicht Summand für Summand.`;
+  return'Vergleicht Summand für Summand: Welcher passt noch nicht?'};
+
+R.cmoment=()=>{const own=S.answers.t2||[T(1,1,3)],lab2=[T(1,1,3),T(7,1,0)];
+stage.innerHTML=`<div class="phase">Zwischenfall</div><h2>Post von Labor 2</h2>
+${PROF(`Moment, Moment! Labor 2 hat für denselben Ausgang ${fmt([T(3,1,2)])} ein <b>anderes</b> Original eingeschickt: ${fmt(lab2)}. Und der Strichomat … akzeptiert es!`)}
+<div class="card scroll"><table><tr><th></th><th>Original</th><th>Ausgang nach dem Ableiten</th></tr>
+<tr><td>Ihr</td><td>${fmt(own)}</td><td>${fmt(deriv(own))}</td></tr>
+<tr><td>Labor 2</td><td>${fmt(lab2)}</td><td>${fmt(deriv(lab2))}</td></tr></table></div>
+<p class="lead" style="margin-top:18px"><b>Wie kann es sein, dass zwei verschiedene Originale beim Ableiten dasselbe ergeben?</b> Notiert eure Vermutung in einem Satz.</p>
+<textarea id="note" aria-label="Eure Vermutung"></textarea><div id="msg"></div>
+<div class="actions"><button class="primary" id="nx">Notiert – weiter</button></div>`;
+$('#nx').onclick=()=>{const v=$('#note').value.trim();if(v.length<8){$('#msg').innerHTML=PROF('Ein bisschen mehr, bitte! Ich muss das der Stiftung erklären.');return}S.note=v;next()}};
+
+R.court=()=>{const tests=[[T(7,1,0)],[T(1,1,1)],[T(3,1,2)],[T(1,1,4)]];let tested=0,counter=null,stage2=false;
+const plus=f=>f.map(t=>T(t.n,t.d,t.e+1));
+stage.innerHTML=`<div class="phase">Zwischenspiel · Das Hohe Gericht</div><h2>Die Baronin will den Ruhm</h2>
+${BAR(`Pah, Herumprobieren! <b>Ich</b> habe das Rückwärts-Ableiten längst gelöst. Meine Regel: <b>Exponent plus 1, Faktor bleibt gleich.</b> Aus ${fmt([T(5,1,2)])} wird also ${fmt([T(5,1,3)])}. Genial, nicht wahr?`)}
+${CLERK('Das Gericht prüft die Regel. Wählt einen Testfall: Die Regel der Baronin wird angewendet, das Ergebnis abgeleitet – und mit dem Testfall verglichen.')}
+<div class="opts" id="tests">${tests.map((t,i)=>`<button class="opt" data-i="${i}">${fmt(t)}</button>`).join('')}</div>
+<div class="log" id="log"></div><div id="say"></div>
+<h3 style="margin-top:18px">Urteil</h3><div class="opts"><button class="opt" id="v1" disabled>Regel ist bewiesen</button><button class="opt" id="v2" disabled>Regel ist widerlegt</button></div>
+<div id="q"></div><div class="actions" id="act"></div>`;
+$('#tests').onclick=e=>{const b=e.target.closest('button');if(!b||stage2)return;const f=tests[+b.dataset.i],g=plus(f),d=deriv(g),ok=same(d,f);tested++;
+  $('#log').insertAdjacentHTML('beforeend',`<p>Testfall ${fmt(f)} → Baronin-Original ${fmt(g)} → abgeleitet ${fmt(d)} ${ok?'<span class="good">✓ passt</span>':'<span class="bad">✗ passt nicht</span>'}</p>`);
+  if(!ok&&!counter)counter=f;
+  $('#say').innerHTML=ok?BAR('Ha! Bewiesen! Ich bestelle schon mal die Goldmedaille.'):BAR(counter===f?'Das … das ist ein Messfehler! Der Gerichtsschreiber hat sich verschrieben!':'Ich höre nicht zu. Lalala.');
+  $('#v1').disabled=$('#v2').disabled=false};
+$('#v1').onclick=()=>{S.fails.court++;const br=pay(100000);$('#say').innerHTML=CLERK(counter?'Einspruch! Ihr habt doch selbst ein Gegenbeispiel gefunden. Eine Regel, die auch nur einmal versagt, gilt nicht allgemein.':'Einspruch! Ein einziges passendes Beispiel beweist keine allgemeine Regel. Testet weiter.')+'<p style="color:var(--mut);font-size:15px">−100.000 € Gerichtskosten</p>'+br};
+$('#v2').onclick=()=>{if(!counter){$('#say').innerHTML=CLERK('Womit wollt ihr das belegen? Bisher hat jeder Test gepasst. Ihr braucht ein Gegenbeispiel.');return}
+  stage2=true;$('#v1').disabled=$('#v2').disabled=true;
+  $('#say').innerHTML=CLERK(`Urteil: Die Regel der Baronin ist <b>widerlegt</b> – Gegenbeispiel ${fmt(counter)}.`)+BAR('Empörend! Ich gehe Tee trinken. Mit Zitrone!');
+  $('#q').innerHTML=`<h3>Eine letzte Frage des Gerichts: Woran scheitert die Regel der Baronin?</h3><div class="opts" id="qa"><button class="opt" data-a="e">am Exponenten</button><button class="opt" data-a="f">am Faktor</button><button class="opt" data-a="b">an beidem</button></div><div id="qr"></div>`;
+  $('#qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='f'){$('#qr').innerHTML=CLERK('Richtig. Der Exponent stimmt nach dem Ableiten wieder – aber beim Ableiten wandert der neue Exponent als Faktor nach vorne. Den muss man ausgleichen.');
+      $('#act').innerHTML='<button class="primary" id="nx">Weiter →</button>';$('#nx').onclick=next}
+    else $('#qr').innerHTML=CLERK('Schaut euch das Protokoll noch einmal an: Welcher Teil des abgeleiteten Ergebnisses stimmt mit dem Testfall überein – und welcher nicht?')}}};
+
+R.recipe=()=>{const E=[['n − 1',n=>n-1],['n',n=>n],['n + 1',n=>n+1],['n + 2',n=>n+2]];
+const K=[['a',(a,n)=>F(a)],['a · n',(a,n)=>F(a*n)],['a · (n + 1)',(a,n)=>F(a*(n+1))],[fr('a','n'),(a,n)=>n?F(a,n):null],[fr('a','n + 1'),(a,n)=>F(a,n+1)],[fr('a','n − 1'),(a,n)=>n-1?F(a,n-1):null]];
+const tests=[[1,4],[3,2],[2,99],[5,0]];let ke=null,kk=null,tries=0;
+const sent=()=>`<span class="math">a·<i>x</i><sup><i>n</i></sup></span> wird zu <span class="math"><span class="slot">${kk===null?'?':K[kk][0]}</span> · <i>x</i><sup><span class="slot">${ke===null?'?':E[ke][0]}</span></sup></span>`;
+stage.innerHTML=`<div class="phase">Phase 2 · Das Rezept</div><h2>Der Professor will ein Rezept</h2>
+${PROF('Ich kann doch nicht jedes Original einzeln nachbauen lassen! Ich brauche ein <b>Rezept</b>, das für jede Potenz funktioniert. Der Strichomat testet es an Fällen, die ihr noch nicht kennt.')}
+<div class="card"><p style="font-size:20px;margin:0 0 12px" id="sent">${sent()}</p>
+<h3>Neuer Faktor</h3><div class="opts" id="ok">${K.map((k,i)=>`<button class="opt" data-i="${i}"><span class="math">${k[0]}</span></button>`).join('')}</div>
+<h3>Neuer Exponent</h3><div class="opts" id="oe">${E.map((k,i)=>`<button class="opt" data-i="${i}"><span class="math">${k[0]}</span></button>`).join('')}</div></div>
+<div class="bench" style="grid-template-columns:minmax(0,1fr) 200px;margin-top:16px"><div class="card scroll" id="res"><p style="color:var(--mut);margin:0">Hier erscheinen die Testergebnisse.</p></div><div class="mach">${MACHINE}</div></div>
+<div class="actions" id="act"><button class="primary" id="run" disabled>Rezept testen</button></div>`;
+const upd=()=>{$('#sent').innerHTML=sent();$('#run').disabled=ke===null||kk===null;
+  document.querySelectorAll('#ok .opt').forEach((b,i)=>b.classList.toggle('sel',i===kk));document.querySelectorAll('#oe .opt').forEach((b,i)=>b.classList.toggle('sel',i===ke))};
+$('#ok').onclick=e=>{const b=e.target.closest('button');if(b){kk=+b.dataset.i;upd()}};
+$('#oe').onclick=e=>{const b=e.target.closest('button');if(b){ke=+b.dataset.i;upd()}};
+$('#run').onclick=()=>{$('#run').disabled=true;animate(m=>{let all=true;
+  const rows=tests.map(([a,n])=>{const f=[T(a,1,n)],k=K[kk][1](a,n),e=E[ke][1](n);
+    if(k===null){all=false;return`<tr><td>${fmt(f)}</td><td colspan="2">Division durch 0! Die Maschine raucht.</td><td class="bad">✗</td></tr>`}
+    if(e<0){all=false;return`<tr><td>${fmt(f)}</td><td colspan="2">Exponent ${e}: Das ist keine ganzrationale Funktion mehr.</td><td class="bad">✗</td></tr>`}
+    const G=[{...k,e}],d=deriv(G),ok=same(d,f);if(!ok)all=false;
+    return`<tr><td>${fmt(f)}</td><td>${fmt(G)}</td><td>${fmt(d)}</td><td class="${ok?'good':'bad'}">${ok?'✓':'✗'}</td></tr>`}).join('');
+  let html=`<table><tr><th>Testfall</th><th>Euer Original</th><th>abgeleitet</th><th></th></tr>${rows}</table>`;
+  if(all){m.classList.add('okm');S.recipe=$('#sent').innerHTML;
+    html+=PROF('Das Rezept! Es funktioniert bei allen Tests! Ich lasse es in Bronze gießen.');
+    $('#act').innerHTML='<button class="primary" id="nx">Zur Schlussprüfung →</button>';$('#nx').onclick=next}
+  else{m.classList.add('badm');tries++;S.fails.recipe++;html+=`<p class="bad">✗ Mindestens ein Test schlägt fehl. ${pick(PANNE)}</p><p style="color:var(--mut);font-size:15px">−150.000 € für Testmaterial</p>`+pay(150000);
+    if(tries>=3)html+=say('🧹','Hausmeister Kowalski','Psst. Schaut euch Auftrag 4 an: Aus dem Ausgang <i>x</i>² wurde das Original '+fmt([T(1,3,3)])+'. Was ist da mit dem Exponenten passiert, und woher kommt die 3 im Nenner?');
+    $('#run').disabled=false}
+  $('#res').innerHTML=html})}};
+
+R.end=()=>{const f=S.fails;stage.innerHTML=`<div class="phase">Geschafft</div><h2>Bericht an die Förderstiftung</h2>
+${PROF('Alle Originale sind wiederhergestellt! Die Stiftung ist begeistert – oder zumindest nicht mehr wütend.')}
+<div class="card"><h3>Euer Rezept</h3><div class="recipe">${S.recipe||''}</div>
+<h3>Eure Vermutung zum Rätsel von Labor 2</h3><p id="nt"></p>
+<h3>Bilanz</h3><table>
+<tr><td>Pannen in Phase 1</td><td style="text-align:right">${f.p1}</td></tr>
+<tr><td>Fehlurteile vor Gericht</td><td style="text-align:right">${f.court}</td></tr>
+<tr><td>Fehlgeschlagene Rezepte</td><td style="text-align:right">${f.recipe}</td></tr>
+<tr><td>Pannen in der Schlussprüfung</td><td style="text-align:right">${f.final}</td></tr>
+<tr><td><b>Restliches Fördergeld</b></td><td style="text-align:right;white-space:nowrap"><b>${S.money.toLocaleString('de-DE')} €</b></td></tr></table></div>
+<p class="lead" style="margin-top:16px">Lasst diesen Bildschirm offen – ihr braucht euer Rezept und eure Vermutung gleich in der Besprechung.</p>
+<div class="actions"><button class="ghost" id="again">Nochmal von vorn</button></div>`;
+$('#nt').textContent=S.note||'—';$('#again').onclick=()=>{reset();go(0)}};
+
+reset();go(0);
+}
+</script>
+<!-- edu-mrh:fuss -->
+<footer class="edumrh-credit">Der Strichomat: Stammfunktionen · gebaut von <b>Angelika Wehle</b> (&copy; 2026), veröffentlicht mit freundlicher Genehmigung<br>
+  <a href="../../mathe.html#jahrgang-12">← Zurück zur Themenseite</a> · <a href="https://edu-mrh.de/impressum.html">Impressum</a> · <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></footer>
+<script defer src="https://edu-mrh.de/controls.js"></script>
+<!-- /edu-mrh:fuss -->
+</body>
+</html>

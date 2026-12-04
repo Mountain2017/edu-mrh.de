@@ -48,8 +48,9 @@ der Vorbehalt in `robots.txt` und `.well-known/tdmrep.json` erklärt.
   Canva erstellt) und Gravitations-Trainer
   (`physik/11/gravitation/gravitation-trainer.html`) von Peter Sobek.
   Ebenso die Mathematik-Lerneinheiten „Schnittpunkte und lineare Gleichungen“
-  (`mathe/8/schnittpunkte-gleichungen/`) und „Funktionenscharen“
-  (`mathe/12/funktionenscharen/`) von Angelika Wehle.
+  (`mathe/8/schnittpunkte-gleichungen/`), „Funktionenscharen“
+  (`mathe/12/funktionenscharen/`) und das Lernspiel „Der Strichomat“
+  (`mathe/12/strichomat/`) von Angelika Wehle.
 - **Fremdes Material mit Quellenangabe** (z. B. zitierte Texte, Bildschirmfotos
   aus der Kara-Onlinehilfe in `informatik/12/nebenlaeufigkeit/`).
 - **Software und Schriften Dritter** mit ihren eigenen Lizenzen, u. a.
