@@ -35,6 +35,16 @@ jobs:
             grep -rl 'https://embed.learn-sql.de/include/lib/sql.js/sql-wasm.wasm' dist-embedded --include='*.js' \
               | xargs -r sed -i "s|https://embed.learn-sql.de/include/lib/sql.js/sql-wasm.wasm|https://edu-mrh.de/embed/include/$W|g" || true
           fi
+      - name: Pyodide-Ersatz-CDN auf den eigenen Server umbiegen
+        run: |
+          # Seit 12/2026 bringt die IDE Python mit (Pyodide als npm-Paket). loadPyodide() setzt
+          # cdnUrl = packageBaseUrl ?? "https://cdn.jsdelivr.net/pyodide/v…/full/". Die IDE übergibt
+          # packageBaseUrl immer (eigener Ordner assets/pyodide/), der jsdelivr-Wert ist also toter Code;
+          # trotzdem auf die mitgebauten Dateien umbiegen, damit der Wächter streng bleiben kann.
+          if [ -d dist-embedded/assets/pyodide ]; then
+            grep -rlE 'https://cdn\.jsdelivr\.net/pyodide/v[^/"'"'"'`]*/full/' dist-embedded --include='*.js' --include='*.mjs' \
+              | xargs -r sed -i -E 's#https://cdn\.jsdelivr\.net/pyodide/v[^/"'"'"'`]*/full/#https://edu-mrh.de/embed/include/assets/pyodide/#g'
+          fi
       - name: Lizenz beilegen (GPL-3.0)
         run: |
           for f in LICENSE LICENSE.md LICENSE.txt COPYING; do
@@ -46,7 +56,7 @@ jobs:
           cat > dist-embedded/QUELLE.txt <<'TXT'
           Online-IDE (eingebettete Fassung) von Martin Pabst, Lizenz: GNU GPL v3 (siehe LICENSE.txt).
           Quellcode: https://github.com/martin-pabst/Online-IDE-new-compiler
-          Änderungen für edu-mrh.de: Basis-URL und Pfad der SQL-Engine auf diesen Server umgestellt
+          Änderungen für edu-mrh.de: Basis-URL, Pfad der SQL-Engine und Ersatz-Adresse von Pyodide auf diesen Server umgestellt
           (siehe https://github.com/Mountain2017/edu-mrh.de/blob/main/.github/workflows/online-ide-deploy.yml).
           TXT
       - name: Keine fremden Server (DSGVO-Wächter)
