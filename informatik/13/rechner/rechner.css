@@ -278,7 +278,7 @@ pre.asm .n { color: #fda4af; font-weight: 700; }
 /* ==========================================================================
    Registermaschine (registermaschine.js)
    ========================================================================== */
-.rm { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: .9rem; margin: 1rem 0; }
+.rm { container: rm / inline-size; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: .9rem; margin: 1rem 0; }
 .rm-kopf { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
 .rm-kopf h4 { margin: 0; color: var(--rm-primary-dark); font-size: 1.05rem; }
 .rm-raster { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: .9rem; align-items: start; }
@@ -339,7 +339,7 @@ pre.asm .n { color: #fda4af; font-weight: 700; }
 
 /* Speicher */
 .rm-speicher { border: 3px solid var(--rm-speicher); border-radius: 12px; background: var(--rm-speicher-hell); padding: .4rem; min-width: 0; }
-.rm-speicher > .rm-titel { font-weight: 800; color: #1e40af; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .2rem; }
+.rm-speicher > .rm-titel, .rm-sp-kopf > .rm-titel { font-weight: 800; color: #1e40af; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .2rem; }
 .rm-zellen { max-height: 19rem; overflow-y: auto; background: #fff; border-radius: 8px; border: 1px solid #bfdbfe; }
 .rm-zellen table { width: 100%; border-collapse: collapse; font: .85rem/1.3 var(--mono); }
 .rm-zellen td { padding: .12rem .35rem; border-bottom: 1px solid #e0e7ff; white-space: nowrap; }
@@ -355,12 +355,81 @@ pre.asm .n { color: #fda4af; font-weight: 700; }
 .rm-zellen input { width: 5.2rem; font: .85rem/1.2 var(--mono); border: 1px solid #93c5fd; border-radius: 4px; padding: .05rem .25rem; text-align: right; }
 .rm-zellen input:disabled { border-color: transparent; background: transparent; color: #0f172a; }
 
+/* Indirekte Adressierung: Zelle mit der Adresse (Zeiger) */
+.rm-zellen tr.zeiger td { background: #fbcfe8; }
+
+/* Speicher-Kopf mit Bitmuster- und Vollbild-Knopf */
+.rm-sp-kopf { display: flex; align-items: center; gap: .3rem; margin-bottom: .2rem; }
+.rm-sp-kopf .rm-titel { margin: 0 auto 0 0 !important; }
+.rm.rm-binaer .rm-maschine { grid-template-columns: minmax(0, 1fr) minmax(5rem, .45fr) minmax(0, 1.45fr); }
+.rm.rm-binaer .rm-zellen td.bits { font-size: .72rem; }
+.rm.rm-binaer .rm-zellen input { width: 4.2rem; }
+.rm-bits-knopf { font-family: var(--mono); font-weight: 700; }
+.mini.an { background: #1e40af; border-color: #1e40af; color: #fff; }
+.rm-sp-hinweis { display: none; }
+
+/* Bitmuster (Maschinencode): Opcode | Adressierungsart | Operand */
+.bits { font-family: var(--mono); font-size: .78rem; white-space: nowrap; letter-spacing: .02em; }
+.b-op { color: #fff; background: #7c3aed; border-radius: 3px; padding: 0 .12rem; }
+.b-mod { color: #fff; background: #0891b2; border-radius: 3px; padding: 0 .12rem; margin-left: .15rem; }
+.b-arg { color: #0f172a; background: #e2e8f0; border-radius: 3px; padding: 0 .12rem; margin-left: .15rem; }
+.b-zahl { color: #334155; }
+.b-warn { color: #b45309; font-weight: 700; margin-left: .15rem; cursor: help; }
+.rm-zellen td.bits { color: #334155; }
+.rm-brbits { font-size: .8rem; text-align: right; }
+.rm-brbits:empty { display: none; }
+.rm-code-legende { font-size: .85rem; color: #334155; margin-top: .4rem; line-height: 1.9; }
+.befehlstab tr.indirekt td { background: #fdf2f8; white-space: normal; }
+/* volle Ansicht: Editor über die Maschine, wenn der Platz für vier Spalten nicht reicht */
+@container rm (max-width: 1040px) {
+    .rm:not(.kompakt) > .rm-raster { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Link vom Überlauf zum Zweierkomplement */
+.rm-warum { display: inline-block; margin-top: .3rem; font-weight: 700; color: #b45309; }
+
+/* Vollbild für Editor und Speicher */
+body.rm-vb-offen { overflow: hidden; }
+.rm-vb-hintergrund { position: fixed; inset: 0; background: rgba(15, 23, 42, .6); z-index: 3000; }
+.rm.rm-vollbild { position: fixed; inset: 1rem; z-index: 3001; margin: 0; display: flex; flex-direction: column; gap: .6rem; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); overflow: hidden; }
+.rm-vb-leiste { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.rm-vb-leiste > b { margin-right: auto; color: var(--rm-primary-dark); font-size: 1.05rem; }
+.rm-vb-leiste .knopf { font-size: .88rem; padding: .25rem .75rem; }
+.rm-vollbild > .rm-editor-spalte, .rm-vollbild > .rm-speicher { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.rm-vollbild .rm-editor { flex: 1; min-height: 0; overflow: auto; align-items: flex-start; }
+.rm-vollbild .rm-rinne, .rm-vollbild .rm-text { font-size: 1.25rem; min-height: 100%; }
+.rm-vollbild .rm-text { resize: none; overflow: hidden; }
+.rm-vollbild .rm-zellen { flex: 1; max-height: none; padding: .4rem; }
+.rm-vollbild .rm-sp-hinweis { display: block; font-size: .9rem; color: #1e3a8a; margin: .2rem 0 .5rem; }
+.rm-vollbild .rm-speicher .bits { font-size: .85rem; }
+
+/* große Speicheransicht: alle Zellen in Spalten */
+.rm-dump { columns: 9rem; column-gap: 1rem; font: .95rem/1.5 var(--mono); }
+.rm-dump.mit-bits { columns: 22rem; }
+.rm-dz { break-inside: avoid; display: flex; gap: .5rem; align-items: baseline; padding: 0 .3rem; border-bottom: 1px solid #e0e7ff; }
+.rm-dz .adr { color: #64748b; min-width: 2.2rem; text-align: right; }
+.rm-dz .adr::after { content: ":"; }
+.rm-dz .inh { min-width: 6.5rem; }
+.rm-dz .inh.leer { color: #94a3b8; }
+.rm-dz.bz { background: #dcfce7; }
+.rm-dz.bz .adr::before { content: "▶ "; color: var(--rm-steuer); }
+.rm-dz.zugriff { background: #fde68a; }
+.rm-dz.zeiger { background: #fbcfe8; }
+.rm-dz.geaendert .inh { color: #b45309; font-weight: 800; }
+
+/* Kästen: Warum? und Vereinfacht */
+.warum-box { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; background: #fff7ed; border: 2px solid #fb923c; border-radius: 12px; padding: .8rem 1.1rem; margin: 1rem 0; }
+.warum-box .warum-frage { flex: 1 1 18rem; font-weight: 700; color: #9a3412; font-size: 1.05rem; }
+.warum-box .warum-frage small { display: block; font-weight: 400; color: #7c2d12; font-size: .9rem; margin-top: .2rem; }
+.vereinfacht { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: .7rem 1rem; margin: 1rem 0; font-size: .95rem; }
+.vereinfacht strong:first-child { color: #334155; }
+
 /* Phasen des Befehlszyklus */
 .rm-zyklus { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0 .3rem; }
 .rm-zyklus span { border-radius: 999px; padding: .1rem .6rem; font-size: .82rem; font-weight: 700; background: #e2e8f0; color: #475569; }
 .rm-zyklus span.an { background: var(--rm-primary); color: #fff; }
 .rm.kompakt .rm-zyklus { display: none; }
-.rm-erklaerung { background: #fff; border: 2px solid #e2e8f0; border-left: 5px solid var(--rm-primary); border-radius: 0 8px 8px 0; padding: .45rem .7rem; font-size: .92rem; min-height: 2.6rem; }
+.rm-erklaerung { background: #fff; border: 2px solid #e2e8f0; border-left: 5px solid var(--rm-primary); border-radius: 0 8px 8px 0; padding: .45rem .7rem; font-size: .92rem; line-height: 1.5; box-sizing: border-box; min-height: calc(4 * 1.5em + 1.1rem); }
 .rm-erklaerung.fehler { border-left-color: var(--rm-nein); background: var(--rm-nein-hell); color: #881337; }
 .rm-erklaerung.fertig { border-left-color: var(--rm-ok); background: var(--rm-ok-hell); color: #14532d; }
 
@@ -437,3 +506,5 @@ pre.asm .n { color: #fda4af; font-weight: 700; }
     .werk { padding: .8rem; }
     .rm { padding: .6rem; }
 }
+.bits.code-beispiel { font-size: 1.15rem; margin: .4rem 0 .6rem; }
+.bits.code-beispiel span { padding: .05rem .3rem; }

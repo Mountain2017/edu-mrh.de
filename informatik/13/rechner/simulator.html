@@ -75,10 +75,14 @@ HOLD
                 <div class="tab-scroll"><table class="rm-tab">
                     <tr><th>Element</th><th>Bedeutung</th></tr>
                     <tr><td>Programm (links)</td><td>Ein Befehl je Zeile. Kommentare beginnen mit <code>;</code>. Sprungmarken: <code>kopf:</code> am Zeilenanfang, im Sprung <code>JMP kopf</code>. Die grauen Zahlen links sind die Adressen, unter denen die Befehle im Speicher stehen; ▶ zeigt den nächsten Befehl.</td></tr>
+                    <tr><td>◀ Zurück</td><td>nimmt den letzten Schritt zurück (Takt, Befehl oder Lauf), auch nach HOLD oder einem Fehler; mehrmals drücken geht weiter zurück</td></tr>
                     <tr><td>▶ Takt</td><td>eine Phase des Befehlszyklus: ① Holen, ② Dekodieren, ③ Ausführen. Die aktiven Busse leuchten.</td></tr>
                     <tr><td>▶▶ Befehl</td><td>einen ganzen Befehl (alle drei Phasen)</td></tr>
                     <tr><td>⏵ Start / ⏸ Stopp</td><td>Programm im gewählten Tempo laufen lassen; „sofort“ rechnet bis HOLD durch (höchstens 100 000 Befehle)</td></tr>
                     <tr><td>⟲ Zurücksetzen</td><td>Register auf 0, Befehlszähler auf 0, Datenzellen auf ihre Startwerte</td></tr>
+                    <tr><td>01</td><td>Bitmuster ein/aus (Knopf oben rechts im Speicher): Befehle als Maschinencode (Opcode | Adressierungsart | Operand), Zahlen als 16 Bit im Zweierkomplement. Phase ② Dekodieren erklärt dann, wie das Steuerwerk das Muster zerlegt.</td></tr>
+                    <tr><td>⤢</td><td>vergrößert den Editor („⤢ Groß“ unter dem Programm) oder den Speicher auf den ganzen Bildschirm; der große Speicher zeigt alle 256 Zellen ohne Einteilung in Programm und Daten. Schließen mit ✕ oder Esc</td></tr>
+                    <tr><td>(x)</td><td>indirekte Adressierung, z. B. <code>LOAD (100)</code>: In Zelle 100 steht die Adresse der Zelle, mit der gearbeitet wird (rosa: Zeigerzelle, gelb: Zelle mit dem Wert)</td></tr>
                     <tr><td>Datenzellen</td><td>vor dem Start direkt in der Speichertabelle ändern; Zellen, die das Programm benutzt, erscheinen automatisch</td></tr>
                     <tr><td>🔮 Vorhersagen</td><td>vor jedem Befehl Akkumulator und Befehlszähler vorhersagen, dann prüfen</td></tr>
                     <tr><td>Protokoll</td><td>Tabelle aller ausgeführten Befehle mit A, N, Z, O, Befehlszähler und Speicheränderungen; Sprünge lila</td></tr>
@@ -90,8 +94,9 @@ HOLD
                     <span class="chapter-number">Nachschlagen</span>
                     <h2>Befehlssatz</h2>
                 </div>
-                <p>(x) heißt „Inhalt von Zelle x“. n ist eine Zahl im Befehl, z eine Sprungadresse oder Sprungmarke. Ganze Zahlen mit 16 Bit: −32 768 bis 32 767. LOAD, LOADI und alle Rechenbefehle setzen das Statusregister (N negativ, Z null, O Überlauf), CMP/CMPI setzen N und Z nach dem Vergleich, STORE und Sprünge ändern es nicht.</p>
-                <div data-rm-befehlssatz></div>
+                <p>(x) heißt „Inhalt von Zelle x“. n ist eine Zahl im Befehl, z eine Sprungadresse oder Sprungmarke. Ganze Zahlen mit 16 Bit: −32 768 bis 32 767. LOAD, LOADI und alle Rechenbefehle setzen das Statusregister (N negativ, Z null, O Überlauf), CMP/CMPI setzen N und Z nach dem Vergleich, STORE und Sprünge ändern es nicht. Achtung: <em>Im Programm</em> bedeutet eine Klammer etwas anderes, nämlich indirekte Adressierung: <code>LOAD (100)</code> lädt den Inhalt der Zelle, deren Adresse in Zelle 100 steht, kurz A ← ((100)).</p>
+                <div data-rm-befehlssatz data-opcodes></div>
+                <div class="vereinfacht"><strong>Vereinfacht:</strong> Das Statusregister hat nur N, Z und O. In vielen Befehlssätzen (z. B. MiniMaschine) heißt das Überlauf-Flag <strong>V</strong>, und es gibt zusätzlich <strong>C</strong> (Übertrag). Mehr dazu in <a href="2-2-registermaschine.html#status">2.2</a> und im <a href="../hardware/e4-alu.html#alu">Exkurs E.4</a>. Warum ein Überlauf ausgerechnet eine negative Zahl liefert: <a href="../hardware/e4-alu.html#einstieg">Zweierkomplement</a>.</div>
             </section>
         </div>
     </main>

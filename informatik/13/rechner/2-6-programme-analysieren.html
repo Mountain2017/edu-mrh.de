@@ -32,6 +32,7 @@
             <li><a href="#raetsel-b">🧩 Rätsel B und C</a></li>
             <li><a href="#fehler">🐞 Fehlersuche</a></li>
             <li><a href="#selbst">🛠️ Teiler zählen</a></li>
+            <li><a href="#indirekt">👉 Zusatz: Indirekt</a></li>
             <li><a href="#nachdenken">💡 Nachdenken</a></li>
             <li><a href="#ausblick">🚀 Wie geht es weiter?</a></li>
         </ul>
@@ -65,7 +66,7 @@
             </section>
 
             <div class="phase-bar">
-                <a class="p-predict" href="#raetsel-a">🔍 Rätsel A</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-investigate" href="#raetsel-b">🧩 Rätsel B, C</a><a class="p-modify" href="#fehler">🐞 Fehlersuche</a><a class="p-make" href="#selbst">🛠️ Selbst bauen</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
+                <a class="p-predict" href="#raetsel-a">🔍 Rätsel A</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-investigate" href="#raetsel-b">🧩 Rätsel B, C</a><a class="p-modify" href="#fehler">🐞 Fehlersuche</a><a class="p-make" href="#selbst">🛠️ Selbst bauen</a><a class="p-investigate" href="#indirekt">👉 Indirekt</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
             </div>
 
             <section id="raetsel-a" class="phase predict">
@@ -372,6 +373,92 @@ ende:   HOLD</pre><p>Ein <code>CMPI 0</code> vor <code>JNE</code> schadet nicht,
                 </div>
             </section>
 
+            <section id="indirekt" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">👉</span><h2>Zusatz: Indirekte Adressierung<small>Zeiger auf Zellen, wie im Befehlssatz der Abituraufgaben (nur im Simulator)</small></h2></div>
+                <div class="phase-body">
+                    <p>In Prüfungsaufgaben gibt es oft eine dritte Schreibweise: <code>LOAD (100)</code>. Die Klammer bedeutet: In Zelle 100 steht nicht der Wert, sondern die <strong>Adresse</strong> der Zelle, mit der gearbeitet wird. Zelle 100 „zeigt“ auf eine andere Zelle, sie ist ein <strong>Zeiger</strong> (ähnlich einer Referenz in Java). Beispiel: In Zelle 100 steht 105, in Zelle 105 steht 7.</p>
+                    <div class="tab-scroll"><table class="rm-tab">
+                        <tr><th>Befehl</th><th>Was kommt in den Akkumulator?</th><th>A danach</th></tr>
+                        <tr><td><code>LOADI 100</code></td><td>die Zahl 100 aus dem Befehl (unmittelbar)</td><td>100</td></tr>
+                        <tr><td><code>LOAD 100</code></td><td>der Inhalt von Zelle 100 (direkt)</td><td>105</td></tr>
+                        <tr><td><code>LOAD (100)</code></td><td>der Inhalt der Zelle, deren Adresse in Zelle 100 steht (indirekt)</td><td>7</td></tr>
+                    </table></div>
+                    <p>Vorsicht, Verwechslungsgefahr: In Beschreibungen heißt (x) „Inhalt von Zelle x“ (A ← (x) bei <code>LOAD x</code>). Im Programm bedeutet die Klammer dagegen „indirekt“. Deshalb steht in der Kurzform für <code>LOAD (x)</code> eine doppelte Klammer: A ← ((x)), der Inhalt der Zelle, deren Adresse der Inhalt von Zelle x ist.</p>
+                    <div data-rm-befehlssatz="INDIREKT"></div>
+                    <div class="rm" data-rm="i13-26-indirekt-drei" data-titel="Drei Arten, mit 100 zu arbeiten" data-zellen="100-105" data-speicher="100:105,105:7">
+<script type="text/plain">
+LOADI 100    ; die Zahl 100
+LOAD 100     ; der Inhalt von Zelle 100
+LOAD (100)   ; der Inhalt der Zelle, deren Adresse in Zelle 100 steht
+HOLD
+</script>
+                    </div>
+                    <p>Gehe mit ▶ Takt durch <code>LOAD (100)</code>: In Phase ③ braucht die Maschine zwei Speicherzugriffe. Die Zeigerzelle leuchtet rosa, die Zelle mit dem Wert gelb. Mit <strong>01</strong> siehst du: Der Opcode ist bei allen drei Befehlen gleich (<span class="bits"><span class="b-op">0000</span></span> = LOAD), nur die Adressierungsart unterscheidet sich.</p>
+                    <p><strong>Wozu das Ganze?</strong> Mit einem Zeiger kann eine Schleife nacheinander alle Zellen eines Feldes besuchen: Man erhöht einfach den Zeiger. Ohne indirekte Adressierung bräuchte jede Zelle ihren eigenen Befehl im Programm. Es ist das Gegenstück zu <code>feld[i]</code> in Java.</p>
+
+                    <h3>Ein Feld durchlaufen</h3>
+                    <p>In den Zellen 110 bis 114 steht ein Feld mit fünf Zahlen. Zelle 100 ist der Zeiger, Zelle 102 enthält 115, die erste Adresse <em>hinter</em> dem Feld.</p>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe Z1:</strong> Lies das Programm, ohne es laufen zu lassen. (a) Welche Zelle wird im dritten Schleifendurchlauf zu <code>summe</code> addiert? (b) Was steht am Ende in Zelle 101? Prüfe dann mit ▶▶ Befehl oder 🔮 Vorhersagen.</li>
+                    </ol>
+                    <div class="rm" data-rm="i13-26-indirekt-summe" data-titel="Aufgabe Z1: Feld summieren" data-ansicht="kompakt" data-nurlesen data-zellen="100-102,110-114" data-speicher="102:115,110:4,111:9,112:2,113:7,114:5">
+<script type="text/plain">
+; zeiger: 100, summe: 101, ende: 102
+        LOADI 110
+        STORE 100     ; zeiger = 110
+        LOADI 0
+        STORE 101     ; summe = 0
+kopf:   LOAD 100
+        CMP 102
+        JGE ende      ; zeiger >= ende -> fertig
+        LOAD 101
+        ADD (100)     ; summe + Inhalt der Zelle, auf die zeiger zeigt
+        STORE 101
+        LOAD 100
+        ADDI 1
+        STORE 100     ; zeiger = zeiger + 1
+        JMP kopf
+ende:   HOLD
+</script>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe Z1">
+                        <template data-stufe="Tipp"><p>Notiere in einer Tabelle für jeden Durchlauf den Zeiger (Zelle 100) und die Summe (Zelle 101). Der Zeiger beginnt bei 110.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>(a) Zeiger 110, 111, 112: Im dritten Durchlauf wird Zelle 112 (Wert 2) addiert. (b) 4 + 9 + 2 + 7 + 5 = 27. In Java: <code>summe = 0; for (int i = 0; i &lt; 5; i++) { summe = summe + feld[i]; }</code>. Der Zeiger spielt die Rolle von <code>i</code>, nur dass er die Adresse und nicht die Nummer im Feld enthält.</p></template>
+                    </div>
+                    <ol class="aufgaben" start="2">
+                        <li><strong>Aufgabe Z2:</strong> Schreibe ein Programm, das das <strong>größte</strong> Element des Feldes in Zelle 101 schreibt. Zeiger in 100, Ende in 102 wie oben. Die Tests probieren auch ein Feld mit lauter negativen Zahlen.</li>
+                    </ol>
+                    <div class="rm" data-rm="i13-26-indirekt-maximum" data-titel="Aufgabe Z2: Maximum eines Feldes" data-ansicht="kompakt" data-zellen="100-102,110-114" data-speicher="102:115,110:4,111:9,112:2,113:7,114:5" data-tests="110=4,111=9,112=2,113=7,114=5 -> 101=9 | 110=-3,111=-8,112=-1,113=-5,114=-2 -> 101=-1 | 110=6,111=1,112=1,113=1,114=1 -> 101=6 | 110=1,111=2,112=3,113=4,114=50 -> 101=50">
+<script type="text/plain">
+; zeiger: 100, max: 101, ende: 102
+; Feld: Zellen 110 bis 114
+
+HOLD
+</script>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe Z2">
+                        <template data-stufe="Tipp 1"><p>Beginne nicht mit <code>max = 0</code> (warum nicht? Denk an das Feld mit negativen Zahlen), sondern mit dem ersten Element: <code>LOAD 110</code>, <code>STORE 101</code>. Der Zeiger startet dann bei 111. Das Schleifengerüst übernimmst du aus Aufgabe Z1.</p></template>
+                        <template data-stufe="Tipp 2"><p>Im Rumpf: <code>LOAD (100)</code> holt das aktuelle Element, <code>CMP 101</code> vergleicht es mit <code>max</code>. Ist es nicht größer, springst du mit <code>JLE weiter</code> über das <code>STORE 101</code> hinweg. Danach den Zeiger erhöhen.</p></template>
+                        <template data-stufe="Lösung" data-halten><pre class="asm" data-adr>        LOAD 110
+        STORE 101     ; max = erstes Element
+        LOADI 111
+        STORE 100     ; zeiger = 111
+kopf:   LOAD 100
+        CMP 102
+        JGE ende      ; zeiger >= ende -> fertig
+        LOAD (100)    ; aktuelles Element
+        CMP 101
+        JLE weiter    ; nicht größer -> max bleibt
+        STORE 101     ; max = aktuelles Element (steht noch in A)
+weiter: LOAD 100
+        ADDI 1
+        STORE 100     ; zeiger = zeiger + 1
+        JMP kopf
+ende:   HOLD</pre></template>
+                    </div>
+                </div>
+            </section>
+
             <section id="nachdenken" class="phase idee">
                 <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
                 <div class="phase-body">
@@ -438,6 +525,7 @@ mov [c], eax     ; STORE c</pre>
                             <tr><td>2</td><td>B: ganzzahlige Quadratwurzel (größtes k mit k² ≤ n); für 10: (101) = 1, 2, 3, Ende mit 3. C: Collatz-Schritte, 6 → 8.</td></tr>
                             <tr><td>3</td><td>Fehlendes JMP nach Zelle 4; einfügen <code>JMP 8</code>, dadurch <code>JLT 6</code> statt <code>JLT 5</code>.</td></tr>
                             <tr><td>4</td><td>Siehe Lösungsweg auf der Seite (18 Befehle + HOLD).</td></tr>
+                            <tr><td>Z1, Z2</td><td>Zusatz indirekte Adressierung (ohne Blatt, Befehlsform <code>LOAD (x)</code> wie im Abitur-Befehlssatz). Z1: Zelle 112, Summe 27. Z2: Maximum mit Startwert = erstes Element (Startwert 0 scheitert am Test mit negativen Zahlen), 15 Befehle + HOLD, siehe Lösungsweg.</td></tr>
                         </table>
                     </div>
                     <p class="mt-2"><strong>Einordnung:</strong> LehrplanPLUS: „erläutern die Abarbeitung eines Programms durch eine Registermaschine und beschreiben den zugrunde liegenden Algorithmus, z. B. in einer höheren Programmiersprache oder einem Struktogramm“. Die Rätselprogramme verwenden absichtlich Zahlen statt Sprungmarken (wie in Prüfungsaufgaben üblich). Aufgabe 3 zeigt, warum Sprungmarken beim Schreiben sinnvoll sind. Als Abschluss eignet sich Aufgabe 4 als Lernzielkontrolle (Testfälle im Simulator).</p>

@@ -12,7 +12,8 @@
  *        data-beispiele>                            Auswahlliste mit Beispielprogrammen (Simulator-Seite)
  *     <script type="text/plain">LOAD 100 …</script>   Ausgangsprogramm
  *   </div>
- *   <div data-rm-befehlssatz="LOAD,LOADI,…"></div>  Befehlstabelle (ohne Liste: alle Befehle)
+ *   <div data-rm-befehlssatz="LOAD,LOADI,…"></div>  Befehlstabelle (ohne Liste: alle Befehle; INDIREKT = Zeile für (x);
+ *                                                   data-opcodes = Spalte Maschinencode plus Legende)
  *
  * Maschinenmodell (wie auf den Arbeitsblättern 2.2 bis 2.6):
  *   Speicher: Zellen 0 bis 255, je Zelle ein Befehl oder eine ganze Zahl (16 Bit: -32768 bis 32767).
@@ -23,6 +24,15 @@
  *   A = Wert: Z = 1), STORE und Sprünge lassen das Statusregister unverändert.
  *   Befehlszyklus: ① Holen (BR ← Inhalt von Zelle BZ, BZ ← BZ + 1), ② Dekodieren, ③ Ausführen.
  *   Syntax: ein Befehl je Zeile, Kommentar ab ; oder //, Sprungmarke „name:“ am Zeilenanfang.
+ *   Indirekte Adressierung: LOAD (x), STORE (x), ADD (x) … CMP (x): In Zelle x steht die Adresse der Zelle,
+ *   mit der gearbeitet wird (wie im Befehlssatz der Abituraufgaben).
+ *   Maschinencode (Ansicht „01“): Befehlswort mit 16 Bit = 4 Bit Opcode | 2 Bit Adressierungsart
+ *   (00 Adresse, 01 Zahl/unmittelbar, 10 indirekt) | 10 Bit Operand (Zahlen im Zweierkomplement −512 … 511;
+ *   größere Zahlen wie DIVI 3600 passen nicht, die Ansicht weist darauf hin). Opcodes in OPCODE.
+ *   Vereinfachungen gegenüber echten Prozessoren (auf den Seiten erklärt): Überlauf-Flag O statt V, kein C.
+ *
+ * Bedienung: ◀ Zurück (Verlauf aller Schritte), ▶ Takt, ▶▶ Befehl, Start/Stopp, Zurücksetzen; ⤢ vergrößert
+ * Editor bzw. Speicher (Speicher dann als alle 256 Zellen ohne Einteilung in Programm und Daten).
  *
  * Keine Abhängigkeiten. Gespeichert wird nur im Browser (localStorage), nichts geht an einen Server.
  */
@@ -30,6 +40,8 @@
     'use strict';
 
     var GROESSE = 256, MINW = -32768, MAXW = 32767;
+    var SKRIPT_URL = document.currentScript ? document.currentScript.src : location.href;
+    var ZK_URL = new URL('../hardware/e4-alu.html#einstieg', SKRIPT_URL).href;
     var LIMIT_LAUF = 5000, LIMIT_SOFORT = 100000;
 
     // art: adr = Speicheradresse, zahl = Zahl im Befehl, ziel = Sprungziel, keiner = ohne Operand
@@ -58,6 +70,21 @@
         JLE:   { art: 'ziel', kurz: 'wenn N = 1 oder Z = 1', text: 'springt zu z, wenn kleiner oder gleich (jump if less or equal)' },
         HOLD:  { art: 'keiner', kurz: 'Ende',       text: 'hält die Maschine an (Programmende)' }
     };
+    // Maschinencode: 4 Bit Opcode, 2 Bit Adressierungsart, 10 Bit Operand
+    var OPCODE = { LOAD: 0, STORE: 1, ADD: 2, SUB: 3, MUL: 4, DIV: 5, MOD: 6, CMP: 7,
+        JMP: 8, JEQ: 9, JNE: 10, JGT: 11, JGE: 12, JLT: 13, JLE: 14, HOLD: 15 };
+    var MODUS = { '00': 'direkt: der Operand ist eine Adresse', '01': 'unmittelbar: der Operand ist die Zahl selbst', '10': 'indirekt: in der Zelle steht die Adresse' };
+    var INDIREKT_TEXT = {
+        LOAD:  'lädt den Inhalt der Zelle, deren Adresse in Zelle x steht, in den Akkumulator',
+        STORE: 'speichert den Akkumulator in die Zelle, deren Adresse in Zelle x steht',
+        ADD:   'addiert den Inhalt der Zelle, deren Adresse in Zelle x steht, zum Akkumulator',
+        SUB:   'subtrahiert den Inhalt der Zelle, deren Adresse in Zelle x steht, vom Akkumulator',
+        MUL:   'multipliziert den Akkumulator mit dem Inhalt der Zelle, deren Adresse in Zelle x steht',
+        DIV:   'dividiert den Akkumulator ganzzahlig durch den Inhalt der Zelle, deren Adresse in Zelle x steht',
+        MOD:   'ersetzt den Akkumulator durch den Rest der Division durch den Inhalt der Zelle, deren Adresse in Zelle x steht',
+        CMP:   'vergleicht den Akkumulator mit dem Inhalt der Zelle, deren Adresse in Zelle x steht'
+    };
+    var INDIREKT_OK = Object.keys(INDIREKT_TEXT);
     var REIHENFOLGE = ['LOAD', 'LOADI', 'STORE', 'ADD', 'ADDI', 'SUB', 'SUBI', 'MUL', 'MULI', 'DIV', 'DIVI', 'MOD', 'MODI',
         'CMP', 'CMPI', 'JMP', 'JEQ', 'JNE', 'JGT', 'JGE', 'JLT', 'JLE', 'HOLD'];
 
@@ -87,13 +114,24 @@
                 fehler.push({ zeile: i, text: 'Die Zeile beginnt mit einer Zahl. Schreibe nur den Befehl: Die Adresse zählt der Simulator selbst mit.' });
                 return;
             }
+            z = z.replace(/\s*\(\s*/g, ' (').replace(/\s*\)/g, ')');
             var teile = z.split(/[\s,]+/).filter(Boolean);
             var bef = teile[0].toUpperCase();
             var def = BEFEHLE[bef];
             if (!def) { fehler.push({ zeile: i, text: 'Unbekannter Befehl „' + teile[0] + '“.' + vorschlag(bef) }); return; }
             if (teile.length > 2) { fehler.push({ zeile: i, text: bef + ' hat höchstens einen Operanden.' }); return; }
-            var op = teile[1], operand = null;
-            if (def.art === 'keiner') {
+            var op = teile[1], operand = null, indirekt = false;
+            var klammer = op !== undefined ? /^\((.*)\)$/.exec(op) : null;
+            if (klammer) {
+                var innen = klammer[1];
+                if (def.art !== 'adr') {
+                    var basisBef = bef.replace(/I$/, '');
+                    fehler.push({ zeile: i, text: bef + ' kann nicht indirekt adressieren. Klammern gibt es nur bei ' + INDIREKT_OK.join(', ') + '.' + (def.art === 'zahl' && INDIREKT_OK.indexOf(basisBef) >= 0 ? ' Meinst du ' + basisBef + ' (' + innen + ')?' : '') });
+                    return;
+                }
+                if (!/^\d+$/.test(innen) || +innen >= GROESSE) { fehler.push({ zeile: i, text: 'In der Klammer muss eine Adresse von 0 bis ' + (GROESSE - 1) + ' stehen, nicht „' + innen + '“.' }); return; }
+                operand = +innen; indirekt = true;
+            } else if (def.art === 'keiner') {
                 if (op !== undefined) { fehler.push({ zeile: i, text: bef + ' hat keinen Operanden.' }); return; }
             } else if (op === undefined) {
                 fehler.push({ zeile: i, text: bef + ' braucht ' + (def.art === 'adr' ? 'eine Adresse.' : def.art === 'zahl' ? 'eine Zahl.' : 'ein Sprungziel (Adresse oder Sprungmarke).') });
@@ -117,7 +155,7 @@
             var markenHier = offeneMarken.slice();
             offeneMarken = [];
             zeilenAdresse[i] = adresse;
-            programm.push({ befehl: bef, operand: operand, zeile: i, marken: markenHier, markeZiel: typeof operand === 'string' ? op : null });
+            programm.push({ befehl: bef, operand: operand, indirekt: indirekt, zeile: i, marken: markenHier, markeZiel: typeof operand === 'string' ? op : null });
         });
         offeneMarken.forEach(function (n) { marken[n] = programm.length; });
         programm.forEach(function (b) {
@@ -150,7 +188,27 @@
     function befehlText(b) {
         if (typeof b === 'number') return String(b);
         if (!b) return '';
-        return b.befehl + (b.operand === null ? '' : ' ' + b.operand);
+        return b.befehl + (b.operand === null ? '' : b.indirekt ? ' (' + b.operand + ')' : ' ' + b.operand);
+    }
+
+    // 16-Bit-Muster einer Zahl (Zweierkomplement)
+    function bits(v, n) {
+        var m = Math.pow(2, n);
+        return ((v % m) + m).toString(2).padStart(n, '0').slice(-n);
+    }
+    // Befehl -> { op, modus, arg (Bitfolgen), passt, zahl (dasselbe Muster als 16-Bit-Zahl) }
+    function maschinencode(b) {
+        var basis = b.befehl.replace(/I$/, ''), def = BEFEHLE[b.befehl];
+        if (b.befehl === 'HOLD') basis = 'HOLD';
+        var modus = def.art === 'zahl' ? '01' : b.indirekt ? '10' : '00';
+        var wert = b.operand === null ? 0 : b.operand;
+        var passt = def.art === 'zahl' ? wert >= -512 && wert <= 511 : wert >= 0 && wert < 1024;
+        var r = { op: bits(OPCODE[basis], 4), modus: modus, arg: passt ? bits(wert, 10) : null, passt: passt };
+        if (passt) {
+            var u = parseInt(r.op + r.modus + r.arg, 2);
+            r.zahl = u >= 32768 ? u - 65536 : u;
+        }
+        return r;
     }
 
     // ------------------------------------------------------------------
@@ -164,7 +222,7 @@
     Maschine.prototype.reset = function () {
         var mem = [], i;
         for (i = 0; i < GROESSE; i++) mem.push(0);
-        this.programm.forEach(function (b, a) { mem[a] = { befehl: b.befehl, operand: b.operand }; });
+        this.programm.forEach(function (b, a) { mem[a] = { befehl: b.befehl, operand: b.operand, indirekt: !!b.indirekt }; });
         var d = this.daten;
         Object.keys(d).forEach(function (a) { mem[+a] = d[a]; });
         this.mem = mem;
@@ -175,7 +233,7 @@
         this.schritte = 0;         // vollständig ausgeführte Befehle
         this.takte = 0;
         this.meldung = 'Bereit. Der Befehlszähler steht auf 0: Als Erstes wird der Befehl aus Zelle 0 geholt.';
-        this.bus = null; this.alu = ''; this.zugriff = null; this.neu = {}; this.geaendert = {};
+        this.bus = null; this.alu = ''; this.zugriff = null; this.zeiger = null; this.neu = {}; this.geaendert = {};
         this.protokoll = [];
         this.befehlsAdresse = null;
     };
@@ -186,6 +244,24 @@
         k.protokoll = [];
         k.neu = {}; k.geaendert = {};
         return k;
+    };
+    // Abbild des ganzen Zustands für „◀ Zurück“ (Protokoll nur als Länge: es wächst nur durch push)
+    Maschine.prototype.abbild = function () {
+        var s = {}, self = this;
+        Object.keys(this).forEach(function (key) { s[key] = self[key]; });
+        s.mem = this.mem.slice();
+        s.neu = Object.assign({}, this.neu);
+        s.geaendert = Object.assign({}, this.geaendert);
+        s.protokollLaenge = this.protokoll.length;
+        return s;
+    };
+    Maschine.prototype.zurueck = function (s) {
+        var self = this, prot = this.protokoll;
+        Object.keys(s).forEach(function (key) { if (key !== 'protokollLaenge') self[key] = s[key]; });
+        this.mem = s.mem.slice();
+        this.neu = Object.assign({}, s.neu);
+        this.geaendert = Object.assign({}, s.geaendert);
+        this.protokoll = prot.slice(0, s.protokollLaenge);
     };
     Maschine.prototype.fehler = function (text) { this.status = 'fehler'; this.meldung = text; };
     Maschine.prototype.setze = function (r, ueberlauf) {
@@ -199,7 +275,7 @@
     Maschine.prototype.leseDaten = function (x) {
         var v = this.mem[x];
         if (typeof v !== 'number') {
-            this.fehler('In Zelle ' + x + ' steht der Befehl „' + befehlText(v) + '“, keine Zahl. (Von Neumann: Befehle und Daten liegen im selben Speicher. Eine echte Maschine würde das Bitmuster des Befehls einfach als Zahl lesen.)');
+            this.fehler('In Zelle ' + x + ' steht der Befehl „' + befehlText(v) + '“, keine Zahl. (Von Neumann: Befehle und Daten liegen im selben Speicher. Eine echte Maschine würde das Bitmuster des Befehls einfach als Zahl lesen' + (maschinencode(v).passt ? ', hier ' + maschinencode(v).zahl : '') + '.)');
             return null;
         }
         return v;
@@ -207,7 +283,7 @@
 
     Maschine.prototype.takt = function () {
         if (this.status !== 'bereit') return;
-        this.bus = null; this.alu = ''; this.zugriff = null; this.neu = {};
+        this.bus = null; this.alu = ''; this.zugriff = null; this.zeiger = null; this.neu = {};
         this.takte++;
         if (this.phase === 0) this.holen();
         else if (this.phase === 1) this.dekodieren();
@@ -236,7 +312,15 @@
         this.letztePhase = 1;
         var b = this.BR, def = BEFEHLE[b.befehl];
         var t = def.text.replace(/\bx\b/g, String(b.operand)).replace(/\bn\b/g, String(b.operand)).replace(/\bz\b/g, String(b.operand));
+        if (b.indirekt) t = INDIREKT_TEXT[b.befehl].replace(/\bx\b/, String(b.operand));
         this.meldung = '② Dekodieren: Das Steuerwerk entschlüsselt „' + befehlText(b) + '“: Der Befehl ' + t + '.';
+        if (this.binaer) {
+            var mc = maschinencode(b);
+            this.meldung = '② Dekodieren: Das Steuerwerk zerlegt das Bitmuster im Befehlsregister. Die ersten 4 Bit ' + mc.op + ' sind der Opcode: ' + b.befehl.replace(/I$/, '') +
+                (b.befehl === 'HOLD' ? '' : '. Die nächsten 2 Bit ' + mc.modus + ' sind die Adressierungsart (' + MODUS[mc.modus] + ')') +
+                (b.operand === null ? '' : mc.passt ? '. Die letzten 10 Bit ' + mc.arg + ' sind der Operand: ' + b.operand : '. Der Operand ' + b.operand + ' passt eigentlich nicht in 10 Bit (−512 bis 511); eine echte Maschine bräuchte dafür ein zweites Speicherwort') +
+                '. Also: „' + befehlText(b) + '“, der Befehl ' + t + '.';
+        }
         this.phase = 2;
     };
     Maschine.prototype.ausfuehren = function () {
@@ -244,30 +328,43 @@
         var b = this.BR, x = b.operand, v, e, alt = this.A, eintrag = { aenderung: '', sprung: false };
         var name = b.befehl, basis = name.replace(/I$/, '');
         var self = this;
+        var ziel = x, vorweg = '';   // ziel: Zelle, mit der gearbeitet wird (bei (x) die Adresse aus Zelle x)
+        function adresse() {
+            if (!b.indirekt) return x;
+            var p = self.mem[x];
+            if (typeof p !== 'number') { self.fehler('③ Ausführen: „' + befehlText(b) + '“ sucht in Zelle ' + x + ' eine Adresse, dort steht aber der Befehl „' + befehlText(p) + '“.'); return null; }
+            if (p < 0 || p >= GROESSE) { self.fehler('③ Ausführen: „' + befehlText(b) + '“ liest in Zelle ' + x + ' die Adresse ' + p + '. Die Zelle gibt es nicht (0 bis ' + (GROESSE - 1) + ').'); return null; }
+            self.zeiger = x; ziel = p;
+            vorweg = 'Indirekt, also zwei Speicherzugriffe: Erst liest das Steuerwerk Zelle ' + x + ' und findet dort die Adresse ' + p + '. Dann: ';
+            return p;
+        }
         function wert() {   // Operand: Zahl im Befehl oder Inhalt einer Zelle (dann über die Busse)
             if (/I$/.test(name)) return x;
-            var w = self.leseDaten(x);
+            var a = adresse();
+            if (a === null) return null;
+            var w = self.leseDaten(a);
             if (w === null) return null;
-            self.bus = { adr: x, steuer: 'lesen', daten: String(w), richtung: 'cpu' };
-            self.zugriff = x;
+            self.bus = { adr: a, steuer: 'lesen', daten: String(w), richtung: 'cpu' };
+            self.zugriff = a;
             return w;
         }
         var direkt = /I$/.test(name);
-        var herkunft = direkt ? 'die Zahl ' + x + ' aus dem Befehl' : 'der Inhalt von Zelle ' + x;
-        var herkunftDat = direkt ? 'der Zahl ' + x + ' aus dem Befehl' : 'dem Inhalt von Zelle ' + x;
+        function herkunft() { return direkt ? 'die Zahl ' + x + ' aus dem Befehl' : 'der Inhalt von Zelle ' + ziel; }
+        function herkunftDat() { return direkt ? 'der Zahl ' + x + ' aus dem Befehl' : 'dem Inhalt von Zelle ' + ziel; }
         switch (basis) {
             case 'LOAD':
                 v = wert(); if (v === null) return;
                 this.A = v; this.setze(v, false); this.neu.A = true;
-                this.meldung = '③ Ausführen: ' + cap(herkunft) + (direkt ? '' : ' (' + v + ')') + ' kommt in den Akkumulator.' + (direkt ? ' Der Speicher wird dafür nicht gebraucht.' : ' Adressbus: ' + x + ', Steuerbus: lesen, Datenbus: ' + v + '.');
+                this.meldung = '③ Ausführen: ' + vorweg + cap(herkunft()) + (direkt ? '' : ' (' + v + ')') + ' kommt in den Akkumulator.' + (direkt ? ' Der Speicher wird dafür nicht gebraucht.' : ' Adressbus: ' + ziel + ', Steuerbus: lesen, Datenbus: ' + v + '.');
                 break;
             case 'STORE':
-                this.mem[x] = this.A; this.geaendert[x] = true;
-                this.bus = { adr: x, steuer: 'schreiben', daten: String(this.A), richtung: 'mem' };
-                this.zugriff = x;
-                eintrag.aenderung = '(' + x + ') ← ' + this.A;
-                this.meldung = '③ Ausführen: Das Steuerwerk legt ' + x + ' auf den Adressbus und sendet „schreiben“. Der Akkumulator (' + this.A + ') geht über den Datenbus in Zelle ' + x + '.';
-                if (x < this.programm.length) this.meldung += ' Achtung: Zelle ' + x + ' gehört zum Programm. Der Befehl dort ist jetzt überschrieben!';
+                if (adresse() === null) return;
+                this.mem[ziel] = this.A; this.geaendert[ziel] = true;
+                this.bus = { adr: ziel, steuer: 'schreiben', daten: String(this.A), richtung: 'mem' };
+                this.zugriff = ziel;
+                eintrag.aenderung = '(' + ziel + ') ← ' + this.A;
+                this.meldung = '③ Ausführen: ' + vorweg + 'Das Steuerwerk legt ' + ziel + ' auf den Adressbus und sendet „schreiben“. Der Akkumulator (' + this.A + ') geht über den Datenbus in Zelle ' + ziel + '.';
+                if (ziel < this.programm.length) this.meldung += ' Achtung: Zelle ' + ziel + ' gehört zum Programm. Der Befehl dort ist jetzt überschrieben!';
                 break;
             case 'ADD': case 'SUB': case 'MUL': case 'DIV': case 'MOD':
                 v = wert(); if (v === null) return;
@@ -277,14 +374,14 @@
                 this.A = e.r; this.setze(e.r, e.o); this.neu.A = true;
                 var zeichen = { ADD: '+', SUB: '−', MUL: '·', DIV: ':', MOD: 'mod' }[basis];
                 this.alu = alt + ' ' + zeichen + ' ' + v + ' = ' + (e.o ? roh + ' → ' + e.r : e.r);
-                this.meldung = '③ Ausführen: Das Rechenwerk rechnet mit dem Akkumulator und ' + herkunftDat + ': ' + this.alu + '. Das Ergebnis steht im Akkumulator, das Statusregister zeigt N = ' + this.N + ', Z = ' + this.Z + ', O = ' + this.O + '.';
+                this.meldung = '③ Ausführen: ' + vorweg + 'Das Rechenwerk rechnet mit dem Akkumulator und ' + herkunftDat() + ': ' + this.alu + '. Das Ergebnis steht im Akkumulator, das Statusregister zeigt N = ' + this.N + ', Z = ' + this.Z + ', O = ' + this.O + '.';
                 if (e.o) this.meldung += ' Überlauf: Das Ergebnis passt nicht in 16 Bit (−32768 bis 32767), deshalb O = 1 und ein falscher Wert im Akkumulator.';
                 break;
             case 'CMP':
                 v = wert(); if (v === null) return;
                 this.N = alt < v ? 1 : 0; this.Z = alt === v ? 1 : 0; this.O = 0; this.neu.SR = true;
                 this.alu = alt + ' ' + (alt < v ? '<' : alt === v ? '=' : '>') + ' ' + v;
-                this.meldung = '③ Ausführen: Das Rechenwerk vergleicht den Akkumulator mit ' + herkunftDat + ': ' + this.alu + '. Statusregister: N = ' + this.N + ', Z = ' + this.Z + '. Der Akkumulator bleibt ' + alt + '.';
+                this.meldung = '③ Ausführen: ' + vorweg + 'Das Rechenwerk vergleicht den Akkumulator mit ' + herkunftDat() + ': ' + this.alu + '. Statusregister: N = ' + this.N + ', Z = ' + this.Z + '. Der Akkumulator bleibt ' + alt + '.';
                 break;
             case 'JMP': case 'JEQ': case 'JNE': case 'JGT': case 'JGE': case 'JLT': case 'JLE':
                 var ok = sprungBedingung(name, this.N, this.Z);
@@ -369,6 +466,10 @@
             '; n: 100, i: 101, summe: 102\n        LOADI 0\n        STORE 102     ; summe = 0\n        LOADI 1\n        STORE 101     ; i = 1\nkopf:   LOAD 101      ; ① Bedingung i <= n prüfen\n        CMP 100\n        JGT ende      ;    umgekehrt: i > n -> Schleife verlassen\n        LOAD 102      ; ② Rumpf: summe = summe + i\n        ADD 101\n        STORE 102\n        LOAD 101      ; ③ i = i + 1\n        ADDI 1\n        STORE 101\n        JMP kopf      ; ④ zurück zum Kopf\nende:   HOLD' },
         { name: '2.6 Rätselprogramm A', daten: { 100: 352 }, zellen: '100-101', text:
             'LOADI 0\nSTORE 101\nLOAD 100\nCMPI 0\nJEQ 12\nMODI 10\nADD 101\nSTORE 101\nLOAD 100\nDIVI 10\nSTORE 100\nJMP 2\nHOLD' },
+        { name: 'Indirekt: drei Arten, mit 100 zu arbeiten', daten: { 100: 105, 105: 7 }, zellen: '100-105', text:
+            '; Was steht nach jedem Befehl im Akkumulator?\nLOADI 100    ; die Zahl 100\nLOAD 100     ; der Inhalt von Zelle 100\nLOAD (100)   ; der Inhalt der Zelle, deren Adresse in Zelle 100 steht\nHOLD' },
+        { name: 'Indirekt: Feld summieren', daten: { 102: 115, 110: 4, 111: 9, 112: 2, 113: 7, 114: 5 }, zellen: '100-102,110-114', text:
+            '; zeiger: 100, summe: 101, ende: 102 (erste Adresse hinter dem Feld)\n; Feld: Zellen 110 bis 114\n        LOADI 110\n        STORE 100     ; zeiger = 110\n        LOADI 0\n        STORE 101     ; summe = 0\nkopf:   LOAD 100\n        CMP 102\n        JGE ende      ; zeiger >= ende -> fertig\n        LOAD 101\n        ADD (100)     ; summe + Inhalt der Zelle, auf die zeiger zeigt\n        STORE 101\n        LOAD 100\n        ADDI 1\n        STORE 100     ; zeiger = zeiger + 1\n        JMP kopf\nende:   HOLD' },
         { name: 'Überlauf: 32767 + 1', daten: {}, zellen: '100', text:
             '; Was zeigt das Statusregister? Was steht danach im Akkumulator?\nLOADI 32767\nADDI 1\nSTORE 100\nHOLD' },
         { name: 'Von Neumann: Programm überschreibt sich selbst', daten: { 100: 5 }, zellen: '100-101', text:
@@ -410,6 +511,20 @@
         { label: 'sofort bis zum Ende', sofort: true }
     ];
 
+    // Bitmuster einer Zelle in el schreiben: Befehl als Opcode | Art | Operand, Zahl als 16 Bit
+    function fuelleBits(el, inh) {
+        if (typeof inh === 'number') {
+            el.appendChild(h('span', { cls: 'b-zahl', text: bits(inh, 16), title: inh + ' als 16-Bit-Zahl im Zweierkomplement (das erste Bit zählt −32768)' }));
+            return el;
+        }
+        var mc = maschinencode(inh);
+        el.appendChild(h('span', { cls: 'b-op', text: mc.op, title: 'Opcode ' + mc.op + ': ' + inh.befehl.replace(/I$/, '') }));
+        el.appendChild(h('span', { cls: 'b-mod', text: mc.modus, title: 'Adressierungsart ' + mc.modus + ': ' + MODUS[mc.modus] }));
+        if (mc.passt) el.appendChild(h('span', { cls: 'b-arg', text: mc.arg, title: (inh.operand === null ? 'kein Operand' : 'Operand ' + inh.operand) + ' · dasselbe Bitmuster als Zahl gelesen: ' + mc.zahl }));
+        else el.appendChild(h('span', { cls: 'b-warn', text: '⚠ zu groß', title: 'Die Zahl ' + inh.operand + ' passt nicht in die 10 Bit des Operanden (−512 bis 511). Eine echte Maschine bräuchte dafür ein zweites Speicherwort oder die Zahl in einer Datenzelle.' }));
+        return el;
+    }
+
     function simulator(box) {
         var id = box.getAttribute('data-rm') || 'rm';
         var kompakt = box.getAttribute('data-ansicht') === 'kompakt';
@@ -422,6 +537,9 @@
         var stand = gespeichert && typeof gespeichert.text === 'string' ? gespeichert : { text: original.text, daten: Object.assign({}, original.daten) };
         var zellenAnzeige = gespeichert && gespeichert.zellen ? gespeichert.zellen : zellenStandard;
         var asm = null, m = null, laeuft = false, timer = null, startSchritte = 0;
+        var verlauf = [], VERLAUF_MAX = 2000;   // Abbilder vor jeder Aktion, für „◀ Zurück“
+        var binaer = false;                     // Bitmuster-Ansicht
+        var vb = null, vbRahmen = null, vbPlatz = null, vbHintergrund = null;   // Vollbild (Editor oder Speicher)
         var vorher = { an: false, richtig: 0, gesamt: 0 };
         if (kompakt) box.classList.add('kompakt');
         box.textContent = '';
@@ -443,17 +561,20 @@
         var fuss = h('div', { cls: 'rm-editor-fuss' });
         var zurueckOriginal = h('button', { type: 'button', cls: 'mini', text: '↺ Ausgangsprogramm' });
         if (!nurLesen) fuss.appendChild(zurueckOriginal);
-        var editorSpalte = h('div', {}, [h('div', { cls: 'rm-editor' }, [rinne, text]), fehlerBox, fuss]);
+        var kEdGross = h('button', { type: 'button', cls: 'mini', text: '⤢ Groß', title: 'Editor auf den ganzen Bildschirm vergrößern' });
+        fuss.appendChild(kEdGross);
+        var editorSpalte = h('div', { cls: 'rm-editor-spalte' }, [h('div', { cls: 'rm-editor' }, [rinne, text]), fehlerBox, fuss]);
 
         function reg(name, erkl, cls) {
             var w = h('span', { cls: 'rm-wert' + (cls ? ' ' + cls : '') });
             var zeile = h('div', { cls: 'rm-reg' }, [h('label', {}, [h('b', { text: name }), erkl ? h('span', { text: erkl }) : null]), w]);
             return { zeile: zeile, wert: w };
         }
+        var brBits = h('div', { cls: 'rm-brbits', 'aria-live': 'polite' });
         var rBZ = reg('Befehlszähler', 'BZ'), rBR = reg('Befehlsregister', 'BR', 'br'), rA = reg('Akkumulator', 'A');
         var flags = {};
         var flagBox = h('span', { cls: 'rm-flags' });
-        [['N', 'negativ'], ['Z', 'null'], ['O', 'Überlauf']].forEach(function (f) {
+        [['N', 'negativ'], ['Z', 'null'], ['O', 'Überlauf (in vielen Befehlssätzen V wie oVerflow)']].forEach(function (f) {
             var s = h('span', { text: '0' });
             var el = h('span', { cls: 'rm-flag', title: f[0] + ': ' + f[1] }, [h('small', { text: f[0] }), s]);
             flags[f[0]] = { el: el, wert: s };
@@ -463,7 +584,7 @@
         var alu = h('div', { cls: 'rm-alu', 'aria-live': 'polite' });
         var cpu = h('div', { cls: 'rm-cpu' }, [
             h('div', { cls: 'rm-titel', text: 'Prozessor' }),
-            h('div', { cls: 'rm-werk rm-sw' }, [h('div', { cls: 'rm-titel', text: 'Steuerwerk' }), rBZ.zeile, rBR.zeile]),
+            h('div', { cls: 'rm-werk rm-sw' }, [h('div', { cls: 'rm-titel', text: 'Steuerwerk' }), rBZ.zeile, rBR.zeile, brBits]),
             h('div', { cls: 'rm-werk rm-rw' }, [h('div', { cls: 'rm-titel', text: 'Rechenwerk' }), rA.zeile, rSR.zeile, alu])
         ]);
         function bus(cls, name) {
@@ -474,22 +595,35 @@
         var bAdr = bus('adr', 'Adressbus'), bSteuer = bus('steuer', 'Steuerbus'), bDaten = bus('daten', 'Datenbus');
         var busse = h('div', { cls: 'rm-busse' }, [bAdr.el, bSteuer.el, bDaten.el]);
         var zellen = h('div', { cls: 'rm-zellen' });
-        var speicher = h('div', { cls: 'rm-speicher' }, [h('div', { cls: 'rm-titel', text: 'Speicher' }), zellen]);
+        var kBits = h('button', { type: 'button', cls: 'mini rm-bits-knopf', text: '01', title: 'Bitmuster zeigen: Maschinencode der Befehle und Zahlen im Zweierkomplement', 'aria-pressed': 'false' });
+        var kSpGross = h('button', { type: 'button', cls: 'mini', text: '⤢', title: 'Speicher groß: alle 256 Zellen ohne Einteilung' });
+        var speicherHinweis = h('p', { cls: 'rm-sp-hinweis', text: 'Hier gibt es keine Einteilung in „Programm“ und „Daten“: Der Speicher besteht aus 256 gleichen Zellen. Die Trennung in der kleinen Ansicht ist nur eine Lesehilfe. Ob eine Zelle als Befehl oder als Zahl gilt, entscheidet erst ihre Verwendung: Was der Befehlszähler holt, wird als Befehl gelesen, was LOAD oder ADD lesen, als Zahl. Mit „01“ siehst du, dass jede Zelle nur ein 16-Bit-Muster enthält.' });
+        var speicher = h('div', { cls: 'rm-speicher' }, [h('div', { cls: 'rm-sp-kopf' }, [h('div', { cls: 'rm-titel', text: 'Speicher' }), kBits, kSpGross]), speicherHinweis, zellen]);
         var maschine = h('div', { cls: 'rm-maschine' }, [cpu, busse, speicher]);
         var zyklus = h('div', { cls: 'rm-zyklus', 'aria-hidden': 'true' }, [h('span', { text: '① Holen' }), h('span', { text: '② Dekodieren' }), h('span', { text: '③ Ausführen' })]);
         var erkl = h('div', { cls: 'rm-erklaerung', 'aria-live': 'polite' });
+        var erklMax = 0;   // größte bisherige Höhe: das Feld wächst, schrumpft aber nicht (Knöpfe darunter springen nicht)
         var vorherBox = h('div', { cls: 'rm-vorher' });
 
+        var kZurueck = h('button', { type: 'button', cls: 'knopf', text: '◀ Zurück', title: 'den letzten Schritt zurücknehmen' });
         var kTakt = h('button', { type: 'button', cls: 'knopf', text: '▶ Takt', title: 'eine Phase des Befehlszyklus' });
         var kBefehl = h('button', { type: 'button', cls: 'knopf', text: '▶▶ Befehl', title: 'einen ganzen Befehl ausführen' });
         var kStart = h('button', { type: 'button', cls: 'knopf voll', text: '⏵ Start' });
         var kReset = h('button', { type: 'button', cls: 'knopf', text: '⟲ Zurücksetzen' });
+        var vbTitel = h('b');
+        var vbSchliessen = h('button', { type: 'button', cls: 'knopf', text: '✕ Schließen', title: 'Vollbild schließen (Esc)' });
+        var vbProxies = [[kZurueck, '◀ Zurück'], kompakt ? null : [kTakt, '▶ Takt'], [kBefehl, '▶▶ Befehl'], [kReset, '⟲ Zurücksetzen']].filter(Boolean).map(function (p) {
+            var b = h('button', { type: 'button', cls: 'knopf', text: p[1], title: p[0].title || '' });
+            b.addEventListener('click', function () { p[0].click(); });
+            return { b: b, orig: p[0] };
+        });
+        var vbLeiste = h('div', { cls: 'rm-vb-leiste' }, [vbTitel].concat(vbProxies.map(function (p) { return p.b; })).concat([vbSchliessen]));
         var tempo = h('select', { 'aria-label': 'Tempo' });
         TEMPI.forEach(function (t, i) { tempo.appendChild(h('option', { value: String(i), text: t.label })); });
         tempo.value = kompakt ? '2' : '1';
         var cbVorher = h('input', { type: 'checkbox' }), cbProt = h('input', { type: 'checkbox' });
         var zaehler = h('span', { cls: 'rm-zaehler' });
-        var leiste = h('div', { cls: 'rm-leiste' }, [kompakt ? null : kTakt, kBefehl, kStart, kReset,
+        var leiste = h('div', { cls: 'rm-leiste' }, [kZurueck, kompakt ? null : kTakt, kBefehl, kStart, kReset,
             h('label', {}, ['Tempo ', tempo]),
             h('label', { title: 'Vor jedem Befehl Akkumulator und Befehlszähler vorhersagen' }, [cbVorher, '🔮 Vorhersagen']),
             h('label', {}, [cbProt, 'Protokoll']), zaehler]);
@@ -509,10 +643,53 @@
             speichern(id, { text: text.value, daten: stand.daten, zellen: zellenAnzeige });
         }
         function stopp() { laeuft = false; clearTimeout(timer); kStart.textContent = '⏵ Start'; }
+        function merke() {
+            verlauf.push(m.abbild());
+            if (verlauf.length > VERLAUF_MAX) verlauf.shift();
+        }
+        function vbTaste(e) { if (e.key === 'Escape') vollbildZu(); }
+        function vollbildZu() {
+            if (!vb) return;
+            vbPlatz.parentNode.replaceChild(vb, vbPlatz);
+            vbRahmen.remove(); vbHintergrund.remove();
+            document.body.classList.remove('rm-vb-offen');
+            document.removeEventListener('keydown', vbTaste);
+            vb = null;
+            kEdGross.textContent = '⤢ Groß'; kSpGross.textContent = '⤢';
+            zeichne();
+        }
+        function vollbildAuf(el, titel) {
+            vollbildZu();
+            vb = el;
+            vbTitel.textContent = titel;
+            vbPlatz = h('div', { cls: 'rm-vb-platz' });
+            vbPlatz.style.minHeight = el.offsetHeight + 'px';
+            el.parentNode.replaceChild(vbPlatz, el);
+            vbHintergrund = h('div', { cls: 'rm-vb-hintergrund' });
+            vbHintergrund.addEventListener('click', vollbildZu);
+            vbRahmen = h('div', { cls: 'rm rm-vollbild' + (kompakt ? ' kompakt' : ''), role: 'dialog', 'aria-label': titel }, [vbLeiste, el]);
+            document.body.appendChild(vbHintergrund);
+            document.body.appendChild(vbRahmen);
+            document.body.classList.add('rm-vb-offen');
+            document.addEventListener('keydown', vbTaste);
+            if (el === editorSpalte) kEdGross.textContent = '⤡ Klein'; else kSpGross.textContent = '⤡';
+            zeichne();
+            vbSchliessen.focus();
+        }
+        function zurueck() {
+            stopp();
+            if (!verlauf.length) return;
+            m.zurueck(verlauf.pop());
+            m.binaer = binaer;
+            vorherBox.textContent = '';
+            zeichne();
+        }
         function uebersetzen() {
             stopp();
             asm = assembliere(text.value);
             m = new Maschine(asm.programm, stand.daten);
+            m.binaer = binaer;
+            verlauf = [];
             vorherBox.textContent = '';
             fehlerBox.textContent = '';
             if (asm.fehler.length) {
@@ -553,21 +730,25 @@
 
         function zeichneSpeicher() {
             zellen.textContent = '';
+            if (vb === speicher) { zeichneDump(); return; }
             var tab = h('table'), tb = h('tbody');
             tab.appendChild(tb);
             var frei = m.status === 'bereit' && m.schritte === 0 && m.phase === 0 && !laeuft;
-            tb.appendChild(h('tr', { cls: 'trenner' }, [h('td', { colspan: '3', text: 'Programm' })]));
+            var spalten = binaer ? '4' : '3';
+            tb.appendChild(h('tr', { cls: 'trenner' }, [h('td', { colspan: spalten, text: 'Programm' })]));
             var n = asm.programm.length;
             for (var a = 0; a < Math.max(n, 1); a++) {
                 var inh = m.mem[a];
                 var tr = h('tr', {}, [h('td', { cls: 'adr', text: String(a) }), h('td', { cls: 'inh', text: n ? befehlText(inh) : '–' }),
+                    binaer && n ? fuelleBits(h('td', { cls: 'bits' }), inh) : binaer ? h('td') : null,
                     h('td', { cls: 'marke', text: asm.programm[a] && asm.programm[a].marken.length ? asm.programm[a].marken.join(', ') : '' })]);
                 if (m.status === 'bereit' && m.BZ === a && n) tr.classList.add('bz');
                 if (m.zugriff === a) tr.classList.add('zugriff');
+                if (m.zeiger === a) tr.classList.add('zeiger');
                 if (m.geaendert[a]) tr.classList.add('geaendert');
                 tb.appendChild(tr);
             }
-            tb.appendChild(h('tr', { cls: 'trenner' }, [h('td', { colspan: '3', text: 'Daten' })]));
+            tb.appendChild(h('tr', { cls: 'trenner' }, [h('td', { colspan: spalten, text: 'Daten' })]));
             datenAdressen().forEach(function (a) {
                 var inh = m.mem[a], zelle;
                 if (typeof inh === 'number') {
@@ -580,11 +761,15 @@
                         zelle.value = String(v);
                         stand.daten[a] = v;
                         m.mem[a] = v;
+                        verlauf = [];
                         sichern();
+                        if (binaer) zeichneSpeicher();
                     });
                 } else zelle = document.createTextNode(befehlText(inh));
-                var tr = h('tr', {}, [h('td', { cls: 'adr', text: String(a) }), h('td', { cls: 'inh' }, [zelle]), h('td', { cls: 'marke' })]);
+                var tr = h('tr', {}, [h('td', { cls: 'adr', text: String(a) }), h('td', { cls: 'inh' }, [zelle]),
+                    binaer ? fuelleBits(h('td', { cls: 'bits' }), inh) : null, h('td', { cls: 'marke' })]);
                 if (m.zugriff === a) tr.classList.add('zugriff');
+                if (m.zeiger === a) tr.classList.add('zeiger');
                 if (m.geaendert[a]) tr.classList.add('geaendert');
                 tb.appendChild(tr);
             });
@@ -592,6 +777,29 @@
             var z = zellen.querySelector('tr.bz');
             if (z && laeuft) { var o = z.offsetTop - zellen.clientHeight / 2; if (Math.abs(zellen.scrollTop - o) > zellen.clientHeight / 3) zellen.scrollTop = o; }
         }
+
+        // große Ansicht: alle Zellen, ohne Einteilung in Programm und Daten
+        function zeichneDump() {
+            var dump = h('div', { cls: 'rm-dump' + (binaer ? ' mit-bits' : '') });
+            for (var a = 0; a < GROESSE; a++) {
+                var inh = m.mem[a];
+                var d = h('div', { cls: 'rm-dz' }, [h('span', { cls: 'adr', text: String(a) }), h('span', { cls: 'inh' + (inh === 0 ? ' leer' : ''), text: befehlText(inh) })]);
+                if (binaer) d.appendChild(fuelleBits(h('span', { cls: 'bits' }), inh));
+                if (m.status === 'bereit' && m.BZ === a) d.classList.add('bz');
+                if (m.zugriff === a) d.classList.add('zugriff');
+                if (m.zeiger === a) d.classList.add('zeiger');
+                if (m.geaendert[a]) d.classList.add('geaendert');
+                dump.appendChild(d);
+            }
+            zellen.appendChild(dump);
+        }
+
+        function halteHoehe() {
+            erkl.style.minHeight = erklMax ? erklMax + 'px' : '';
+            var hh = erkl.offsetHeight;
+            if (hh > erklMax) { erklMax = hh; erkl.style.minHeight = hh + 'px'; }
+        }
+        window.addEventListener('resize', function () { erklMax = 0; erkl.style.minHeight = ''; halteHoehe(); });
 
         function setzeWert(el, wert, neu) {
             el.textContent = wert;
@@ -604,6 +812,9 @@
             [kTakt, kBefehl, kStart].forEach(function (k) { k.disabled = !ok || m.status !== 'bereit'; });
             if (laeuft) kStart.disabled = false;
             kReset.disabled = !ok;
+            kZurueck.disabled = !ok || !verlauf.length;
+            vbProxies.forEach(function (p) { p.b.disabled = p.orig.disabled; });
+            brBits.textContent = '';
             if (kTest) kTest.disabled = !ok || laeuft;
             if (!ok) {
                 zellen.textContent = '';
@@ -637,6 +848,12 @@
             Array.prototype.forEach.call(zyklus.children, function (s, i) { s.classList.toggle('an', m.letztePhase === i && m.status !== 'fehler'); });
             erkl.className = 'rm-erklaerung' + (m.status === 'fehler' ? ' fehler' : m.status === 'fertig' ? ' fertig' : '');
             erkl.textContent = m.meldung;
+            if (m.status !== 'fehler' && m.O === 1 && m.neu.SR) {
+                erkl.appendChild(document.createTextNode(' '));
+                erkl.appendChild(h('a', { href: ZK_URL, target: '_blank', rel: 'noopener', cls: 'rm-warum', text: '❓ Warum ein falscher, oft negativer Wert? → Zweierkomplement (Exkurs E.4)' }));
+            }
+            if (binaer && m.BR !== null) fuelleBits(brBits, m.BR);
+            halteHoehe();
             zeichneSpeicher();
             zaehler.textContent = 'Befehle: ' + m.schritte + (kompakt ? '' : ' · Takte: ' + m.takte) + (vorher.gesamt ? ' · Vorhersagen: ' + vorher.richtig + '/' + vorher.gesamt : '');
             zeichneProtokoll();
@@ -659,6 +876,7 @@
 
         function schritt(nurTakt) {
             if (vorher.an && m.phase === 0 && m.status === 'bereit' && !laeuft) { frageVorher(); return; }
+            merke();
             if (nurTakt) m.takt(); else m.befehl();
             zeichne();
         }
@@ -679,6 +897,7 @@
                 if (k.status === 'fehler') { okA = okBZ = true; }
                 vorher.gesamt++;
                 if (okA && okBZ) vorher.richtig++;
+                merke();
                 m.befehl();
                 zeichne();
                 vorherBox.textContent = '';
@@ -694,12 +913,14 @@
             if (!laeuft) return;
             var t = TEMPI[+tempo.value];
             if (t.sofort) {
+                merke();
                 m.lauf(LIMIT_SOFORT);
                 stopp();
                 if (m.status === 'bereit') m.meldung = 'Nach ' + LIMIT_SOFORT.toLocaleString('de-DE') + ' Befehlen angehalten. Läuft das Programm in einer Endlosschleife?';
                 zeichne();
                 return;
             }
+            merke();
             if (t.takt) m.takt(); else m.befehl();
             if (m.status !== 'bereit') { stopp(); zeichne(); return; }
             if (m.schritte - startSchritte >= LIMIT_LAUF) {
@@ -751,6 +972,18 @@
                 text.dispatchEvent(new Event('input'));
             }
         });
+        kZurueck.addEventListener('click', zurueck);
+        kEdGross.addEventListener('click', function () { if (vb === editorSpalte) vollbildZu(); else vollbildAuf(editorSpalte, 'Programm'); });
+        kSpGross.addEventListener('click', function () { if (vb === speicher) vollbildZu(); else vollbildAuf(speicher, 'Speicher: alle 256 Zellen'); });
+        vbSchliessen.addEventListener('click', vollbildZu);
+        kBits.addEventListener('click', function () {
+            binaer = !binaer;
+            if (m) m.binaer = binaer;
+            kBits.classList.toggle('an', binaer);
+            kBits.setAttribute('aria-pressed', String(binaer));
+            box.classList.toggle('rm-binaer', binaer);
+            zeichne();
+        });
         kTakt.addEventListener('click', function () { stopp(); schritt(true); });
         kBefehl.addEventListener('click', function () { stopp(); schritt(false); });
         kStart.addEventListener('click', function () {
@@ -759,9 +992,9 @@
             laeuft = true; startSchritte = m.schritte; kStart.textContent = '⏸ Stopp';
             tick();
         });
-        kReset.addEventListener('click', function () { stopp(); m.reset(); vorherBox.textContent = ''; zeichne(); });
+        kReset.addEventListener('click', function () { stopp(); m.reset(); verlauf = []; vorherBox.textContent = ''; zeichne(); });
         tempo.addEventListener('change', function () { if (laeuft) { clearTimeout(timer); tick(); } });
-        cbVorher.addEventListener('change', function () { vorher.an = cbVorher.checked; vorherBox.textContent = ''; if (vorher.an) { stopp(); if (m && m.status === 'bereit') { if (m.phase !== 0) { m.befehl(); zeichne(); } frageVorher(); } } });
+        cbVorher.addEventListener('change', function () { vorher.an = cbVorher.checked; vorherBox.textContent = ''; if (vorher.an) { stopp(); if (m && m.status === 'bereit') { if (m.phase !== 0) { merke(); m.befehl(); zeichne(); } frageVorher(); } } });
         cbProt.addEventListener('change', zeichneProtokoll);
         if (kTest) kTest.addEventListener('click', testen);
         zurueckOriginal.addEventListener('click', function () {
@@ -787,24 +1020,40 @@
         uebersetzen();
     }
 
-    // Befehlstabelle
+    // Befehlstabelle: data-rm-befehlssatz="LOAD,…,INDIREKT" (ohne Liste: alle), data-opcodes = Spalte Maschinencode
     function befehlssatz(el) {
         var liste = (el.getAttribute('data-rm-befehlssatz') || '').split(',').map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
-        if (!liste.length) liste = REIHENFOLGE;
-        var tab = h('table', { cls: 'rm-tab befehlstab' }, [h('thead', {}, [h('tr', {}, [h('th', { text: 'Befehl' }), h('th', { text: 'Kurz' }), h('th', { text: 'Bedeutung' })])])]);
+        if (!liste.length) liste = REIHENFOLGE.concat(['INDIREKT']);
+        var mitCode = el.hasAttribute('data-opcodes');
+        var kopf = ['Befehl', 'Kurz', 'Bedeutung'].concat(mitCode ? ['Maschinencode'] : []);
+        var tab = h('table', { cls: 'rm-tab befehlstab' }, [h('thead', {}, [h('tr', {}, kopf.map(function (t) { return h('th', { text: t }); }))])]);
         var tb = h('tbody');
+        function code(op, modus) { return h('td', { cls: 'bits' }, [h('span', { cls: 'b-op', text: op }), h('span', { cls: 'b-mod', text: modus }), h('span', { cls: 'b-arg', text: modus === '' ? '' : '…' })]); }
         liste.forEach(function (b) {
+            if (b === 'INDIREKT') {
+                tb.appendChild(h('tr', { cls: 'indirekt' }, [h('td', { text: 'LOAD (x) …' }), h('td', { text: 'A ← ((x))' }),
+                    h('td', { text: 'indirekt: In Zelle x steht nicht der Wert, sondern die Adresse der Zelle, mit der gearbeitet wird. Beispiel: Steht in Zelle 100 die Zahl 105, lädt LOAD (100) den Inhalt von Zelle 105. Geht ebenso mit STORE, ADD, SUB, MUL, DIV, MOD und CMP.' })].concat(mitCode ? [h('td', { cls: 'bits' }, ['Opcode wie oben, Art ', h('span', { cls: 'b-mod', text: '10' })])] : [])));
+                return;
+            }
             var d = BEFEHLE[b];
             if (!d) return;
             var op = { adr: ' x', zahl: ' n', ziel: ' z', keiner: '' }[d.art];
-            tb.appendChild(h('tr', {}, [h('td', { text: b + op }), h('td', { text: d.kurz }), h('td', { text: d.text })]));
+            var zeile = [h('td', { text: b + op }), h('td', { text: d.kurz }), h('td', { text: d.text })];
+            if (mitCode) {
+                var mc = maschinencode({ befehl: b, operand: d.art === 'keiner' ? null : 0, indirekt: false });
+                zeile.push(code(mc.op, mc.modus));
+            }
+            tb.appendChild(h('tr', {}, zeile));
         });
         tab.appendChild(tb);
         el.appendChild(h('div', { cls: 'tab-scroll' }, [tab]));
+        if (mitCode) el.appendChild(h('p', { cls: 'rm-code-legende' }, ['Ein Befehl belegt eine Speicherzelle mit 16 Bit: ', h('span', { cls: 'b-op', text: '4 Bit Opcode' }), ' (was?), ',
+            h('span', { cls: 'b-mod', text: '2 Bit Adressierungsart' }), ' (00 Adresse, 01 Zahl, 10 indirekt), ', h('span', { cls: 'b-arg', text: '10 Bit Operand' }),
+            ' (Adresse oder Zahl im Zweierkomplement, −512 bis 511). LOAD, LOADI und LOAD (x) sind also derselbe Opcode mit verschiedener Adressierungsart.']));
     }
 
     // für Tests (test-registermaschine.html) erreichbar
-    window.Registermaschine = { assembliere: assembliere, Maschine: Maschine, befehlText: befehlText, leseTests: leseTests, BEFEHLE: BEFEHLE };
+    window.Registermaschine = { assembliere: assembliere, Maschine: Maschine, befehlText: befehlText, leseTests: leseTests, BEFEHLE: BEFEHLE, maschinencode: maschinencode, bits: bits };
 
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-rm]').forEach(simulator);

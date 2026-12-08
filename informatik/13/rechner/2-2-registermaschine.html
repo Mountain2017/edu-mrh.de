@@ -152,6 +152,15 @@ HOLD         ; anhalten
                     <p>(x) bedeutet „Inhalt von Zelle x“. Befehle mit <strong>I</strong> am Ende (<em>immediate</em>, „unmittelbar“) rechnen mit der Zahl, die direkt im Befehl steht: <code>ADD 5</code> addiert den Inhalt von Zelle 5, <code>ADDI 5</code> addiert die Zahl 5.</p>
                     <div data-rm-befehlssatz="LOAD,LOADI,STORE,ADD,ADDI,SUB,SUBI,MUL,MULI,DIV,DIVI,MOD,MODI,HOLD"></div>
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-2-registermaschine.pdf">📝 Blatt 2.2 · Merkkästen</a></p>
+                    <h3 id="maschinencode">Was sieht das Steuerwerk beim Dekodieren?</h3>
+                    <p>Der Simulator zeigt im Befehlsregister „ADD 101“. In Wirklichkeit steht dort, wie in jeder Speicherzelle, nur ein <strong>Bitmuster aus 16 Bit</strong>, der <strong>Maschinencode</strong>. Beim Dekodieren zerlegt das Steuerwerk das Muster in drei Teile:</p>
+                    <p class="bits code-beispiel"><span class="b-op">0010</span><span class="b-mod">00</span><span class="b-arg">0001100101</span> &nbsp;=&nbsp; ADD 101</p>
+                    <ul>
+                        <li><span class="b-op">4 Bit Opcode</span>: <em>Was</em> ist zu tun? <code>0010</code> heißt ADD.</li>
+                        <li><span class="b-mod">2 Bit Adressierungsart</span>: <em>Woher</em> kommt der Operand? <code>00</code>: aus einer Speicherzelle, <code>01</code>: die Zahl steht direkt im Befehl (ADD<strong>I</strong>), <code>10</code>: indirekt (Zusatz in 2.6).</li>
+                        <li><span class="b-arg">10 Bit Operand</span>: die Adresse oder Zahl, hier <code>0001100101</code> = 101.</li>
+                    </ul>
+                    <p>Probiere es aus: Schalte im Simulator von Aufgabe 1 oben rechts im Speicher mit <strong>01</strong> die Bitmuster ein und gehe mit ▶ Takt durch das Programm. In Phase ② Dekodieren erklärt der Simulator, wie das Steuerwerk das Muster im Befehlsregister zerlegt. Die Opcodes aller Befehle stehen in der Befehlstabelle des <a href="simulator.html#befehle">Simulators</a>.</p>
                 </div>
             </section>
 
@@ -215,6 +224,12 @@ HOLD
                         <template data-stufe="Lösung" data-halten><p>5 SUBI 5 → 0, N = 0, Z = 1, O = 0 · 5 SUBI 8 → −3, N = 1, Z = 0, O = 0 · −3 MULI −2 → 6, N = 0, Z = 0, O = 0 · 17 MODI 5 → 2, N = 0, Z = 0, O = 0 · 32 767 ADDI 1 → −32 768, N = 1, Z = 0, O = 1 (Überlauf: Das richtige Ergebnis 32 768 passt nicht in 16 Bit, der Akkumulator enthält einen falschen Wert).</p></template>
                     </div>
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-2-registermaschine.pdf">📝 Blatt 2.2 · Aufgabe 3</a></p>
+                    <div class="warum-box">
+                        <div class="warum-frage">❓ Warum kommt bei einem Überlauf ein falscher Wert heraus, und warum ausgerechnet dieser?
+                            <small>Das hängt davon ab, wie der Rechner ganze Zahlen als Bits speichert: im Zweierkomplement. Erst Aufgabe 3 lösen, dann im Exkurs nachlesen.</small></div>
+                        <a class="btn btn-primary btn-sm" href="../hardware/e4-alu.html#einstieg">Zweierkomplement erklärt (Exkurs E.4) →</a>
+                    </div>
+                    <div class="vereinfacht"><strong>Vereinfacht:</strong> Unser Statusregister hat drei Flags. In echten Prozessoren und vielen Befehlssätzen (z. B. der MiniMaschine) heißt das Überlauf-Flag <strong>V</strong> (für <em>oVerflow</em>) statt O. Gemeint ist dasselbe. Dazu kommt meist ein viertes Flag <strong>C</strong> (<em>Carry</em>, Übertrag): Es wird 1, wenn beim Rechnen aus dem höchsten Bit ein Übertrag herausfällt. Das braucht man für Zahlen ohne Vorzeichen und für Zahlen, die länger als 16 Bit sind. In unseren Programmen kommt das nicht vor. In Abituraufgaben steht der Befehlssatz immer dabei: Schau dort nach, welche Flags es gibt und wie sie heißen. Wie die ALU N, Z, C und O (V) aus den Ergebnisbits gewinnt, zeigt der <a href="../hardware/e4-alu.html#alu">Exkurs E.4: Die ALU</a>.</div>
                 </div>
             </section>
 
@@ -268,6 +283,16 @@ HOLD</pre></template>
                             <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Zwischenergebnisse können in Registern bleiben, statt über den Bus in den Speicher und zurück zu wandern (Aufgabe 4 braucht für das Tauschen sechs Speicherzugriffe). Weniger Speicherzugriffe entlasten den Bus, den Von-Neumann-Flaschenhals aus 2.1.</p></template>
                         </div>
                     </div>
+                    <div class="idee"><strong>Vergleicht den Maschinencode von <code>ADD 101</code> und <code>ADDI 101</code> (Simulator, Knopf 01). Welche Bits unterscheiden sich, und was sagt das über die Arbeit des Rechenwerks?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Nur die zwei Bits der Adressierungsart: <code>00</code> gegen <code>01</code>. Der Opcode ist gleich, das Rechenwerk addiert in beiden Fällen. Anders ist nur, woher der Operand kommt: aus Zelle 101 (über die Busse) oder direkt aus dem Befehl. Das „I“ im Befehlsnamen ist also kein eigener Befehl, sondern eine andere Adressierungsart.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>In 2.3 rechnet ein Programm <code>DIVI 3600</code>. Passt das in einen Befehl? Was könnte man tun?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Für den Operanden bleiben nur 10 Bit, im Zweierkomplement also −512 bis 511. 3600 passt nicht, die Bitansicht des Simulators markiert das mit ⚠ (gerechnet wird trotzdem). Abhilfe: Die Zahl in eine Datenzelle legen und <code>DIV 105</code> schreiben, oder der Befehl belegt zwei Speicherzellen, wie bei vielen echten Prozessoren und der MiniMaschine.</p></template>
+                        </div>
+                    </div>
                     <div class="idee"><strong>Für Schnelle:</strong> Schreibe einen Ringtausch: Der Inhalt von 100 wandert nach 101, der von 101 nach 102 und der von 102 nach 100. Wie viele Befehle brauchst du mindestens?
                         <div class="lw lw-kurz" data-loesungsweg="">
                             <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Mit einer Hilfszelle 103: <code>LOAD 102, STORE 103, LOAD 101, STORE 102, LOAD 100, STORE 101, LOAD 103, STORE 100, HOLD</code>, also 8 Befehle plus HOLD. Wichtig ist die Reihenfolge: zuerst die Zelle sichern, die als Erstes überschrieben wird.</p></template>
@@ -312,6 +337,7 @@ HOLD</pre></template>
                         </table>
                     </div>
                     <p class="mt-2"><strong>Maschinenmodell</strong> (für alle Stationen gleich, siehe auch <a href="rechner.html#lehrkraft">Übersicht</a>): ein Befehl je Speicherzelle, Programm ab Zelle 0, Daten ab Zelle 100, 16-Bit-Ganzzahlen. Register A, BR, BZ, SR (N, Z, O). LOAD/LOADI und alle Rechenbefehle setzen N, Z, O; CMP/CMPI setzen N und Z nach dem Vergleich; STORE und Sprünge lassen das SR unverändert. Der Befehlszyklus wird dreiphasig dargestellt (Holen, Dekodieren, Ausführen); das Holen des Operanden geschieht im Ausführen. Wer ein Schulbuch mit eigener Befehlsliste nutzt, kann die Namen leicht zuordnen; der Simulator akzeptiert nur die hier gezeigten Befehle.</p>
+                    <p class="mt-2"><strong>Bewusste Vereinfachungen</strong> (auf der Seite benannt): O statt V, kein C-Flag (beides im Kasten „Vereinfacht“ mit Verweis auf E.4), Zweierkomplement nur im Exkurs E.4 (Kasten „Warum?“ im Statusregister-Abschnitt), keine Mikroschritte (Ausführen ist ein Takt, auch bei ADD). Der Abschnitt „Was sieht das Steuerwerk beim Dekodieren?“ und die Bitansicht (Knopf 01) sind ohne Blatt: Befehlswort = 4 Bit Opcode | 2 Bit Adressierungsart | 10 Bit Operand, damit Phase ② einen sichtbaren Inhalt hat. Indirekte Adressierung <code>LOAD (x)</code> wie im Abitur-Befehlssatz: Zusatz in <a href="2-6-programme-analysieren.html#indirekt">2.6</a>.</p>
                     <p><strong>Rollenspiel:</strong> Karten für Zellen 0–3 (Programm aus Aufgabe 1) und 100–102 vorbereiten, Busse als Läufer. Dauer etwa 15 Minuten. Es macht den Flaschenhals spürbar: Die Busläufer sind ständig unterwegs, das Rechenwerk wartet.</p>
                 </details>
             </section>

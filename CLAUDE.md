@@ -444,7 +444,10 @@ Dateien, damit Design-Änderungen sofort ankommen).
   2.5 Schleifen, 2.6 Programme analysieren; freier `simulator.html`. Simulator `registermaschine.js`
   (`<div class="rm" data-rm="id" data-speicher="100:7" data-tests="100=7 -> 101=14">`, Doku im Kopf; Befehle
   LOAD/LOADI/STORE/ADD(I)/SUB(I)/MUL(I)/DIV(I)/MOD(I)/CMP(I)/JMP/JEQ/JNE/JGT/JGE/JLT/JLE/HOLD, 16 Bit, SR mit N/Z/O;
-  Beispielliste nur mit auf den Seiten vorgegebenen Programmen, keine Lösungen), Bausteine in `rechner.js`
+  Beispielliste nur mit auf den Seiten vorgegebenen Programmen, keine Lösungen; indirekt `LOAD (x)` usw. wie im Abitur-Befehlssatz,
+  Zusatz in 2.6 `#indirekt`; Bitansicht „01“ mit Maschinencode 4 Bit Opcode | 2 Bit Adressierungsart | 10 Bit Operand, erklärt in
+  2.2 `#maschinencode`; ◀ Zurück, Vollbild für Editor/Speicher; bewusst vereinfacht O statt V, kein C, keine Mikroschritte – Kästen
+  „Warum?“/„Vereinfacht“ in 2.2 verlinken Zweierkomplement/ALU in `../hardware/e4-alu.html`), Bausteine in `rechner.js`
   (Quiz, Bus-Spiel, Sortieren, Lösungsweg, Assembler-Färbung `pre.asm[data-adr]`); Blätter mit eigener
   `ab-vorlage.tex` (Listing `asm` mit Adressen als Zeilennummern, Struktogramme `\sgwenn`/`\sgschleife`).
   Assembler-Code auf Blatt und Seite identisch halten. Präsentation zur Sequenz (nur lokal):
