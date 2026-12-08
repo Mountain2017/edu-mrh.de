@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-6-rsa-quanten.tex
+% Lösung:  xelatex ab-3-6-rsa-quanten-lsg.tex
+% Progression: Primzahl-Wettrennen (unplugged) -> Probedivision nach Bitlänge, Eingabegröße b
+%              -> Merkkasten Einwegfunktion -> Shor von Hand (N = 21) -> Mosca und die NSA
+\begin{document}
+\abtitel{3.6}{RSA, Quantencomputer und die NSA}
+
+\begin{aufgabe}[Multiplizieren gegen Zerlegen \normalfont(unplugged zu zweit, mit Taschenrechner)]{1}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+ & \textbf{Multiplizieren (A)} & \textbf{Zerlegen (B)}\\\hline
+61 · 89 = 5\,429\schreibzeile & & \\\hline
+409 · 509 = 208\,181\schreibzeile & & \\\hline
+\end{tabularx}}\par
+{\lueckentext\textbf{b)} Man muss nur bis $\sqrt{N}$ probieren, weil\lsgrest{sonst $p \cdot q > \sqrt N \cdot \sqrt N = N$ wäre.}\par}
+\textbf{Primzahlen bis 500:} \primzahlen
+\end{aufgabe}
+
+\begin{aufgabe}[Es kommt auf die Bits an \normalfont(Werkzeug „Multiplizieren gegen Zerlegen“)]{2}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|*{4}{>{\centering\arraybackslash}X|}}\hline
+\textbf{Bits von} $N$ & 24 & 32 & 40 & 48\\\hline
+Divisionen\schreibzeile & & & & \\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext
+Je 8 Bit mehr wächst der Aufwand etwa um den Faktor \lsg[2.25cm]{16}.\\
+\textbf{b)} Die Eingabegröße ist die \lsg[4.5cm]{Anzahl der Bits $b$}, nicht $N$. Wegen $N \approx 2^b$ braucht Probedivision etwa $\sqrt{N} \approx$ \lsg[2.6cm]{$2^{b/2}$} Divisionen: \lsg[3.5cm]{exponentiell} in $b$.\\
+\textbf{c)} Für 2048 Bit wären es etwa \lsg[3cm]{$10^{308}$} Divisionen.\par}
+\end{aufgabe}
+
+\begin{merke}[Warum RSA hält]
+\lueckentext
+Multiplizieren zweier Primzahlen ist \lsg[3.5cm]{polynomial} (etwa $b^2$ Schritte), Zerlegen kennt man klassisch nur mit \lsg[5.25cm]{nicht polynomialem} Aufwand: eine \lsg[4.5cm]{Einwegfunktion}.
+Dass es kein schnelles klassisches Verfahren gibt, ist nicht bewiesen, sondern nur eine \lsg[3.5cm]{Vermutung}. Ein Quantencomputer könnte mit dem \lsg[3.5cm]{Shor}-Algorithmus schnell zerlegen.
+\end{merke}
+
+\begin{aufgabe}[Exkurs Shor von Hand: $N = 21$, $a = 2$]{3}
+\textbf{a)} Berechne $2^x \bmod 21$, bis wieder 1 herauskommt:\par\vspace{0.5mm}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|*{8}{>{\centering\arraybackslash}X|}}\hline
+$x$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\hline
+$2^x \bmod 21$\schreibzeile & 1 & 2 & \lsgtext{4} & \lsgtext{8} & \lsgtext{16} & \lsgtext{11} & \lsgtext{1} & \lsgtext{2}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext
+Periode $r = $ \lsg[2.25cm]{6}, \quad $y = 2^{r/2} \bmod 21 = $ \lsg[2.25cm]{8}, \quad $\mathrm{ggT}(y-1, 21) = $ \lsg[2.25cm]{7}, \quad $\mathrm{ggT}(y+1, 21) = $ \lsg[2.25cm]{3}\\
+\textbf{b)} Der Quantencomputer probiert nicht einfach alles gleichzeitig durch, sondern nutzt\par}
+\lsglinien{1}{Interferenz: Amplituden falscher Antworten löschen sich aus, richtige verstärken sich.}
+\end{aufgabe}
+
+\begin{aufgabe}[Warum drängt die NSA 2026 zur Eile? \normalfont(Moscas Regel: Problem, wenn $x + y > z$)]{4}
+{\small $x$: Daten müssen 25 Jahre geheim bleiben, $y$: Umstellung dauert ca. 10 Jahre, $z$: Quantencomputer in ca. 10 bis 20 Jahren.}
+\lsglinien{4}{x + y = 35 Jahre > z: Heute mitgeschnittene Daten („jetzt sammeln, später entschlüsseln“) wären noch geheim, wenn sie entschlüsselbar werden. Shor macht das Zerlegen polynomial, längere Schlüssel helfen dann kaum; man muss das Verfahren wechseln (Post-Quanten-Kryptografie), und das dauert Jahre. Darum jetzt, obwohl RSA heute nicht geknackt ist.}
+\end{aufgabe}
+\end{document}

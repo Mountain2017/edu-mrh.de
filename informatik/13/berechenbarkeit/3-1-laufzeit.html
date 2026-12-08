@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.1 Wie lange dauert das? | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Warum schnellere Hardware nicht alles löst. Kontaktabgleich im Messenger, Zahlenraten, Laufzeit messen und zeitkritische Anweisungen zählen.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.1</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#einstieg">🚀 Hilft schnellere Hardware?</a></li>
+            <li><a href="#zeitstrahl">🕰️ Warum man zählt</a></li>
+            <li><a href="#kontakte">📱 Kontakte abgleichen</a></li>
+            <li><a href="#raten">🎯 Zahlenraten</a></li>
+            <li><a href="#festhalten">📝 Messen oder zählen</a></li>
+            <li><a href="#wettlauf">🏁 Wettlauf</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.1 Wie lange dauert das?</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 1 Stunde</p>
+                <span class="rm-kompetenz">Du kannst: die Laufzeit eines Algorithmus durch Messen und durch Zählen der zeitkritischen Anweisungen bestimmen und erklären, warum der Algorithmus oft wichtiger ist als die Hardware.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-1-laufzeit.pdf">📝 Arbeitsblatt 3.1 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-1-laufzeit.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#einstieg">🚀 Einstieg</a><a class="p-investigate" href="#kontakte">📱 Beispiel</a><a class="p-modify" href="#raten">🎯 Ausprobieren</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-make" href="#wettlauf">🏁 Wettlauf</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="einstieg" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Hilft schnellere Hardware?<small>Vorhersage, bevor du weiterliest</small></h2></div>
+                <div class="phase-body">
+                    <p>In Lernbereich 2 hast du gesehen, wie ein Prozessor Befehl für Befehl abarbeitet: holen, dekodieren, ausführen. Ein heutiger Prozessorkern schafft davon einige Milliarden pro Sekunde, eine Grafikkarte noch viel mehr (<a href="../hardware/e5-cpu-gpu-tpu.html">Exkurs E.5</a>). Und seit Gordon Moore 1965 vorhersagte, dass sich die Zahl der Transistoren auf einem Chip regelmäßig verdoppelt, ist das jahrzehntelang so gekommen: etwa alle zwei Jahre doppelt so viele.</p>
+                    <p>Also: Wenn ein Programm zu langsam ist, wartet man einfach ein paar Jahre auf schnellere Rechner? Entscheide zuerst selbst:</p>
+                    <ul class="quiz" data-quiz="2:etwa 2 Sekunden|4:etwa 4 Sekunden|egal:kommt auf den Algorithmus an">
+                        <li data-loesung="egal"><span class="frage">Ein Programm gleicht 1 000 Kontakte in 1 Sekunde ab. Wie lange braucht es für 2 000 Kontakte?</span><span class="erkl-text">Das hängt davon ab, WIE das Programm arbeitet. Schaut es jeden Kontakt einmal an, verdoppelt sich die Zeit. Vergleicht es jeden mit jedem, vervierfacht sie sich. Probiert es alle Teilmengen durch, würde es Jahrmilliarden dauern. Genau darum geht es in diesem Kapitel.</span></li>
+                    </ul>
+                    <p>In 2.5 hast du schon einmal Befehle gezählt: Die Summe 1 + 2 + … + n brauchte als Schleife <strong>10 · n + 8</strong> Befehle, mit der Formel von Gauß immer nur <strong>6</strong>. Für n = 1 000 000 ist die Formel also über eine Million Mal schneller, auf derselben Hardware. Kein Prozessor-Upgrade schafft so einen Sprung.</p>
+                </div>
+            </section>
+
+            <section id="zeitstrahl" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🕰️</span><h2>Warum man Rechenschritte zählt<small>Eine kurze Geschichte der Grenzen</small></h2></div>
+                <div class="phase-body">
+                    <p>Die Frage „Was kann ein Computer, und wie schnell?“ ist älter als die Computer selbst. Diese Stationen ziehen sich durch das Kapitel:</p>
+                    <ul class="zeitstrahl">
+                        <li><span class="jahr">1936</span>Alan Turing beschreibt eine gedachte Rechenmaschine und beweist: Es gibt Fragen, die keine Maschine je beantworten kann, zum Beispiel ob ein Programm anhält.<span class="st">3.8</span></li>
+                        <li><span class="jahr">1940</span>In Bletchley Park sucht Turings „Bombe“ die Einstellung der deutschen Enigma, rund 1,6 · 10²⁰ Möglichkeiten. Durchprobieren allein wäre hoffnungslos, erst geschickte Tricks machen es schaffbar.<span class="st">3.5</span></li>
+                        <li><span class="jahr">1965</span>Moores Gesetz: Hardware wird exponentiell besser. Reicht das?<span class="st">3.2</span></li>
+                        <li><span class="jahr">1971</span>Stephen Cook stellt die Frage „P = NP?“: Ist alles, was man schnell prüfen kann, auch schnell zu finden? Bis heute offen, 1 Million Dollar Preisgeld.<span class="st">3.7</span></li>
+                        <li><span class="jahr">1977</span>RSA: Verschlüsselung, die darauf baut, dass Zerlegen in Primfaktoren extrem lange dauert (Informatik 11).<span class="st">3.6</span></li>
+                        <li><span class="jahr">1994</span>Peter Shor zeigt: Ein Quantencomputer könnte genau das schnell.<span class="st">3.6</span></li>
+                        <li><span class="jahr">2026</span>Die NSA drängt US-Behörden, ihre Verschlüsselung jetzt auf quantensichere Verfahren umzustellen.<span class="st">3.6</span></li>
+                    </ul>
+                    <p>Der rote Faden: <strong>Sicherheit lebt davon, dass manche Probleme zu lange dauern.</strong> Und Informatik lebt davon, dass die meisten Probleme schnell gehen. Um beides auseinanderzuhalten, muss man Laufzeit genau beschreiben können.</p>
+                </div>
+            </section>
+
+            <section id="kontakte" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">📱</span><h2>Kontakte abgleichen<small>Aufgabe 1: ein realistisches Beispiel</small></h2></div>
+                <div class="phase-body">
+                    <p>Du installierst einen Messenger. Er zeigt sofort, wer aus deinem Adressbuch ihn auch benutzt. Dazu muss er deine <strong>500 Telefonnummern</strong> mit den Nummern von rund <strong>1 Milliarde</strong> Nutzer:innen vergleichen. Ein Server schafft etwa 10⁹ Vergleiche pro Sekunde.</p>
+                    <div class="code-paar">
+                        <div>
+                            <h4>Weg A: jede Nummer mit allen vergleichen</h4>
+<pre class="jv"><span class="k">for</span> (String meine : adressbuch) {       <span class="c">// 500-mal</span>
+   <span class="k">for</span> (String nutzer : alleNutzer) {   <span class="c">// je 10⁹-mal</span>
+      <span class="k">if</span> (meine.equals(nutzer)) { … }
+   }
+}</pre>
+                        </div>
+                        <div>
+                            <h4>Weg B: in der sortierten Liste halbieren</h4>
+<pre class="jv"><span class="c">// alleNutzer ist sortiert (einmal, im Voraus)</span>
+<span class="k">for</span> (String meine : adressbuch) {       <span class="c">// 500-mal</span>
+   binaereSuche(alleNutzer, meine);    <span class="c">// je ca. 30 Vergleiche</span>
+}</pre>
+                        </div>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Wie viele Vergleiche braucht Weg A für dein Adressbuch? Wie lange dauert das?</li>
+                        <li><strong>Aufgabe 1b:</strong> Weg B braucht je Nummer etwa 30 Vergleiche (warum 30, klärt das Zahlenraten gleich). Wie viele Vergleiche und wie lange insgesamt?</li>
+                        <li><strong>Aufgabe 1c:</strong> Jeden Tag installieren Hunderttausende den Messenger. Welcher Weg ist überhaupt machbar?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp"><p>Weg A: 500 · 10⁹ Vergleiche, bei 10⁹ Vergleichen pro Sekunde.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>a) 500 · 10⁹ = 5 · 10¹¹ Vergleiche, also 500 s ≈ 8 Minuten für ein einziges Adressbuch.<br>b) 500 · 30 = 15 000 Vergleiche, also 0,000 015 s = 15 µs.<br>c) Weg A bräuchte für 100 000 neue Nutzer:innen am Tag über eineinhalb Jahre Rechenzeit, jeden Tag. Weg B schafft das in 1,5 Sekunden. Gleiche Hardware, Faktor über 30 Millionen. (Echte Messenger arbeiten noch geschickter, z. B. mit Hashtabellen, und schützen dabei die Nummern.)</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-1-laufzeit.pdf">📝 Blatt 3.1 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="raten" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🎯</span><h2>Zahlenraten<small>Aufgabe 2: zu zweit, dann mit dem Rechner</small></h2></div>
+                <div class="phase-body">
+                    <div class="unplugged">
+                        <h4>Unplugged: Ich denke mir eine Zahl (Partnerarbeit, 5 Minuten)</h4>
+                        <p>A denkt sich eine Zahl zwischen 1 und 1000 und schreibt sie verdeckt auf. B rät, A antwortet nur „größer“, „kleiner“ oder „richtig“. Zählt die Fragen mit einer Strichliste. Dann Rollen tauschen.</p>
+                        <div class="rollen">
+                            <div class="rolle"><b>Runde 1</b>B rät, wie es ihm gefällt.</div>
+                            <div class="rolle"><b>Runde 2</b>B nennt immer die Mitte des Bereichs, der noch übrig ist (500, dann 250 oder 750, …).</div>
+                            <div class="rolle"><b>Gedankenexperiment</b>Wie viele Fragen bräuchte jemand, der stur 1, 2, 3, … fragt, im schlimmsten Fall?</div>
+                        </div>
+                        <p class="material">Material: Zettel, Stift. Tragt die Anzahl der Fragen in Aufgabe 2a auf dem Blatt ein.</p>
+                    </div>
+                    <div class="werk" data-zahlenraten></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Protokolliert eure Runden. Wie viele Fragen braucht die Mitte-Strategie bei 1 bis 1000 höchstens?</li>
+                        <li><strong>Aufgabe 2b:</strong> Fülle die Tabelle auf dem Blatt aus: höchstens nötige Fragen für 1 bis 100, 1 000, 1 000 000 und 1 000 000 000, beim Durchprobieren und beim Halbieren. Nutze den Bereich-Schalter oben.</li>
+                        <li><strong>Aufgabe 2c:</strong> Der Bereich wird 1000-mal so groß. Was passiert mit der Anzahl der Fragen bei beiden Strategien?</li>
+                    </ol>
+                    <div class="konzept">
+                        <h4>Der Logarithmus zur Basis 2</h4>
+                        <p>Jede Frage halbiert den Bereich. Nach k Fragen sind von N Zahlen noch N/2ᵏ übrig. Fertig ist man, wenn nur noch eine übrig ist, also wenn 2ᵏ ≥ N. Die kleinste solche Zahl k heißt (aufgerundeter) <strong>Logarithmus zur Basis 2</strong>: log₂ N. Merkhilfe: 2¹⁰ = 1024 ≈ 1000, also <strong>je Faktor 1000 genau 10 Fragen mehr</strong>.</p>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab">
+                                <tr><th>Bereich 1 bis N</th><th>100</th><th>1 000</th><th>1 000 000</th><th>1 000 000 000</th></tr>
+                                <tr><td>Durchprobieren (schlimmster Fall)</td><td>100</td><td>1 000</td><td>1 000 000</td><td>1 000 000 000</td></tr>
+                                <tr><td>Halbieren (schlimmster Fall)</td><td>7</td><td>10</td><td>20</td><td>30</td></tr>
+                            </table></div>
+                            <p>c) Durchprobieren: 1000-mal so viele Fragen. Halbieren: nur 10 Fragen mehr. Deshalb braucht Weg B beim Kontaktabgleich nur etwa 30 Vergleiche je Nummer: 2³⁰ ≈ 10⁹.</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-1-laufzeit.pdf">📝 Blatt 3.1 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Zwei Wege, die Laufzeit zu bestimmen</small></h2></div>
+                <div class="phase-body">
+                    <p>Man könnte Weg A und Weg B einfach programmieren und die Zeit stoppen. Warum zählen Informatiker:innen trotzdem lieber? Überlegt zu zweit, dann ergänze den Merkkasten auf dem Blatt.</p>
+                    <div class="code-paar">
+                        <div class="weiter-karte">
+                            <h4>⏱️ Messen</h4>
+                            <p>Programm laufen lassen, Zeit stoppen (in Java z. B. mit <code>System.nanoTime()</code>).</p>
+                            <p>➕ zeigt die echte Wartezeit<br>➖ hängt ab von Rechner, Programmiersprache, anderen laufenden Programmen, sogar der Temperatur des Chips<br>➖ sagt nichts über Eingaben, die man nicht ausprobiert hat</p>
+                        </div>
+                        <div class="weiter-karte">
+                            <h4>🧮 Zählen</h4>
+                            <p>Zählen, wie oft die <strong>zeitkritische Anweisung</strong> ausgeführt wird: die Anweisung, die am häufigsten vorkommt (Vergleiche, Schleifendurchläufe, rekursive Aufrufe).</p>
+                            <p>➕ unabhängig von der Hardware<br>➕ liefert eine Formel in Abhängigkeit der <strong>Eingabegröße n</strong>: T(n)<br>➖ sagt nichts über Sekunden, nur über das Wachstum</p>
+                        </div>
+                    </div>
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <p>Die <strong>Laufzeit</strong> eines Algorithmus hängt von der <strong>Eingabegröße n</strong> ab (Anzahl der Kontakte, Zahlen, Zeichen, Bits …). Man bestimmt sie durch <strong>Messen</strong> (Zeit, abhängig vom Rechner) oder durch <strong>Zählen der zeitkritischen Anweisungen</strong> (unabhängig vom Rechner). Das Ergebnis des Zählens ist eine Funktion T(n), z. B. T(n) = n beim Durchprobieren und T(n) ≈ log₂ n beim Halbieren.</p>
+                                <p>Entscheidend ist, wie T(n) <strong>wächst</strong>, wenn n größer wird: Ein besserer Algorithmus schlägt für große n jede schnellere Hardware.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-1-laufzeit.pdf">📝 Blatt 3.1 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="wettlauf" class="phase make">
+                <div class="phase-head"><span class="phase-icon">🏁</span><h2>Wettlauf: Algorithmus gegen Hardware<small>Aufgabe 3: Zurück zur Einstiegsfrage</small></h2></div>
+                <div class="phase-body">
+                    <p>Hier treten Algorithmen gegeneinander an, die du schon kennst oder in diesem Kapitel kennenlernst. Die Tabelle zählt die Schritte für die Eingabegröße n und rechnet sie in Zeit um.</p>
+                    <div class="werk" data-wettlauf data-zeilen="log,n,n2,exp"></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 3a:</strong> Stelle n = 50 und n = 100 ein. Welcher Algorithmus wird unbrauchbar? Was ändert ein 1000-mal schnellerer Rechner daran?</li>
+                        <li><strong>Aufgabe 3b:</strong> Beantworte die Einstiegsfrage in einem Satz: Hilft schnellere Hardware?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Lösung" data-halten><p>a) „Alle Teilmengen ausprobieren“ (2ⁿ): bei n = 50 etwa 13 Tage, bei n = 100 rund 4 · 10¹³ Jahre. Mit 1000-facher Leistung werden aus 13 Tagen 19 Minuten, aber n = 100 bleibt mit 4 · 10¹⁰ Jahren hoffnungslos. In einer Minute schafft man nur etwa n = 45 statt n = 35: 1000-fache Leistung bringt bei 2ⁿ nur <strong>+10</strong>.<br>b) Schnellere Hardware hilft bei schnellen (linearen, quadratischen) Algorithmen deutlich, bei exponentiellen fast gar nicht. Wichtiger als die Hardware ist der Algorithmus.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-1-laufzeit.pdf">📝 Blatt 3.1 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <p>Überlegt zu zweit. Die Hinweise sind zum Nachlesen <em>nach</em> dem Gespräch: Halte dazu den Knopf gedrückt.</p>
+                    <div class="idee"><strong>Weg B setzt voraus, dass die Nutzerliste sortiert ist. Ist das nicht geschummelt?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Sortieren kostet einmal Zeit (mit guten Verfahren etwa n · log₂ n Vergleiche, siehe 3.3), dann kann die sortierte Liste für Millionen Anfragen benutzt werden. Man nennt das Vorverarbeitung: einmal investieren, oft sparen.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Was ist die „Eingabegröße n“ beim Kontaktabgleich, bei einem Passwort, beim Primzahltest?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Kontakte: Anzahl der Nummern. Passwort: seine Länge (Anzahl der Zeichen). Primzahltest: Vorsicht, nicht die Zahl selbst, sondern ihre <strong>Länge</strong>, also die Anzahl der Ziffern oder Bits. Das wird in 3.6 bei RSA entscheidend.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Im Simulator der Registermaschine zählt der Befehlszähler mit. Ist „Anzahl der ausgeführten Befehle“ Messen oder Zählen?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Zählen: Die Zahl hängt nicht davon ab, wie schnell der Simulator läuft. Sie ist sogar genauer als das Zählen einer einzigen Anweisung. Meist genügt aber die zeitkritische Anweisung, denn alle anderen kommen höchstens ein paar Mal so oft vor.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="berechenbarkeit.html">← Übersicht</a>
+                <a class="btn btn-primary" href="3-2-o-notation.html">3.2 Wachstum und O-Notation →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-1-laufzeit-lsg.pdf">Lösung Blatt 3.1 (PDF)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>A: 5 · 10¹¹ Vergleiche ≈ 500 s; B: 15 000 Vergleiche ≈ 15 µs; nur B ist im Betrieb machbar.</td></tr>
+                            <tr><td>2</td><td>Halbieren: 7, 10, 20, 30 Fragen (⌈log₂(N + 1)⌉); Durchprobieren: N. Faktor 1000 → +10 Fragen.</td></tr>
+                            <tr><td>Merkkasten</td><td>Eingabegröße n · Messen (rechnerabhängig) · Zählen der zeitkritischen Anweisung (rechnerunabhängig, liefert T(n)) · Wachstum entscheidet.</td></tr>
+                            <tr><td>3</td><td>2ⁿ: n = 50 ≈ 13 Tage, n = 100 ≈ 4 · 10¹³ Jahre; 1000-fache Leistung: +10 bei 2ⁿ, ×1000 bei n, ×31,6 bei n².</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> LehrplanPLUS Inf13 LB 3: „bewerten durch Zeitmessungen und Zählverfahren … den Laufzeitaufwand von Algorithmen“. Die Station ist der Einstieg (1 Stunde): Anknüpfung an LB 2 (Befehlszähler 2.5, Hardware-Exkurs E.5) und an die binäre Suche (Klasse 10, 2.6), Zeitstrahl als roter Faden des Kapitels. Die Notation folgt in 3.2. Das Zahlenraten eignet sich als Unterrichtseinstieg ohne Rechner (5 Minuten), der Rechner-Teil kann als Hausaufgabe laufen. Die Zahlen zum Kontaktabgleich sind Größenordnungen; reale Messenger nutzen Hashverfahren mit Datenschutzmaßnahmen.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-7-p-np.tex
+% Lösung:  xelatex ab-3-7-p-np-lsg.tex
+% Progression: Klausurplan färben (unplugged, planen/prüfen/unmöglich) -> Computer probiert alle Pläne
+%              -> Merkkasten P, NP, NP-vollständig -> Probleme in die Landkarte einordnen
+% Der Konfliktgraph ist derselbe wie im Werkzeug (grenzen.js, KURSE/KONFLIKTE).
+\definecolor{mo}{HTML}{2563EB}\definecolor{di}{HTML}{EA580C}\definecolor{mi}{HTML}{16A34A}
+\newcommand{\tagf}[1]{\ifloesung #1\else white\fi}
+\begin{document}
+\abtitel{3.7}{P und NP: Prüfen ist leicht, Finden ist schwer}
+
+\begin{aufgabe}[Der Klausurplan \normalfont(unplugged in Gruppen): Färbe mit drei Tagen, verbundene Kurse an verschiedenen Tagen]{1}
+\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\begin{tikzpicture}[x=0.19mm,y=-0.19mm,kurs/.style={circle,draw=black,line width=0.8pt,minimum size=9mm,inner sep=0pt,font=\small\bfseries}]
+\coordinate (M) at (95,60); \coordinate (D) at (240,40); \coordinate (E) at (375,85); \coordinate (Ph) at (60,195);
+\coordinate (C) at (200,165); \coordinate (B) at (385,215); \coordinate (I) at (130,285); \coordinate (G) at (300,290);
+\draw[gray,line width=1pt] (M)--(D) (M)--(E) (D)--(E) (M)--(Ph) (Ph)--(I) (M)--(I) (D)--(G) (E)--(B) (B)--(C) (C)--(Ph) (G)--(I) (B)--(G);
+\node[kurs,fill=\tagf{mo!35}] at (M) {M}; \node[kurs,fill=\tagf{di!35}] at (D) {D}; \node[kurs,fill=\tagf{mi!35}] at (E) {E};
+\node[kurs,fill=\tagf{di!35}] at (Ph) {Ph}; \node[kurs,fill=\tagf{mo!35}] at (C) {C}; \node[kurs,fill=\tagf{di!35}] at (B) {B};
+\node[kurs,fill=\tagf{mi!35}] at (I) {I}; \node[kurs,fill=\tagf{mo!35}] at (G) {G};
+\end{tikzpicture}\\
+{\scriptsize M Mathe, D Deutsch, E Englisch, Ph Physik, C Chemie, B Biologie, I Informatik, G Geschichte}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+\lueckentext
+\textbf{a)} Unser Plan:\\
+Mo: \lsg[4.5cm]{M, G, C}\\
+Di: \lsg[4.5cm]{D, Ph, B}\\
+Mi: \lsg[4.5cm]{E, I}\\
+Zeit fürs Planen: \luecke[2.25cm]\\
+Zeit fürs Prüfen: \luecke[2.25cm]\\
+\textbf{b)} Mit 2 Tagen geht es nicht, weil
+\lsglinien{2}{M, D und E paarweise verbunden sind (Dreieck).}
+\end{minipage}
+\end{aufgabe}
+
+\begin{aufgabe}[Und der Computer? \normalfont(Werkzeug „Klausurplan“)]{2}
+\lueckentext
+\textbf{a)} Mit 3 Tagen und 8 Kursen gibt es \lsg[3cm]{$3^8 = 6561$} Pläne. Einen Plan prüfen: \lsg[2.25cm]{12} Vergleiche (einer je \lsg[2.25cm]{Kante}).\\
+\textbf{b)} Bei 2 Tagen muss der Computer alle Pläne ansehen, weil\par
+\lsglinien{1}{er nur so sicher weiß, dass es keinen gültigen gibt.}
+\textbf{c)} 60 Kurse: alle Pläne probieren \lsg[3.5cm]{ca. $10^{12}$ Jahre}, einen Plan prüfen \lsg[3.5cm]{Mikrosekunden}.
+\end{aufgabe}
+
+\begin{merke}[P und NP]
+\lueckentext
+\textbf{P:} Probleme, die man in \lsg[3.5cm]{polynomialer} Zeit \lsg[2.6cm]{lösen} kann (z.\,B. Sortieren, kürzeste Wege).\\
+\textbf{NP:} Probleme, bei denen man eine vorgeschlagene Lösung in polynomialer Zeit \lsg[2.6cm]{prüfen} kann (z.\,B. Klausurplan, Sudoku). Es gilt P $\subseteq$ NP.\\
+\textbf{NP-vollständig:} die \lsg[3.5cm]{schwersten} Probleme in NP. Hätte eines davon einen polynomialen Algorithmus, dann \lsg[3.5cm]{alle in NP}.\\
+\textbf{Offene Frage:} Ist P = NP? Vermutet wird \lsg[3cm]{P $\neq$ NP}. In der Praxis helfen \lsg[3.5cm]{Heuristiken}.
+\end{merke}
+
+\newpage
+\begin{aufgabe}[Die Landkarte: Ordne ein \normalfont(P, NP, EXPTIME oder unentscheidbar)]{3}
+\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\begin{tikzpicture}[font=\footnotesize]
+\draw[rounded corners=4mm,thick,gray!70!black] (0,0) rectangle (7.6,4.6); \node[anchor=north west] at (0,4.6) {alle Probleme};
+\draw[rounded corners=4mm,thick,violet] (0.2,0.2) rectangle (5.7,4.1); \node[anchor=north west,violet] at (0.2,4.1) {entscheidbar};
+\draw[rounded corners=4mm,thick,red!70!black] (0.4,0.4) rectangle (5.5,3.6); \node[anchor=north west,red!70!black] at (0.4,3.6) {EXPTIME};
+\draw[rounded corners=4mm,thick,orange!80!black] (0.6,0.6) rectangle (4.3,3.1); \node[anchor=north west,orange!80!black] at (0.6,3.1) {PSPACE};
+\draw[rounded corners=4mm,thick,yellow!50!black] (0.8,0.8) rectangle (3.6,2.6); \node[anchor=north west,yellow!50!black] at (0.8,2.6) {NP};
+\draw[rounded corners=4mm,thick,green!50!black] (1.0,1.0) rectangle (2.4,2.1); \node[anchor=north west,green!50!black] at (1.0,2.1) {P};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+\lueckentext\small
+Liste sortieren: \lsg[3cm]{P}\\
+Rundreise kürzer als 3000 km?: \lsg[2.6cm]{NP}\\
+Automat akzeptiert Wort?: \lsg[2.6cm]{P}\\
+Schach auf $n \times n$: \lsg[3cm]{EXPTIME}\\
+Hält ein Java-Programm?: \lsg[3cm]{unentscheidbar}\\
+Sudoku lösbar?: \lsg[3cm]{NP}
+\end{minipage}
+\end{aufgabe}
+\end{document}

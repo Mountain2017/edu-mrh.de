@@ -1,0 +1,100 @@
+{
+ "name": "13-3-8 Halteproblem",
+ "modules": [
+  {
+   "name": "Hauptprogramm",
+   "text": "// Projekt 3.8: Das Halteproblem – Trotz gegen jeden Haltetester\n\n// Aufgabe J1: Programme laufen lassen. Welche halten an?\nProgramm gruss = new Gruss();\nProgramm endlos = new Endlos();\nProgramm kopierer = new Kopierer();\ngruss.laufe(endlos);          // Gruss ignoriert seine Eingabe\nkopierer.laufe(gruss);        // Kopierer startet seine Eingabe mit sich selbst: gruss.laufe(gruss)\nprintln(\"\");\n\n// Aufgabe J3 und J4: Wähle einen Haltetester (Optimist, Pessimist, Detektiv oder später MeinTester)\nHaltetester h = new Optimist();\nTrotz trotz = new Trotz(h);   // TODO J2 in Trotz\n\nboolean vorhersage = h.haeltAn(trotz, trotz);\nprintln(\"Der Tester sagt: trotz.laufe(trotz) \" + (vorhersage ? \"hält an.\" : \"hält nie an.\"));\nprintln(\"Wir probieren es aus ...\");\ntrotz.laufe(trotz);\nprintln(\"trotz.laufe(trotz) hat angehalten.\");\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Trotz",
+   "text": "/**\n * Trotz fragt einen Haltetester über ein Programm x – und tut dann das Gegenteil.\n */\npublic class Trotz implements Programm {\n   private Haltetester tester;\n\n   public Trotz(Haltetester tester) {\n      this.tester = tester;\n   }\n\n   public void laufe(Programm x) {\n      // TODO J2: ① Frage den Tester, ob x anhält, wenn x sich selbst als Eingabe bekommt.\n      //          ② Sagt er „hält“, laufe für immer: Schleife.fuerImmer();\n      //          ③ Sagt er „hält nie“, höre einfach auf.\n\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "MeinTester",
+   "text": "/**\n * J4: Dein eigener Haltetester. Denk dir eine möglichst schlaue Regel aus!\n * Tipp: Mit \"p instanceof Trotz\" erkennst du, ob p ein Trotz-Programm ist.\n */\npublic class MeinTester implements Haltetester {\n   public boolean haeltAn(Programm p, Programm eingabe) {\n      // TODO J4\n      return true;\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Programm",
+   "text": "/**\n * Ein Programm bekommt als Eingabe wieder ein Programm, so wie ein Compiler\n * oder ein Virenscanner andere Programme als Eingabe bekommen.\n * Muss nicht verändert werden.\n */\npublic interface Programm {\n   void laufe(Programm eingabe);\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Haltetester",
+   "text": "/**\n * Ein Haltetester soll für JEDES Programm p und JEDE Eingabe richtig sagen,\n * ob p.laufe(eingabe) irgendwann anhält (true) oder für immer läuft (false).\n * Muss nicht verändert werden.\n */\npublic interface Haltetester {\n   boolean haeltAn(Programm p, Programm eingabe);\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Gruss",
+   "text": "// Hält immer sofort an. Muss nicht verändert werden.\npublic class Gruss implements Programm {\n   public void laufe(Programm eingabe) {\n      println(\"Gruss: Hallo! Fertig.\");\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Endlos",
+   "text": "// Hält nie an. Muss nicht verändert werden.\npublic class Endlos implements Programm {\n   public void laufe(Programm eingabe) {\n      Schleife.fuerImmer();\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Kopierer",
+   "text": "// Startet die Eingabe mit sich selbst als Eingabe. Muss nicht verändert werden.\npublic class Kopierer implements Programm {\n   public void laufe(Programm eingabe) {\n      println(\"Kopierer: Ich starte meine Eingabe mit sich selbst.\");\n      eingabe.laufe(eingabe);\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Optimist",
+   "text": "// Ein Haltetester, der immer „hält“ sagt. Muss nicht verändert werden.\npublic class Optimist implements Haltetester {\n   public boolean haeltAn(Programm p, Programm eingabe) {\n      return true;\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Pessimist",
+   "text": "// Ein Haltetester, der immer „hält nie“ sagt. Muss nicht verändert werden.\npublic class Pessimist implements Haltetester {\n   public boolean haeltAn(Programm p, Programm eingabe) {\n      return false;\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Detektiv",
+   "text": "/**\n * Ein schlauerer Haltetester: Er kennt die Programme Endlos und Kopierer.\n * Muss nicht verändert werden.\n */\npublic class Detektiv implements Haltetester {\n   public boolean haeltAn(Programm p, Programm eingabe) {\n      if (p instanceof Endlos) {\n         return false;                          // Endlos hält nie\n      }\n      if (p instanceof Kopierer) {\n         return haeltAn(eingabe, eingabe);      // Kopierer hält, wenn eingabe(eingabe) hält\n      }\n      return true;                              // alles andere: wird schon halten\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "Schleife",
+   "text": "/**\n * Eine Endlosschleife. Im Selbsttest läuft sie nicht wirklich, sondern merkt sich nur,\n * dass sie betreten wurde (sonst würde der Test nie fertig).\n * Muss nicht verändert werden.\n */\npublic class Schleife {\n   public static boolean nurNotieren = false;\n   public static boolean betreten = false;\n\n   public static void fuerImmer() {\n      betreten = true;\n      if (nurNotieren) {\n         return;\n      }\n      println(\"... und jetzt läuft es für immer. (Drücke ■ Stopp.)\");\n      while (true) {\n      }\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  },
+  {
+   "name": "TrotzTest",
+   "text": "/**\n * Selbsttest des Projekts. Bitte nicht verändern!\n * Starten: Klick auf das kleine Dreieck links neben \"@Test\"\n * (ganz oben: alle Tests) oder auf der Website \"Tests starten\".\n * Die Endlosschleife läuft im Test nicht wirklich, sie wird nur notiert.\n */\npublic class TrotzTest {\n\n   @Test\n   public void trotzGegenOptimist() {\n      Schleife.nurNotieren = true;\n      Schleife.betreten = false;\n      Trotz t = new Trotz(new Optimist());\n      t.laufe(t);\n      Schleife.nurNotieren = false;\n      Assertions.assertTrue(Schleife.betreten, \"J2: Der Optimist sagt „hält“. Dann muss trotz in die Endlosschleife (Schleife.fuerImmer()).\");\n   }\n\n   @Test\n   public void trotzGegenPessimist() {\n      Schleife.nurNotieren = true;\n      Schleife.betreten = false;\n      Trotz t = new Trotz(new Pessimist());\n      t.laufe(t);\n      Schleife.nurNotieren = false;\n      Assertions.assertFalse(Schleife.betreten, \"J2: Der Pessimist sagt „hält nie“. Dann muss trotz sofort aufhören.\");\n   }\n\n   @Test\n   public void trotzFragtRichtig() {\n      Schleife.nurNotieren = true;\n      Schleife.betreten = false;\n      Trotz t = new Trotz(new Detektiv());\n      Gruss g = new Gruss();\n      t.laufe(new Endlos());\n      Assertions.assertFalse(Schleife.betreten, \"J2: Fragt trotz den Tester nach haeltAn(x, x)? Endlos mit Eingabe Endlos hält nie, also muss trotz aufhören.\");\n      t.laufe(g);\n      Schleife.nurNotieren = false;\n      Assertions.assertTrue(Schleife.betreten, \"J2: Gruss mit Eingabe Gruss hält. Dann muss trotz für immer laufen.\");\n   }\n}\n",
+   "identical_to_repository_version": false,
+   "repository_file_version": -1,
+   "isFolder": false
+  }
+ ],
+ "settings": {
+  "libraries": []
+ },
+ "isFolder": false
+}

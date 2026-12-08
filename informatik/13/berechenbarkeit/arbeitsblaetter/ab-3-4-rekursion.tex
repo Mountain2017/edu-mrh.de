@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-4-rekursion.tex
+% Lösung:  xelatex ab-3-4-rekursion-lsg.tex
+% Progression: fib-Aufrufe zählen, Rekursionsformel, Faktor, Merken -> Hanoi mit Münzen, 2^n - 1
+%              -> Merkkasten Muster -> rekursive Methoden einordnen
+\begin{document}
+\abtitel{3.4}{Rekursion: Aufrufe zählen}
+
+\begin{aufgabe}[Wie viele Aufrufe braucht \code{fib(n)}? \normalfont(Werkzeug „Aufrufbaum“)]{1}
+\textbf{a)} Anzahl der Aufrufe $A(n)$:\par\vspace{0.5mm}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|*{7}{>{\centering\arraybackslash}X|}}\hline
+$n$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\\hline
+$A(n)$\schreibzeile & \lsgtext{1} & \lsgtext{1} & \lsgtext{3} & \lsgtext{5} & \lsgtext{9} & \lsgtext{15} & \lsgtext{25}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext
+\textbf{b)} Formel: $A(n) = $ \lsg[6.75cm]{$A(n-1) + A(n-2) + 1$} \quad mit $A(0) = A(1) = 1$\\
+\textbf{c)} Wird $n$ um 1 größer, wächst $A(n)$ etwa um den Faktor \lsg[2.25cm]{1,6}. Klasse: \lsg[3.5cm]{exponentiell}\\
+\textbf{d)} Mit „Ergebnisse merken“ sind es \lsg[2.6cm]{$2n - 1$} Aufrufe, Klasse \lsg[2.6cm]{$O(n)$}.\par}
+\end{aufgabe}
+
+\begin{aufgabe}[Die Türme von Hanoi \normalfont(unplugged mit Münzen, dann im Werkzeug)]{2}
+\textbf{a)} Kleinste Anzahl der Züge $Z(n)$ für $n$ Scheiben:\par\vspace{0.5mm}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|*{5}{>{\centering\arraybackslash}X|}}\hline
+$n$ & 1 & 2 & 3 & 4 & 5\\\hline
+$Z(n)$\schreibzeile & \lsgtext{1} & \lsgtext{3} & \lsgtext{7} & \lsgtext{15} & \lsgtext{31}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext
+\textbf{b)} $n - 1$ Scheiben zur Seite, die größte ans Ziel, $n - 1$ Scheiben darauf:\\
+$Z(n) = $ \lsg[4.5cm]{$2 \cdot Z(n-1) + 1$}, also ohne Rekursion $Z(n) = $ \lsg[3cm]{$2^n - 1$}.\\
+\textbf{c)} 64 Scheiben, ein Zug pro Sekunde: \lsg[6.75cm]{$2^{64} - 1 \approx 1{,}8 \cdot 10^{19}$ s $\approx 5{,}8 \cdot 10^{11}$ Jahre}\par}
+\end{aufgabe}
+
+\begin{merke}[Die Laufzeit rekursiver Algorithmen]
+{\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|c|l|l|X|}\hline
+\textbf{Aufrufe je Aufruf} & \textbf{Problem schrumpft} & \textbf{Klasse} & \textbf{Beispiel}\\\hline
+1 & um 1 ($n-1$) & \lsgtext{$O(n)$}\schreibzeile & Fakultät, countdown\\\hline
+1 & auf die Hälfte ($n/2$) & \lsgtext{$O(\log n)$}\schreibzeile & \lsgtext{binäre Suche}\\\hline
+2 & um 1 ($n-1$) & \lsgtext{$O(2^n)$}\schreibzeile & \lsgtext{Hanoi, fib ohne Merken}\\\hline
+2 & auf die Hälfte ($n/2$) & $O(n \log n)$\schreibzeile & Mergesort\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext Werden dieselben Teilprobleme mehrfach gelöst, hilft \lsg[4.5cm]{Merken (Memoisierung)}: aus exponentiell wird oft \lsg[3cm]{linear}.\par}
+\end{merke}
+
+\begin{aufgabe}[Rekursive Methoden einordnen]{3}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{java}[aboveskip=0mm,basicstyle=\ttfamily\footnotesize]
+// (a)
+int fak(int n) {
+   if (n <= 1) return 1;
+   return n * fak(n - 1);
+}
+// (b) Suche in a[von..bis]
+int suche(int[] a, int x, int von, int bis) {
+   if (von > bis) return -1;
+   int m = (von + bis) / 2;
+   if (a[m] == x) return m;
+   if (a[m] < x) return suche(a, x, m + 1, bis);
+   return suche(a, x, von, m - 1);
+}
+\end{java}
+{\lueckentext (a) \lsg[2.6cm]{$O(n)$} \quad (b) \lsg[2.6cm]{$O(\log n)$}\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{java}[aboveskip=0mm,basicstyle=\ttfamily\footnotesize]
+// (c)
+void alle(String w, int n) {
+   if (n == 0) { println(w); return; }
+   alle(w + "0", n - 1);
+   alle(w + "1", n - 1);
+}
+// (d)
+long potenz(long a, int n) {
+   if (n == 0) return 1;
+   if (n % 2 == 0) {
+      long h = potenz(a, n / 2);
+      return h * h;
+   }
+   return a * potenz(a, n - 1);
+}
+\end{java}
+{\lueckentext (c) \lsg[2.6cm]{$O(2^n)$} \quad (d) \lsg[2.6cm]{$O(\log n)$}\par}
+\end{minipage}
+\end{aufgabe}
+\end{document}

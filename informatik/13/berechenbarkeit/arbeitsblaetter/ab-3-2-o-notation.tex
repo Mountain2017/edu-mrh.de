@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-2-o-notation.tex
+% Lösung:  xelatex ab-3-2-o-notation-lsg.tex
+% Progression: Zähl-Labor (zählen, verdoppeln, T(n)) -> Merkkasten Verdopplungstest + O-Notation
+%              -> Wachstum vergleichen (n0, Konstanten) -> Code einordnen -> 1000-fache Hardware
+\begin{document}
+\abtitel{3.2}{Wachstum und O-Notation}
+
+\begin{aufgabe}[Zähl-Labor: Wie oft läuft die markierte Zeile? \normalfont(Website)]{1}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|c|c|c|c|>{\centering\arraybackslash}X|}\hline
+\textbf{Ausschnitt} & $n = 10$ & $n = 20$ & $n = 40$ & \textbf{Faktor bei} $n \cdot 2$ & $T(n)$\\\hline
+A Summe\schreibzeile & \lsgtext{10} & \lsgtext{20} & \lsgtext{40} & \lsgtext{$\cdot\,2$} & \lsgtext{$n$}\\\hline
+B Alle Paare\schreibzeile & \lsgtext{100} & \lsgtext{400} & \lsgtext{1600} & \lsgtext{$\cdot\,4$} & \lsgtext{$n^2$}\\\hline
+C Doppelte suchen\schreibzeile & \lsgtext{45} & \lsgtext{190} & \lsgtext{780} & \lsgtext{ca. $\cdot\,4$} & \lsgtext{$\frac{n(n-1)}{2} = \frac12 n^2 - \frac12 n$}\\\hline
+D Halbieren\schreibzeile & \lsgtext{3} & \lsgtext{4} & \lsgtext{5} & \lsgtext{$+\,1$} & \lsgtext{$\lfloor\log_2 n\rfloor$}\\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\begin{merke}[Verdopplungstest und O-Notation]
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+{\renewcommand{\arraystretch}{1.05}\small
+\begin{tabular}{|l|l|c|}\hline
+\textbf{Klasse} & \textbf{Name} & $n \cdot 2$ \textbf{bewirkt}\\\hline
+$O(1)$ & konstant & \lsgtext{$\cdot\,1$}\schreibzeile\\\hline
+\fk{fklog}$O(\log n)$ & logarithmisch & \lsgtext{$+\,1$}\schreibzeile\\\hline
+\fk{fkn}$O(n)$ & linear & \lsgtext{$\cdot\,2$}\schreibzeile\\\hline
+\fk{fkn2}$O(n^2)$ & quadratisch & \lsgtext{$\cdot\,4$}\schreibzeile\\\hline
+\fk{fkexp}$O(2^n)$ & exponentiell & \lsgtext{quadriert}\schreibzeile\\\hline
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\lueckentext\small
+$f \in O(g)$: $f$ wächst \lsg[4.5cm]{höchstens so schnell} wie $g$, bis auf einen konstanten Faktor (es gibt $c$ und $n_0$ mit $f(n) \le c \cdot g(n)$ für $n \ge n_0$).\\
+\nr{1} Konstante Faktoren \lsg[3.5cm]{fallen weg}.\\
+\nr{2} Nur der am \lsg[4cm]{schnellsten wachsende} Summand zählt.\\
+\nr{3} Schleifen nacheinander: \lsg[3cm]{addieren}.\\
+\nr{4} Schleifen geschachtelt: \lsg[3cm]{multiplizieren}.
+\end{minipage}\par\vspace{1mm}
+{\lueckentext \textbf{Polynomial} ($n$, $n^2$, $n^3$, …) gilt als \lsg[4.5cm]{praktisch lösbar}, \textbf{exponentiell} ($2^n$, $26^n$, $n!$) als \lsg[4.5cm]{praktisch unlösbar} für große $n$.\par}
+\end{merke}
+
+\begin{aufgabe}[Wer überholt wen? \normalfont(Werkzeug „Wie schnell wächst was?“)]{2}
+\lueckentext
+\textbf{a)} $2^n$ ist größer als $n^2$ ab $n = $ \lsg[2.25cm]{5} \quad \textbf{b)} $100 \cdot n$ ist kleiner als $n^2$ für $n > $ \lsg[2.25cm]{100}\\
+\textbf{c)} Ordne vom langsamsten zum schnellsten Wachstum: $n^2$, $\log n$, $2^n$, $n$, $1$, $n \log n$, $n!$\\
+\lsgrest{$1 < \log n < n < n\log n < n^2 < 2^n < n!$}
+\end{aufgabe}
+
+\begin{aufgabe}[Code einordnen: Wie oft läuft die innerste Anweisung?]{3}
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{java}[aboveskip=0mm]
+// (a)
+for (int i = 0; i < n; i = i + 3) { x++; }
+\end{java}
+{\lueckentext $T(n) \approx$ \lsg[2.4cm]{$n/3$}\quad Klasse \lsg[2.2cm]{$O(n)$}\par}
+\begin{java}
+// (b)
+for (int i = 1; i < n; i = i * 2) { x++; }
+\end{java}
+{\lueckentext $T(n) \approx$ \lsg[2.4cm]{$\log_2 n$}\quad Klasse \lsg[2.2cm]{$O(\log n)$}\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\begin{java}[aboveskip=0mm]
+// (c)
+for (int i = 0; i < n; i++)
+   for (int j = 0; j < 5; j++) { x++; }
+for (int i = 0; i < n; i++)
+   for (int j = 0; j < n; j++) { x++; }
+\end{java}
+{\lueckentext $T(n) = $ \lsg[2.4cm]{$5n + n^2$}\quad Klasse \lsg[2.2cm]{$O(n^2)$}\par}
+\begin{java}
+// (d)
+for (int i = 0; i < n; i++)
+   for (int j = 0; j < i; j++) { x++; }
+\end{java}
+{\lueckentext $T(n) = $ \lsg[2.4cm]{$\frac{n(n-1)}{2}$}\quad Klasse \lsg[2.2cm]{$O(n^2)$}\par}
+\end{minipage}
+\end{aufgabe}
+
+\newpage
+\begin{aufgabe}[1000-mal schnellere Hardware: Wie viel größer darf $n$ werden? \normalfont(Werkzeug „Wettlauf“)]{4}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+\textbf{Klasse} & $O(n)$ & $O(n^2)$ & $O(n^3)$ & $O(2^n)$\\\hline
+größtes $n$ wird\schreibzeile & \lsgtext{$\cdot\,1000$} & \lsgtext{$\cdot\,31{,}6$} & \lsgtext{$\cdot\,10$} & \lsgtext{$+\,10$}\\\hline
+\end{tabularx}}\par
+\textbf{Begründung} für $O(n^2)$ und $O(2^n)$:
+\lsglinien{2}{$(k \cdot n)^2 = 1000 \cdot n^2 \Rightarrow k = \sqrt{1000} \approx 31{,}6$. \quad $2^{n+d} = 2^d \cdot 2^n = 1000 \cdot 2^n \Rightarrow 2^d = 1000 \Rightarrow d \approx 10$.}
+\end{aufgabe}
+\end{document}

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.3 Sortieren: Best, Average, Worst Case | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Vergleiche beim Sortieren zählen, Bubblesort, Sortieren durch Einfügen und Auswählen, bester, mittlerer und schlimmster Fall, Messreihen, Mergesort und Quicksort, Java-Projekt mit Zeitmessung.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+    <script defer src="ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.3</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#karten">✂️ Sortieren mit Karten</a></li>
+            <li><a href="#buehne">📊 Sortier-Bühne</a></li>
+            <li><a href="#festhalten">📝 Best, Average, Worst</a></li>
+            <li><a href="#messreihe">📏 Messreihe</a></li>
+            <li><a href="#java">☕ Java: zählen und messen</a></li>
+            <li><a href="#schneller">🚀 Schneller sortieren</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.3 Sortieren: Best, Average, Worst Case</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 2 Stunden</p>
+                <span class="rm-kompetenz">Du kannst: Vergleiche beim Sortieren zählen und messen, den besten, mittleren und schlimmsten Fall eines Algorithmus bestimmen und begründen, welcher Fall wann zählt.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Arbeitsblatt 3.3 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-3-sortieren.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#karten">✂️ Karten</a><a class="p-investigate" href="#buehne">📊 Bühne</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-modify" href="#messreihe">📏 Messreihe</a><a class="p-make" href="#java">☕ Java</a><a class="p-ausblick" href="#schneller">🚀 Schneller</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="karten" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">✂️</span><h2>Sortieren mit verdeckten Karten<small>Aufgabe 1: Unplugged zu dritt</small></h2></div>
+                <div class="phase-body">
+                    <p>Ein Computer „sieht“ nicht, ob eine Liste sortiert ist. Er kann nur zwei Werte vergleichen und dann tauschen oder nicht. Genau so spielt ihr es nach. Ihr kennt <strong>Bubblesort</strong> aus Klasse 10 (benachbarte Paare vergleichen, Durchläufe, bis nichts mehr getauscht wird). Neu ist <strong>Sortieren durch Einfügen</strong>, wie man Spielkarten auf der Hand sortiert:</p>
+                    <div class="code-paar">
+                        <div class="weiter-karte"><h4>Bubblesort (Klasse 10)</h4><p>Gehe von links nach rechts durch alle benachbarten Paare. Steht links die größere Zahl, tausche. Wiederhole Durchläufe, bis in einem Durchlauf nichts getauscht wurde.</p></div>
+                        <div class="weiter-karte"><h4>Sortieren durch Einfügen</h4><p>Nimm die Karten von links nach rechts. Lass jede neue Karte so lange nach links wandern (vergleichen, tauschen), bis links von ihr keine größere mehr liegt.</p></div>
+                    </div>
+                    <div class="unplugged">
+                        <h4>Die verdeckte Sortiermaschine (Gruppen zu dritt, 15 Minuten)</h4>
+                        <div class="rollen">
+                            <div class="rolle"><b>Maschine</b>legt 6 Karten verdeckt in eine Reihe und darf sie nicht ansehen. Sie fragt nur: „Ist Platz 3 größer als Platz 4?“ und tauscht dann oder nicht.</div>
+                            <div class="rolle"><b>Waage</b>darf heimlich nachsehen und antwortet nur „ja“ oder „nein“.</div>
+                            <div class="rolle"><b>Zähler:in</b>macht für jede Frage einen Strich und notiert, ob getauscht wurde.</div>
+                        </div>
+                        <p>Spielt beide Verfahren mit drei Startreihen: <strong>schon sortiert</strong> (1 2 3 4 5 6), <strong>umgekehrt</strong> (6 5 4 3 2 1) und <strong>gemischt</strong> (z. B. 4 1 6 2 5 3). Wechselt nach jeder Runde die Rollen.</p>
+                        <p class="material">Material: 6 Karten mit den Zahlen 1 bis 6 je Gruppe (Spielkarten oder Zettel). Idee nach „CS Unplugged: Sorting Algorithms“ (csunplugged.org), dort mit einer Balkenwaage.</p>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Sagt vor jeder Runde voraus, wie viele Vergleiche es werden, und tragt dann das Ergebnis in die Tabelle auf dem Blatt ein.</li>
+                        <li><strong>Aufgabe 1b:</strong> Für welche Startreihe braucht welches Verfahren am wenigsten, für welche am meisten Vergleiche?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab">
+                                <tr><th>n = 6</th><th>sortiert</th><th>umgekehrt</th><th>gemischt 4 1 6 2 5 3</th></tr>
+                                <tr><td>Bubblesort</td><td>5 (1 Durchlauf)</td><td>30 (6 Durchläufe)</td><td>20 (4 Durchläufe)</td></tr>
+                                <tr><td>Einfügen</td><td>5</td><td>15</td><td>11</td></tr>
+                            </table></div>
+                            <p>Beide sind bei schon sortierter Reihe am schnellsten und bei umgekehrter am langsamsten. Einfügen braucht nie mehr Vergleiche als Bubblesort.</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Blatt 3.3 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="buehne" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">📊</span><h2>Sortier-Bühne<small>Aufgabe 2: zählen lassen und Formeln finden</small></h2></div>
+                <div class="phase-body">
+                    <p>Blau: die zwei Zahlen, die gerade verglichen werden. Orange: getauscht. Prüfe eure Kartenrunden und probiere dann größere n.</p>
+                    <div class="werk" data-sortier data-algos="bubble,insertion,selection" data-n="6"></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Bestimme für n = 6, 8 und 10 die Vergleiche bei schon sortierten und bei umgekehrt sortierten Daten, für alle drei Verfahren.</li>
+                        <li><strong>Aufgabe 2b:</strong> Finde jeweils eine Formel in n. Erinnerung: 1 + 2 + … + (n − 1) = n(n − 1)/2.</li>
+                        <li><strong>Aufgabe 2c:</strong> Sortieren durch <strong>Auswählen</strong> sucht immer die kleinste Zahl im unsortierten Rest. Was ist an ihm besonders?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Tipp"><p>Bubblesort bei umgekehrter Reihe: Jeder Durchlauf hat n − 1 Vergleiche. Wie viele Durchläufe braucht er? Einfügen bei umgekehrter Reihe: Die k-te Karte muss ganz nach links wandern.</p></template>
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab">
+                                <tr><th></th><th>sortiert</th><th>umgekehrt</th><th>n = 6 / 8 / 10 (sortiert; umgekehrt)</th></tr>
+                                <tr><td>Bubblesort</td><td>n − 1</td><td>n · (n − 1)</td><td>5, 7, 9; 30, 56, 90</td></tr>
+                                <tr><td>Einfügen</td><td>n − 1</td><td>n(n − 1)/2</td><td>5, 7, 9; 15, 28, 45</td></tr>
+                                <tr><td>Auswählen</td><td>n(n − 1)/2</td><td>n(n − 1)/2</td><td>15, 28, 45; 15, 28, 45</td></tr>
+                            </table></div>
+                            <p>c) Auswählen vergleicht immer gleich oft, egal wie die Daten aussehen: Es merkt nie, dass die Liste schon sortiert ist.</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Blatt 3.3 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Bester, mittlerer und schlimmster Fall</small></h2></div>
+                <div class="phase-body">
+                    <p>Die Laufzeit hängt nicht nur von der Größe n ab, sondern auch davon, <em>wie</em> die Eingabe aussieht. Deshalb gibt man drei Fälle an.</p>
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <ul>
+                                    <li><strong>Best Case</strong> (bester Fall): die günstigste Eingabe der Größe n, z. B. schon sortierte Daten beim Einfügen.</li>
+                                    <li><strong>Worst Case</strong> (schlimmster Fall): die ungünstigste Eingabe der Größe n, z. B. umgekehrt sortierte Daten. Er ist eine <strong>Garantie</strong>: Schlimmer wird es nie.</li>
+                                    <li><strong>Average Case</strong> (mittlerer Fall): der Mittelwert über alle Eingaben der Größe n (oder über viele zufällige).</li>
+                                </ul>
+                                <div class="tab-scroll"><table class="bb-tab">
+                                    <tr><th>Verfahren</th><th>Best</th><th>Average</th><th>Worst</th></tr>
+                                    <tr><td>Lineare Suche</td><td class="klasse">O(1)</td><td class="klasse">O(n)</td><td class="klasse">O(n)</td></tr>
+                                    <tr><td>Bubblesort (Klasse 10)</td><td class="klasse">O(n)</td><td class="klasse">O(n²)</td><td class="klasse">O(n²)</td></tr>
+                                    <tr><td>Einfügen</td><td class="klasse">O(n)</td><td class="klasse">O(n²)</td><td class="klasse">O(n²)</td></tr>
+                                    <tr><td>Auswählen</td><td class="klasse">O(n²)</td><td class="klasse">O(n²)</td><td class="klasse">O(n²)</td></tr>
+                                    <tr><td>Endlicher Automat (Wort der Länge n)</td><td class="klasse">O(n)</td><td class="klasse">O(n)</td><td class="klasse">O(n)</td></tr>
+                                </table></div>
+                                <p>Wenn nichts anderes gesagt wird, meint „die Laufzeit“ den <strong>Worst Case</strong>.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="tipp"><strong>Verbindung zu Kapitel 1:</strong> Ein endlicher Automat liest jedes Zeichen genau einmal und macht genau einen Übergang. Ob das Wort akzeptiert wird oder nicht: Bei n Zeichen sind es n Schritte. Best, Average und Worst Case fallen zusammen, wie beim Sortieren durch Auswählen.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Blatt 3.3 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="messreihe" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">📏</span><h2>Messreihe<small>Aufgabe 3: der mittlere Fall</small></h2></div>
+                <div class="phase-body">
+                    <p>Den mittleren Fall kann man selten von Hand ausrechnen. Man misst ihn: viele zufällige Eingaben sortieren und mitteln. Das Werkzeug macht das für n = 10 bis 100 und zeichnet alle drei Fälle.</p>
+                    <div class="werk" data-messreihe data-algos="insertion,bubble,selection"></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 3a:</strong> Lies für das Einfügen die Vergleiche bei n = 40 und n = 80 in allen drei Fällen ab. Um welchen Faktor wachsen sie (Verdopplungstest aus 3.2)?</li>
+                        <li><strong>Aufgabe 3b:</strong> Schalte die Vergleichskurven ein. Welche passt zum mittleren Fall des Einfügens? Begründe, warum das plausibel ist.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Lösung" data-halten><p>a) Sortiert: 39 → 79 (× 2, linear). Umgekehrt: 780 → 3160 (× 4, quadratisch). Zufällig: etwa 425 → 1650 (Zufallswerte, etwa × 4, quadratisch).<br>b) n²/4: Im Mittel wandert jede neue Karte etwa bis zur Mitte des schon sortierten Teils, also halb so weit wie im schlimmsten Fall (n²/2). Der mittlere Fall ist hier halb so teuer wie der schlimmste, aber in derselben Klasse O(n²).</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Blatt 3.3 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">☕</span><h2>Java: zählen und messen<small>Optional: Projekt 13-3-3 Sortieren</small></h2></div>
+                <div class="phase-body">
+                    <div class="java-opt"><strong>Optional (Java):</strong> Das Projekt enthält Bubblesort und Sortieren durch Einfügen. Du baust die Zähler ein und misst die Zeit mit <code>System.nanoTime()</code>. So siehst du beide Wege aus 3.1 in echtem Code.</div>
+                    <ol class="aufgaben">
+                        <li><strong>J1:</strong> Ergänze in <code>Sortierer</code> den Zähler <code>vergleiche++</code> an den Stellen TODO J1a und J1b. Starte das Programm: Stimmen die Zahlen mit der Sortier-Bühne und euren Formeln überein?</li>
+                        <li><strong>J2:</strong> Das Hauptprogramm misst die Zeit von Bubblesort für 100, 200 und 400 Zahlen. Ergänze die Messung für <code>einfuegesort</code>. Welcher Faktor ergibt sich beim Verdoppeln? Warum schwanken die Zeiten, die Vergleiche aber nicht?</li>
+                        <li><strong>J3 (Zusatz):</strong> Schreibe <code>auswahlsort</code> mit Zähler.</li>
+                    </ol>
+                    <div class="ide-block" id="ide">
+                        <div class="ide-kopf"><h3>Projekt Sortieren</h3></div>
+                        <div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'i13-33-sortieren', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '13-3-3 Sortieren.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<!-- IDE-START sortieren -->
+<script type="text/plain" title="Hauptprogramm.java">
+// Projekt 3.3: Sortieren – Vergleiche zählen und Zeit messen
+Sortierer s = new Sortierer();
+int[] groessen = {10, 20, 40, 80};
+
+// Aufgabe J1: Vergleiche zählen (TODO J1a und J1b in Sortierer)
+println("Bubblesort: Anzahl der Vergleiche");
+println("      n   sortiert  umgekehrt   zufällig");
+for (int k = 0; k < groessen.length; k++) {
+   int n = groessen[k];
+   s.zaehlerNull();
+   s.bubblesort(Daten.sortiert(n));
+   int best = s.vergleiche;
+   s.zaehlerNull();
+   s.bubblesort(Daten.umgekehrt(n));
+   int worst = s.vergleiche;
+   s.zaehlerNull();
+   s.bubblesort(Daten.zufaellig(n));
+   int zufall = s.vergleiche;
+   println(Daten.rechts(n, 7) + Daten.rechts(best, 11) + Daten.rechts(worst, 11) + Daten.rechts(zufall, 11));
+}
+println("");
+println("Sortieren durch Einfügen: Anzahl der Vergleiche");
+println("      n   sortiert  umgekehrt   zufällig");
+for (int k = 0; k < groessen.length; k++) {
+   int n = groessen[k];
+   s.zaehlerNull();
+   s.einfuegesort(Daten.sortiert(n));
+   int best = s.vergleiche;
+   s.zaehlerNull();
+   s.einfuegesort(Daten.umgekehrt(n));
+   int worst = s.vergleiche;
+   s.zaehlerNull();
+   s.einfuegesort(Daten.zufaellig(n));
+   int zufall = s.vergleiche;
+   println(Daten.rechts(n, 7) + Daten.rechts(best, 11) + Daten.rechts(worst, 11) + Daten.rechts(zufall, 11));
+}
+println("");
+
+// Aufgabe J2: Zeit messen. Was passiert mit der Zeit, wenn n sich verdoppelt?
+println("Bubblesort, umgekehrt sortiert: Zeit");
+int[] lang = {100, 200, 400};
+for (int k = 0; k < lang.length; k++) {
+   int[] z = Daten.umgekehrt(lang[k]);
+   long start = System.nanoTime();
+   s.bubblesort(z);
+   long ms = (System.nanoTime() - start) / 1000000;
+   println(Daten.rechts(lang[k], 7) + Daten.rechts((int) ms, 9) + " ms");
+}
+// TODO J2: Miss genauso die Zeit von einfuegesort für dieselben Größen.
+
+</script>
+<script type="text/plain" title="Sortierer.java">
+/**
+ * Zwei Sortierverfahren mit Zählern für die zeitkritischen Anweisungen:
+ * vergleiche     = wie oft zwei Zahlen des Arrays verglichen werden,
+ * vertauschungen = wie oft zwei Zahlen getauscht werden.
+ */
+public class Sortierer {
+   public int vergleiche = 0;
+   public int vertauschungen = 0;
+
+   public void zaehlerNull() {
+      vergleiche = 0;
+      vertauschungen = 0;
+   }
+
+   // Bubblesort wie in Klasse 10: Durchläufe, bis in einem Durchlauf nichts mehr getauscht wird
+   public void bubblesort(int[] z) {
+      boolean fertig = false;
+      while (!fertig) {
+         fertig = true;
+         for (int i = 0; i < z.length - 1; i++) {
+            // TODO J1a: Zähle den Vergleich in der nächsten Zeile mit.
+            if (z[i] > z[i + 1]) {
+               tausche(z, i, i + 1);
+               fertig = false;
+            }
+         }
+      }
+   }
+
+   // Sortieren durch Einfügen: Jede Zahl wandert nach links, bis links von ihr keine größere mehr steht.
+   public void einfuegesort(int[] z) {
+      for (int i = 1; i < z.length; i++) {
+         int j = i;
+         while (j > 0) {
+            // TODO J1b: Zähle den Vergleich in der nächsten Zeile mit.
+            if (z[j - 1] > z[j]) {
+               tausche(z, j - 1, j);
+               j--;
+            } else {
+               break;
+            }
+         }
+      }
+   }
+
+   // TODO J3 (Zusatz): Sortieren durch Auswählen. Suche die kleinste Zahl ab Stelle i
+   // und tausche sie an Stelle i, für i = 0, 1, 2, … Zähle jeden Vergleich mit.
+   public void auswahlsort(int[] z) {
+
+   }
+
+   public void tausche(int[] z, int a, int b) {
+      int hilf = z[a];
+      z[a] = z[b];
+      z[b] = hilf;
+      vertauschungen++;
+   }
+}
+</script>
+<script type="text/plain" title="Daten.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Hilfsmethoden: Testdaten erzeugen und Zahlen rechtsbündig ausgeben.
+ * Muss nicht verändert werden.
+ */
+public class Daten {
+
+   // 1, 2, 3, …, n
+   public static int[] sortiert(int n) {
+      int[] z = new int[n];
+      for (int i = 0; i < n; i++) {
+         z[i] = i + 1;
+      }
+      return z;
+   }
+
+   // n, n - 1, …, 1
+   public static int[] umgekehrt(int n) {
+      int[] z = new int[n];
+      for (int i = 0; i < n; i++) {
+         z[i] = n - i;
+      }
+      return z;
+   }
+
+   // die Zahlen 1 bis n in zufälliger Reihenfolge
+   public static int[] zufaellig(int n) {
+      int[] z = sortiert(n);
+      for (int i = n - 1; i > 0; i--) {
+         int j = Random.randint(0, i);
+         int hilf = z[i];
+         z[i] = z[j];
+         z[j] = hilf;
+      }
+      return z;
+   }
+
+   public static boolean istSortiert(int[] z) {
+      for (int i = 0; i < z.length - 1; i++) {
+         if (z[i] > z[i + 1]) {
+            return false;
+         }
+      }
+      return true;
+   }
+
+   // Zahl rechtsbündig in einem Feld der angegebenen Breite
+   public static String rechts(int zahl, int breite) {
+      String t = "" + zahl;
+      while (t.length() < breite) {
+         t = " " + t;
+      }
+      return t;
+   }
+}
+</script>
+<script type="text/plain" title="SortiererTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Selbsttest des Projekts. Bitte nicht verändern!
+ * Starten: Klick auf das kleine Dreieck links neben "@Test"
+ * (ganz oben: alle Tests) oder auf der Website "Tests starten".
+ */
+public class SortiererTest {
+
+   @Test
+   public void sortiertNochRichtig() {
+      Sortierer s = new Sortierer();
+      int[] a = Daten.zufaellig(30);
+      s.bubblesort(a);
+      Assertions.assertTrue(Daten.istSortiert(a), "Bubblesort sortiert nicht mehr richtig.");
+      int[] b = Daten.zufaellig(30);
+      s.einfuegesort(b);
+      Assertions.assertTrue(Daten.istSortiert(b), "Sortieren durch Einfügen sortiert nicht mehr richtig.");
+   }
+
+   @Test
+   public void bubbleVergleiche() {
+      Sortierer s = new Sortierer();
+      s.bubblesort(Daten.sortiert(10));
+      Assertions.assertEquals(9, s.vergleiche, "J1a: Bubblesort, 10 sortierte Zahlen: Ein Durchlauf mit 9 Vergleichen genügt.");
+      s.zaehlerNull();
+      s.bubblesort(Daten.umgekehrt(10));
+      Assertions.assertEquals(90, s.vergleiche, "J1a: Bubblesort, 10 umgekehrt sortierte Zahlen: 10 Durchläufe mit je 9 Vergleichen.");
+   }
+
+   @Test
+   public void einfuegenVergleiche() {
+      Sortierer s = new Sortierer();
+      s.einfuegesort(Daten.sortiert(10));
+      Assertions.assertEquals(9, s.vergleiche, "J1b: Einfügen, 10 sortierte Zahlen: Jede Zahl wird nur einmal mit ihrem linken Nachbarn verglichen.");
+      s.zaehlerNull();
+      s.einfuegesort(Daten.umgekehrt(10));
+      Assertions.assertEquals(45, s.vergleiche, "J1b: Einfügen, 10 umgekehrt sortierte Zahlen: 1 + 2 + … + 9 Vergleiche.");
+   }
+
+   @Test
+   public void auswahlZusatz() {
+      Sortierer s = new Sortierer();
+      int[] a = Daten.zufaellig(10);
+      s.auswahlsort(a);
+      Assertions.assertTrue(Daten.istSortiert(a), "J3: auswahlsort sortiert noch nicht.");
+      Assertions.assertEquals(45, s.vergleiche, "J3: Auswählen vergleicht bei 10 Zahlen immer 9 + 8 + … + 1 = 45-mal, egal wie die Daten aussehen.");
+      s.zaehlerNull();
+      s.auswahlsort(Daten.sortiert(10));
+      Assertions.assertEquals(45, s.vergleiche, "J3: Auch bei schon sortierten Daten: 45 Vergleiche.");
+   }
+}
+</script>
+<!-- IDE-ENDE sortieren -->
+</div>
+                        <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>13-3-3 Sortieren.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/13-3-3%20Sortieren.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                    </div>
+                    <div class="coach" data-coach="i13-33-sortieren"></div>
+                    <div class="lw" data-loesungsweg="Projekt">
+                        <template data-stufe="Tipp J1"><p>Gezählt wird jeder Vergleich, also jedes Mal, wenn die Bedingung des <code>if</code> geprüft wird, nicht nur, wenn getauscht wird. Der Zähler gehört deshalb direkt <em>vor</em> das <code>if</code>.</p></template>
+                        <template data-stufe="Tipp J2"><p>Kopiere die Schleife mit der Zeitmessung und ersetze <code>bubblesort</code> durch <code>einfuegesort</code>. Probiere auch <code>Daten.sortiert</code> statt <code>Daten.umgekehrt</code>.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-3-sortieren.pdf">📝 Blatt 3.3 · Aufgabe 4 (optional)</a></p>
+                </div>
+            </section>
+
+            <section id="schneller" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Schneller sortieren<small>Mergesort, Quicksort und ein gefährlicher Worst Case</small></h2></div>
+                <div class="phase-body">
+                    <p>Geht es besser als O(n²)? Ja. <strong>Mergesort</strong> teilt die Liste in zwei Hälften, sortiert beide (rekursiv) und fügt sie im Reißverschlussverfahren zusammen. Weil man eine Liste nur etwa log₂ n-mal halbieren kann und jede Ebene n Schritte kostet, braucht er immer etwa <strong>n · log₂ n</strong> Vergleiche. <strong>Quicksort</strong> wählt ein Pivot-Element und verteilt kleinere nach links, größere nach rechts.</p>
+                    <div class="werk" data-sortier data-algos="merge,quick,insertion" data-n="32"></div>
+                    <div class="werk" data-messreihe data-algos="merge,quick"></div>
+                    <div class="stolper"><strong>Ein Worst Case als Angriff:</strong> Stelle oben Quicksort mit schon sortierten Daten ein: Er wird quadratisch, weil das Pivot (das letzte Element) immer das größte ist. Genau so etwas nutzen Angreifer aus. 2011 zeigten Forscher, dass viele Webserver Formulardaten in Hashtabellen ablegen, deren Worst Case quadratisch ist. Mit gezielt gewählten Eingaben brachte ein einziges Formular von wenigen Megabyte einen Server minutenlang zum Rechnen („Hash-Flooding“). Deshalb wählen heutige Bibliotheken Pivots und Hashfunktionen zufällig: Der Worst Case existiert noch, aber niemand kann ihn gezielt herbeiführen. <strong>Laufzeit ist sicherheitsrelevant.</strong></div>
+                    <div class="tipp"><strong>⭐ Schneller als n · log₂ n?</strong> Jedes Verfahren, das nur durch Vergleiche sortiert, braucht im Worst Case mindestens etwa n · log₂ n Vergleiche: Es gibt n! mögliche Reihenfolgen, und jeder Vergleich halbiert höchstens die Menge der noch möglichen. log₂(n!) ≈ n · log₂ n. Wie beim Zahlenraten!</div>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <div class="idee"><strong>Eine Highscore-Liste ist sortiert. Nach einem Spiel kommt ein neuer Eintrag ans Ende. Welches Verfahren nimmst du?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Einfügen: Die Liste ist fast sortiert, der neue Eintrag wandert höchstens bis zu seinem Platz. Das ist O(n), fast der Best Case. Bubblesort bräuchte bis zu n Durchläufe, Auswählen immer n²/2 Vergleiche.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Ein Notbremssystem muss in 10 ms entscheiden. Interessiert dich der mittlere oder der schlimmste Fall?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Der schlimmste. Ein System, das „meistens“ rechtzeitig bremst, ist unbrauchbar. Bei Echtzeitsystemen und überall dort, wo Angreifer die Eingabe wählen können, zählt der Worst Case. Beim Streamingdienst, der Millionen normale Anfragen sortiert, zählt eher der Average Case.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-2-o-notation.html">← 3.2 Wachstum und O-Notation</a>
+                <a class="btn btn-primary" href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-3-sortieren-lsg.pdf">Lösung Blatt 3.3 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2013-3-3%20Sortieren.json" download>Lösung Projekt (JSON)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>n = 6: Bubblesort 5 / 30 / 20, Einfügen 5 / 15 / 11 (sortiert / umgekehrt / 4 1 6 2 5 3).</td></tr>
+                            <tr><td>2</td><td>Bubblesort n − 1 und n(n − 1); Einfügen n − 1 und n(n − 1)/2; Auswählen immer n(n − 1)/2.</td></tr>
+                            <tr><td>3</td><td>Einfügen n = 40 → 80: 39 → 79 (×2), 780 → 3160 (×4), zufällig ≈ ×4; mittlerer Fall ≈ n²/4.</td></tr>
+                            <tr><td>4 (Java)</td><td>Zähler vor das <code>if</code>; Zeiten in der Online-IDE (Bubblesort umgekehrt) etwa 65 / 260 / 1000 ms für 100 / 200 / 400: × 4. Zeiten schwanken (Hintergrundlast), Vergleiche nicht.</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Lehrplan: Best, Average, Worst Case; Zeitmessung und Zählverfahren. Die Unplugged-Runde mit verdeckten Karten macht sichtbar, dass ein Algorithmus nur über Vergleiche „sieht“ (Idee nach CS Unplugged, Lizenz CC BY-NC-SA, hier frei nacherzählt). Für die Runde „gemischt“ alle Gruppen dieselbe Startreihe 4 1 6 2 5 3 nehmen lassen, dann sind die Ergebnisse vergleichbar. Das Java-Projekt ist optional; die Werte der Messreihe im Browser sind Zufallswerte (Mittel aus 30 Läufen). Mergesort/Quicksort nur als Ausblick, aber mit Sicherheitsbezug (Algorithmic Complexity Attacks, Hash-Flooding 2011).</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

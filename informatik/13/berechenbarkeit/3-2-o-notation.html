@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.2 Wachstum und O-Notation | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Zeitkritische Anweisungen zählen, Verdopplungstest, Wachstumsklassen logarithmisch, linear, quadratisch, exponentiell, Landau-Notation O(n), polynomial gegen exponentiell.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.2</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#zaehlen">🧮 Zähl-Labor</a></li>
+            <li><a href="#festhalten">📝 Verdopplungstest und O</a></li>
+            <li><a href="#wachstum">📈 Wachstum im Bild</a></li>
+            <li><a href="#ueben">🏋️ Code einordnen</a></li>
+            <li><a href="#hardware">🖥️ Und die Hardware?</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.2 Wachstum und O-Notation</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 2 Stunden</p>
+                <span class="rm-kompetenz">Du kannst: zeitkritische Anweisungen in Code zählen, mit dem Verdopplungstest die Wachstumsklasse erkennen und sie in O-Notation angeben.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Arbeitsblatt 3.2 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-2-o-notation.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-investigate" href="#zaehlen">🧮 Zählen</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-predict" href="#wachstum">📈 Wachstum</a><a class="p-modify" href="#ueben">🏋️ Üben</a><a class="p-make" href="#hardware">🖥️ Hardware</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="zaehlen" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🧮</span><h2>Zähl-Labor<small>Aufgabe 1: Wie oft läuft die markierte Zeile?</small></h2></div>
+                <div class="phase-body">
+                    <p>In 3.1 hast du gesehen: Es kommt darauf an, wie die Anzahl der Schritte <strong>wächst</strong>. Hier zählst du nach. Das Labor führt jeden Code-Ausschnitt wirklich aus und zählt, wie oft die gelb markierte <strong>zeitkritische Anweisung</strong> drankommt.</p>
+                    <div class="werk" data-zaehler="a,b,c,d,e,f,g"></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Sage für die Ausschnitte A bis D zuerst vorher, wie oft die Zeile bei n = 10 läuft. Prüfe dann im Labor.</li>
+                        <li><strong>Aufgabe 1b:</strong> Verdopple n mehrmals (Knöpfe ×2, ×4, …) und trage auf dem Blatt ein, um welchen <strong>Faktor</strong> die Anzahl jeweils wächst.</li>
+                        <li><strong>Aufgabe 1c:</strong> Stelle für jeden Ausschnitt eine Formel T(n) auf.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp"><p>Bei C läuft die innere Schleife erst n − 1-mal, dann n − 2-mal, … zuletzt 0-mal. Die Summe 1 + 2 + … + (n − 1) kennst du von Gauß (2.5).</p></template>
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab">
+                                <tr><th></th><th>n = 10</th><th>n = 20</th><th>n = 40</th><th>Faktor bei n × 2</th><th>T(n)</th></tr>
+                                <tr><td>A Summe</td><td>10</td><td>20</td><td>40</td><td>× 2</td><td>n</td></tr>
+                                <tr><td>B Alle Paare</td><td>100</td><td>400</td><td>1 600</td><td>× 4</td><td>n²</td></tr>
+                                <tr><td>C Doppelte</td><td>45</td><td>190</td><td>780</td><td>etwa × 4</td><td>n(n − 1)/2 = ½n² − ½n</td></tr>
+                                <tr><td>D Halbieren</td><td>3</td><td>4</td><td>5</td><td>+ 1</td><td>⌊log₂ n⌋</td></tr>
+                            </table></div>
+                            <p>E: 2n (×2), F: 2ⁿ (n + 1 verdoppelt, n × 2 quadriert), G: 1 (×1).</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Blatt 3.2 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Verdopplungstest und O-Notation</small></h2></div>
+                <div class="phase-body">
+                    <p>Bei C kam ½n² − ½n heraus, bei B n². Für große n ist der Unterschied ein fester Faktor ½ und ein Rest, der kaum noch zählt. Für die Frage „Wie wächst es?“ sind beide gleich: <strong>quadratisch</strong>. Diese Gleichbehandlung macht die <strong>O-Notation</strong> (Landau-Notation, nach dem Mathematiker Edmund Landau) präzise.</p>
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <p><strong>Verdopplungstest:</strong> Wird die Eingabegröße n verdoppelt, so ändert sich die Laufzeit bei</p>
+                                <div class="tab-scroll"><table class="bb-tab">
+                                    <tr><th>Klasse</th><th>Name</th><th>n × 2 bewirkt</th><th>Beispiel</th></tr>
+                                    <tr><td class="klasse"><span class="fk fk-1"></span>O(1)</td><td>konstant</td><td>× 1</td><td>Gauß-Formel</td></tr>
+                                    <tr><td class="klasse"><span class="fk fk-log"></span>O(log n)</td><td>logarithmisch</td><td>+ 1 Schritt</td><td>binäre Suche</td></tr>
+                                    <tr><td class="klasse"><span class="fk fk-n"></span>O(n)</td><td>linear</td><td>× 2</td><td>lineare Suche</td></tr>
+                                    <tr><td class="klasse"><span class="fk fk-nlog"></span>O(n log n)</td><td>n log n</td><td>etwas mehr als × 2</td><td>Mergesort (3.3)</td></tr>
+                                    <tr><td class="klasse"><span class="fk fk-n2"></span>O(n²)</td><td>quadratisch</td><td>× 4</td><td>Bubblesort</td></tr>
+                                    <tr><td class="klasse"><span class="fk fk-exp"></span>O(2ⁿ)</td><td>exponentiell</td><td>quadriert (schon n + 1: × 2)</td><td>alle Teilmengen</td></tr>
+                                </table></div>
+                                <p><strong>O-Notation:</strong> f ∈ O(g) heißt: f wächst <strong>höchstens so schnell wie g</strong>, bis auf einen konstanten Faktor. Genauer: Es gibt eine Konstante c &gt; 0 und ein n₀, sodass f(n) ≤ c · g(n) für alle n ≥ n₀.</p>
+                                <p><strong>Rechenregeln:</strong> ① Konstante Faktoren fallen weg: 3n ∈ O(n). ② Nur der am schnellsten wachsende Summand zählt: ½n² − ½n ∈ O(n²). ③ Schleifen <em>nacheinander</em>: Anzahlen addieren (n + n = 2n ∈ O(n)). ④ Schleifen <em>geschachtelt</em>: Anzahlen multiplizieren (n · n ∈ O(n²)).</p>
+                                <p><strong>Polynomial</strong> (O(n), O(n²), O(n³), …) gilt als praktisch lösbar. <strong>Exponentiell</strong> (O(2ⁿ), O(26ⁿ), O(n!)) wird schon für mittlere n praktisch unlösbar.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <h3>Ein Beispiel mit c und n₀</h3>
+                    <p>Für C gilt T(n) = ½n² − ½n ≤ ½n² ≤ 1 · n² für alle n ≥ 1. Also passt c = 1, n₀ = 1, und T ∈ O(n²). Man muss c und n₀ nur finden, nicht optimal wählen.</p>
+                    <div class="tipp"><strong>⭐ Zum Weiterdenken:</strong> O gibt eine obere Schranke an. Auch n ∈ O(n²) ist richtig, aber nicht hilfreich. Gemeint ist deshalb immer die kleinste passende Klasse. Wer es genau sagen will, schreibt Θ(n²) für „wächst genau quadratisch“ und Ω(n²) für „mindestens quadratisch“.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Blatt 3.2 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="wachstum" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">📈</span><h2>Wachstum im Bild<small>Aufgabe 2: Wer überholt wen?</small></h2></div>
+                <div class="phase-body">
+                    <p>Schalte Kurven an und aus, vergrößere den Bereich von n und probiere die logarithmische y-Achse. Bei ihr ist jeder Gitterschritt ein Faktor 10, so passen auch riesige Werte ins Bild.</p>
+                    <div class="werk" data-wachstum></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Ab welchem n ist 2ⁿ größer als n² und bleibt es? Lies ab (Tabelle unter dem Graphen).</li>
+                        <li><strong>Aufgabe 2b:</strong> Algorithmus X braucht 100 · n Schritte, Algorithmus Y n². Für welche n ist X schneller? Was sagt das über konstante Faktoren?</li>
+                        <li><strong>Aufgabe 2c:</strong> Ordne nach Wachstum, vom langsamsten zum schnellsten: n², log n, 2ⁿ, n, 1, n log n, n!.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Lösung" data-halten><p>a) Ab n = 5 (32 &gt; 25); bei n = 2 und n = 4 sind beide gleich, bei n = 3 ist n² größer. Das ist das n₀ der Definition.<br>b) 100n &lt; n² genau für n &gt; 100. Für kleine n kann der „schlechtere“ Algorithmus also schneller sein. Für große n gewinnt immer die bessere Klasse, egal wie groß der Faktor ist.<br>c) 1, log n, n, n log n, n², 2ⁿ, n!</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Blatt 3.2 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="ueben" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🏋️</span><h2>Code einordnen<small>Aufgabe 3: Welche Klasse?</small></h2></div>
+                <div class="phase-body">
+                    <p>Bestimme für jeden Ausschnitt, wie oft die innerste Anweisung läuft, und wähle die Klasse. Auf dem Blatt schreibst du zusätzlich T(n) auf.</p>
+                    <ul class="quiz" data-quiz="1:O(1)|log:O(log n)|n:O(n)|n2:O(n²)|exp:O(2ⁿ)">
+                        <li data-loesung="n"><span class="frage"><code>for (int i = 0; i &lt; n; i = i + 3) { … }</code></span><span class="erkl-text">Die Schleife läuft etwa n/3-mal. Der Faktor 1/3 fällt weg: O(n).</span></li>
+                        <li data-loesung="n2"><span class="frage"><code>for (i &lt; n) { for (j &lt; 5) { … } }</code> und danach <code>for (i &lt; n) { for (j &lt; n) { … } }</code></span><span class="erkl-text">Erst 5n, dann n². Nacheinander wird addiert: 5n + n². Der stärkste Summand bleibt: O(n²).</span></li>
+                        <li data-loesung="log"><span class="frage"><code>for (int i = 1; i &lt; n; i = i * 2) { … }</code></span><span class="erkl-text">i nimmt die Werte 1, 2, 4, 8, … an. Nach k Durchläufen ist i = 2ᵏ, Schluss bei 2ᵏ ≥ n: etwa log₂ n Durchläufe.</span></li>
+                        <li data-loesung="1"><span class="frage"><code>if (n % 2 == 0) { x = n / 2; } else { x = 3 * n + 1; }</code></span><span class="erkl-text">Keine Schleife: immer gleich viele Schritte, egal wie groß n ist.</span></li>
+                        <li data-loesung="n"><span class="frage">Ein endlicher Automat (Kapitel 1) prüft ein Wort mit n Zeichen.</span><span class="erkl-text">Je Zeichen genau ein Übergang: n Schritte, O(n). Endliche Automaten sind deshalb so schnell, dass Compiler sie für jedes Zeichen des Quelltexts einsetzen.</span></li>
+                        <li data-loesung="exp"><span class="frage">Alle Wörter der Länge n über dem Alphabet {0, 1} aufzählen.</span><span class="erkl-text">Es gibt 2ⁿ solche Wörter. Mit einem Zeichen mehr verdoppelt sich die Arbeit. (Bei 26 Buchstaben: 26ⁿ, siehe 3.5.)</span></li>
+                        <li data-loesung="n2"><span class="frage"><code>for (i &lt; n) { for (j &lt; i) { for (k &lt; 3) { … } } }</code></span><span class="erkl-text">0 + 1 + … + (n − 1) = n(n − 1)/2 Durchläufe der mittleren Schleife, je 3 der inneren: 3n(n − 1)/2 ∈ O(n²).</span></li>
+                    </ul>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Blatt 3.2 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="hardware" class="phase make">
+                <div class="phase-head"><span class="phase-icon">🖥️</span><h2>Und die Hardware?<small>Aufgabe 4: 1000-mal schneller</small></h2></div>
+                <div class="phase-body">
+                    <p>Mit Moores Gesetz wird Rechenleistung in etwa 20 Jahren 1000-mal größer. Was bringt das? Die zweite Tabelle zeigt, welche Eingabegröße in einer Minute schaffbar ist.</p>
+                    <div class="werk" data-wettlauf data-zeilen="1,log,n,nlog,n2,n3,exp"></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 4a:</strong> Lies ab, wie sich das größte schaffbare n bei 1000-facher Leistung ändert: bei O(n), O(n²), O(n³) und O(2ⁿ).</li>
+                        <li><strong>Aufgabe 4b:</strong> Begründe das Ergebnis für O(n²) und O(2ⁿ) mit einer kurzen Rechnung.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 4">
+                        <template data-stufe="Tipp"><p>Bei n² soll (k · n)² = 1000 · n² sein. Bei 2ⁿ soll 2ⁿ⁺ᵈ = 1000 · 2ⁿ sein.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>a) O(n): × 1000; O(n²): × 31,6; O(n³): × 10; O(2ⁿ): nur + 10.<br>b) (k · n)² = k² · n² = 1000 · n² ⇒ k = √1000 ≈ 31,6. 2ⁿ⁺ᵈ = 2ᵈ · 2ⁿ = 1000 · 2ⁿ ⇒ 2ᵈ = 1000 ⇒ d ≈ 10. Exponentielle Algorithmen profitieren von Hardware fast gar nicht.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-2-o-notation.pdf">📝 Blatt 3.2 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <div class="idee"><strong>Ist ein O(n)-Algorithmus immer schneller als ein O(n²)-Algorithmus?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Nein, nur ab einer gewissen Größe (siehe 2b). Bibliotheken wie Javas <code>Arrays.sort</code> nutzen deshalb für sehr kurze Abschnitte das einfache Sortieren durch Einfügen, das für kleine n wegen seiner kleinen Konstanten schneller ist.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Ausschnitt C zählt Vergleiche zwischen Namen. Ein Vergleich zweier langer Namen dauert länger als einer kurzer. Ist das Zählen dann falsch?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Es ist eine Vereinfachung. Man nimmt an, dass eine zeitkritische Anweisung höchstens eine feste Zeit kostet. Für Namen begrenzter Länge stimmt das. Bei sehr großen Zahlen (RSA, 3.6) dagegen zählt man besser die Rechenschritte mit einzelnen Ziffern oder Bits.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Auch Speicher kostet. Wie viel Speicher braucht das Zähl-Labor für Ausschnitt B, wie viel eine Tabelle aller Paare?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>B braucht nur die Variablen i, j, paare: O(1) Speicher, obwohl O(n²) Zeit. Eine Tabelle aller Paare bräuchte O(n²) Speicher. Zeit und Speicher werden getrennt angegeben; in 3.7 tauchen beide in der Landkarte der Komplexitätsklassen auf.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-1-laufzeit.html">← 3.1 Wie lange dauert das?</a>
+                <a class="btn btn-primary" href="3-3-sortieren.html">3.3 Sortieren →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-2-o-notation-lsg.pdf">Lösung Blatt 3.2 (PDF)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>A n (×2), B n² (×4), C n(n − 1)/2 (≈ ×4), D ⌊log₂ n⌋ (+1).</td></tr>
+                            <tr><td>2</td><td>2ⁿ &gt; n² ab n = 5; 100n &lt; n² für n &gt; 100; Reihenfolge 1, log n, n, n log n, n², 2ⁿ, n!.</td></tr>
+                            <tr><td>3</td><td>Blatt: (a) i += 3 → n/3, O(n); (b) i *= 2 → ⌈log₂ n⌉, O(log n); (c) zwei Schleifen nacheinander 5n + n², O(n²); (d) Dreieck n(n − 1)/2, O(n²).</td></tr>
+                            <tr><td>4</td><td>× 1000, × 31,6, × 10, + 10; Begründung über k² = 1000 bzw. 2ᵈ = 1000.</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Lehrplan: „linear, quadratisch als Beispiele für polynomiales Laufzeitverhalten; exponentiell, logarithmisch“. Die formale Definition mit c und n₀ ist über den Lehrplan hinaus und auf dem Blatt nur in einem Satz enthalten; das Arbeitswerkzeug ist der Verdopplungstest (aus Zähl- und Messwerten die Klasse erkennen), der in 3.3 und 3.5 mit Messwerten wieder benutzt wird. Θ/Ω nur als Vertiefung.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

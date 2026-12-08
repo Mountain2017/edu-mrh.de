@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.8 Das Halteproblem | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Hält dieses Programm an? Rollenspiel Orakel und Trotzkopf, Widerspruchsbeweis nach Turing, Haltetester und ihre Gegenbeispiele, Java-Projekt Trotz, Folgen für Virenscanner und Softwaretests.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+    <script defer src="grenzen.js"></script>
+    <script defer src="ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.8</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#orakel">🔮 Sei das Orakel</a></li>
+            <li><a href="#rollenspiel">✂️ Orakel und Trotzkopf</a></li>
+            <li><a href="#duell">⚔️ Das Trotz-Duell</a></li>
+            <li><a href="#festhalten">📝 Der Widerspruchsbeweis</a></li>
+            <li><a href="#werkstatt">🛠️ Tester-Werkstatt</a></li>
+            <li><a href="#java">☕ Java: Trotz</a></li>
+            <li><a href="#folgen">🛡️ Was daraus folgt</a></li>
+            <li><a href="#rueckblick">🗺️ Rückblick</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.8 Das Halteproblem</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 2 Stunden</p>
+                <span class="rm-kompetenz">Du kannst: mit einem Widerspruchsbeweis erläutern, warum kein Programm für alle Programme entscheiden kann, ob sie anhalten, und daraus Folgen für die Praxis ableiten.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Arbeitsblatt 3.8 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-8-halteproblem.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#orakel">🔮 Orakel</a><a class="p-investigate" href="#rollenspiel">✂️ Rollenspiel</a><a class="p-modify" href="#duell">⚔️ Duell</a><a class="p-note" href="#festhalten">📝 Beweis</a><a class="p-make" href="#werkstatt">🛠️ Werkstatt</a><a class="p-idee" href="#folgen">🛡️ Folgen</a><a class="p-ausblick" href="#rueckblick">🗺️ Rückblick</a>
+            </div>
+
+            <section id="orakel" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🔮</span><h2>Sei das Orakel<small>Aufgabe 1: Hält das Programm an?</small></h2></div>
+                <div class="phase-body">
+                    <p>Bisher ging es darum, wie <em>lange</em> ein Programm braucht. Jetzt eine noch grundsätzlichere Frage: Wird es überhaupt fertig? In Klasse 12 lief eine endlose Rekursion in der Online-IDE so lange, bis der Browser abstürzte, und die Website brauchte einen „Wächter“, der nach 10 000 wartenden Aufrufen einfach abbricht. Warum baut niemand einen perfekten Endlosschleifen-Finder in die IDE? Versuche selbst, das Orakel zu sein. Alle Zahlen dürfen beliebig groß werden (kein Überlauf).</p>
+                    <ul class="quiz" data-quiz="ja:hält an|nein:hält nie an|offen:weiß niemand">
+                        <li data-loesung="ja"><span class="frage"><code>int x = 1; while (x != 10) { x = x + 3; }</code></span><span class="erkl-text">x = 1, 4, 7, 10: nach drei Durchläufen fertig.</span></li>
+                        <li data-loesung="nein"><span class="frage"><code>int x = 2; while (x != 10) { x = x + 3; }</code></span><span class="erkl-text">x = 2, 5, 8, 11, 14, … springt über 10 hinweg und wird nie wieder kleiner. Ein winziger Unterschied zum ersten Programm!</span></li>
+                        <li data-loesung="ja"><span class="frage"><code>long n = 27; while (n != 1) { if (n % 2 == 0) n = n / 2; else n = 3 * n + 1; }</code></span><span class="erkl-text">Rätsel C aus 2.6 (Collatz): Für 27 steigt n bis 9 232 und erreicht nach 111 Schritten die 1. Man muss es aber ausprobieren, eine Abkürzung kennt niemand.</span></li>
+                        <li data-loesung="offen"><span class="frage"><code>long n = 4; while (istSummeZweierPrimzahlen(n)) { n = n + 2; }</code></span><span class="erkl-text">Das Programm hält genau dann, wenn es eine gerade Zahl gibt, die nicht Summe zweier Primzahlen ist. Die Goldbach-Vermutung (1742) sagt: Die gibt es nicht. Geprüft bis 4 · 10¹⁸, bewiesen nie. Ob dieses Programm hält, weiß kein Mensch.</span></li>
+                        <li data-loesung="offen"><span class="frage"><code>for (long s = 1; ; s++) { if (!erreichtEins(s)) break; }</code> (testet Collatz für jede Startzahl s)</span><span class="erkl-text">Hält genau dann, wenn die Collatz-Vermutung falsch ist. Offen seit 1937.</span></li>
+                    </ul>
+                    <p>Ein perfekter Haltetester würde also nebenbei berühmte offene Fragen der Mathematik beantworten. Schon das macht misstrauisch.</p>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Blatt 3.8 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="rollenspiel" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">✂️</span><h2>Orakel und Trotzkopf<small>Aufgabe 2: Rollenspiel in Gruppen zu viert</small></h2></div>
+                <div class="phase-body">
+                    <div class="unplugged">
+                        <h4>Aufwärmen: Dieser Satz ist falsch.</h4>
+                        <p>Ist der Satz wahr oder falsch? Und: Der Barbier eines Dorfes rasiert genau die Männer, die sich nicht selbst rasieren. Rasiert er sich selbst? Sammelt, was beide Rätsel gemeinsam haben.</p>
+                        <h4 class="mt-2">Das Spiel (15 Minuten)</h4>
+                        <p>Schreibt diese Programme auf Karten. Eine Karte „ausführen“ heißt: tun, was draufsteht. „Halten“ heißt: sich hinsetzen.</p>
+                        <div class="rollen">
+                            <div class="rolle"><b>Karte GRUSS</b>Sag „Hallo“ und setz dich.</div>
+                            <div class="rolle"><b>Karte KREISEL</b>Lauf um den Tisch. Für immer.</div>
+                            <div class="rolle"><b>Karte SPIEGEL</b>Nimm die Karte, die du bekommst, und führe sie aus. Als Eingabe bekommt sie sich selbst.</div>
+                            <div class="rolle"><b>Karte TROTZ</b>Du bekommst eine Karte x. Frag das Orakel: „Hält x, wenn x sich selbst bekommt?“ Sagt es „hält“: Lauf für immer um den Tisch. Sagt es „hält nicht“: Setz dich sofort.</div>
+                        </div>
+                        <div class="rollen">
+                            <div class="rolle"><b>Orakel</b>muss jede Frage „Hält Karte P mit Eingabe E?“ innerhalb von 10 Sekunden mit „hält“ oder „hält nicht“ beantworten. Es darf vorher überlegen, wie es antwortet, aber nie schweigen.</div>
+                            <div class="rolle"><b>Läufer:in</b>führt die Karten aus.</div>
+                            <div class="rolle"><b>Protokoll</b>notiert Frage, Antwort des Orakels und was wirklich passiert.</div>
+                            <div class="rolle"><b>Schiedsrichter:in</b>entscheidet: Hatte das Orakel recht?</div>
+                        </div>
+                        <p><strong>Ablauf:</strong> ① Orakel-Fragen zu GRUSS, KREISEL und SPIEGEL mit verschiedenen Eingaben, Läufer:in prüft. ② Läufer:in führt TROTZ aus und bekommt als Eingabe die Karte TROTZ selbst. ③ Rollen tauschen, das neue Orakel darf sich eine andere Strategie ausdenken. Schafft es irgendein Orakel, bei TROTZ mit Eingabe TROTZ recht zu behalten?</p>
+                        <p class="material">Material: 4 Karteikarten, Protokolltabelle auf dem Blatt.</p>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2:</strong> Füllt die Protokolltabelle auf dem Blatt aus. Was passiert bei TROTZ mit Eingabe TROTZ, wenn das Orakel „hält“ sagt, und was, wenn es „hält nicht“ sagt?</li>
+                    </ol>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Blatt 3.8 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="duell" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">⚔️</span><h2>Das Trotz-Duell<small>Dasselbe als Programm</small></h2></div>
+                <div class="phase-body">
+                    <div class="werk" data-duell></div>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Aufgabe 3: der Widerspruchsbeweis Schritt für Schritt</small></h2></div>
+                <div class="phase-body">
+                    <p>Ein <strong>Widerspruchsbeweis</strong> nimmt das Gegenteil dessen an, was man zeigen will, und folgert daraus etwas Unmögliches. Dann muss die Annahme falsch gewesen sein. Alan Turing hat 1936 so bewiesen, dass David Hilberts Traum von einem Verfahren, das jede mathematische Frage mechanisch entscheidet, unerfüllbar ist. Ergänze die Lücken auf dem Blatt.</p>
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <p><strong>Satz (Turing 1936):</strong> Es gibt kein Programm, das für <em>jedes</em> Programm P und <em>jede</em> Eingabe E richtig entscheidet, ob P mit E anhält. Das <strong>Halteproblem ist nicht entscheidbar</strong> (nicht automatisiert lösbar).</p>
+                                <ol>
+                                    <li><strong>Annahme:</strong> Es gibt ein Programm H mit H(P, E) = „hält“, wenn P mit E anhält, sonst „hält nicht“. H hält selbst immer an.</li>
+                                    <li><strong>Konstruktion:</strong> Mit H baut man Trotz: Trotz(x) fragt H(x, x). Bei „hält“ läuft Trotz endlos, bei „hält nicht“ hält Trotz sofort an.</li>
+                                    <li><strong>Die kritische Frage:</strong> Was tut Trotz(Trotz)?</li>
+                                    <li><strong>Fall 1:</strong> H sagt „hält“. Dann läuft Trotz(Trotz) endlos, hält also nicht. H irrt.</li>
+                                    <li><strong>Fall 2:</strong> H sagt „hält nicht“. Dann hält Trotz(Trotz) sofort. H irrt.</li>
+                                    <li><strong>Folgerung:</strong> In beiden Fällen irrt H, im Widerspruch zur Annahme. Also gibt es kein solches H.</li>
+                                </ol>
+                                <p><strong>Was der Satz nicht sagt:</strong> Für viele <em>einzelne</em> Programme kann man sehr wohl entscheiden, ob sie halten (wie in Aufgabe 1). Unmöglich ist nur ein Verfahren, das für <em>alle</em> Programme funktioniert. Und es liegt nicht an zu wenig Rechenzeit: Auch ein unendlich schneller Computer könnte das nicht.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="tipp"><strong>Der Trick in allen drei Rätseln:</strong> Der Lügner-Satz spricht über sich selbst, der Barbier soll sich selbst rasieren, Trotz bekommt sich selbst als Eingabe. Das geht bei Programmen, weil ein Programm nur ein Text ist, also ein Wort über einem Alphabet (Kapitel 1). Programme können Programme als Eingabe bekommen, wie ein Compiler oder ein Virenscanner.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Blatt 3.8 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="werkstatt" class="phase make">
+                <div class="phase-head"><span class="phase-icon">🛠️</span><h2>Tester-Werkstatt<small>Aufgabe 4: Plausibilität – jede Idee hat ein Gegenbeispiel</small></h2></div>
+                <div class="phase-body">
+                    <p>„Dann bauen wir halt einen Tester, der meistens recht hat!“ Probiere die Ideen durch. Überlege jedes Mal zuerst selbst, bei welchem Programm der Tester falsch liegt, bevor du das Gegenbeispiel aufdeckst.</p>
+                    <div class="werk" data-werkstatt></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 4a:</strong> Auf dem Blatt steht ein weiterer Tester. Gib ein Programm an, bei dem er sich irrt.</li>
+                        <li><strong>Aufgabe 4b:</strong> Der Gedächtnis-Tester funktioniert bei endlichen Automaten. Warum? Und warum ist das kein Widerspruch zum Satz von Turing?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 4b">
+                        <template data-stufe="Lösung" data-halten><p>Ein Automat mit k Zuständen kann nach spätestens k Schritten ohne neues Eingabezeichen nur noch einen schon dagewesenen Zustand erreichen: Dann wiederholt er sich für immer. Man muss also nur endlich viele Schritte beobachten. Der Satz von Turing spricht über Programme mit <strong>unbegrenztem</strong> Speicher (wie Java mit beliebig großen Zahlen und Listen), bei denen sich Zustände nicht wiederholen müssen. Echte Rechner haben zwar endlichen Speicher, aber so viele Zustände (2 hoch Milliarden), dass „alle durchprobieren“ jede Zeitgrenze sprengt.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Blatt 3.8 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">☕</span><h2>Java: Trotz gegen jeden Tester<small>Optional: Projekt 13-3-8 Halteproblem</small></h2></div>
+                <div class="phase-body">
+                    <div class="java-opt"><strong>Optional (Java), gut als Partnerarbeit:</strong> Im Projekt sind Programme Objekte mit einer Methode <code>laufe(Programm eingabe)</code>, Haltetester haben eine Methode <code>haeltAn(Programm p, Programm eingabe)</code>. Drei Tester sind fertig: <code>Optimist</code>, <code>Pessimist</code> und <code>Detektiv</code>.</div>
+                    <ol class="aufgaben">
+                        <li><strong>J1:</strong> Starte das Programm. Was machen <code>Gruss</code>, <code>Endlos</code> und <code>Kopierer</code>? Was passiert bei <code>kopierer.laufe(endlos)</code>?</li>
+                        <li><strong>J2:</strong> Programmiere in <code>Trotz</code> die Methode <code>laufe</code> nach ① ② ③. Prüfe mit „Tests starten“.</li>
+                        <li><strong>J3:</strong> Setze im Hauptprogramm nacheinander <code>Optimist</code>, <code>Pessimist</code> und <code>Detektiv</code> ein. Vergleiche jedes Mal die Vorhersage des Testers mit dem, was passiert. Läuft trotz endlos, drücke ■ Stopp.</li>
+                        <li><strong>J4:</strong> Schreibe in <code>MeinTester</code> deine eigene, möglichst schlaue Regel. Verliert sie auch?</li>
+                    </ol>
+                    <div class="ide-block" id="ide">
+                        <div class="ide-kopf"><h3>Projekt Trotz</h3></div>
+                        <div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'i13-38-halteproblem', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '13-3-8 Halteproblem.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<!-- IDE-START halteproblem -->
+<script type="text/plain" title="Hauptprogramm.java">
+// Projekt 3.8: Das Halteproblem – Trotz gegen jeden Haltetester
+
+// Aufgabe J1: Programme laufen lassen. Welche halten an?
+Programm gruss = new Gruss();
+Programm endlos = new Endlos();
+Programm kopierer = new Kopierer();
+gruss.laufe(endlos);          // Gruss ignoriert seine Eingabe
+kopierer.laufe(gruss);        // Kopierer startet seine Eingabe mit sich selbst: gruss.laufe(gruss)
+println("");
+
+// Aufgabe J3 und J4: Wähle einen Haltetester (Optimist, Pessimist, Detektiv oder später MeinTester)
+Haltetester h = new Optimist();
+Trotz trotz = new Trotz(h);   // TODO J2 in Trotz
+
+boolean vorhersage = h.haeltAn(trotz, trotz);
+println("Der Tester sagt: trotz.laufe(trotz) " + (vorhersage ? "hält an." : "hält nie an."));
+println("Wir probieren es aus ...");
+trotz.laufe(trotz);
+println("trotz.laufe(trotz) hat angehalten.");
+</script>
+<script type="text/plain" title="Trotz.java">
+/**
+ * Trotz fragt einen Haltetester über ein Programm x – und tut dann das Gegenteil.
+ */
+public class Trotz implements Programm {
+   private Haltetester tester;
+
+   public Trotz(Haltetester tester) {
+      this.tester = tester;
+   }
+
+   public void laufe(Programm x) {
+      // TODO J2: ① Frage den Tester, ob x anhält, wenn x sich selbst als Eingabe bekommt.
+      //          ② Sagt er „hält“, laufe für immer: Schleife.fuerImmer();
+      //          ③ Sagt er „hält nie“, höre einfach auf.
+
+   }
+}
+</script>
+<script type="text/plain" title="MeinTester.java">
+/**
+ * J4: Dein eigener Haltetester. Denk dir eine möglichst schlaue Regel aus!
+ * Tipp: Mit "p instanceof Trotz" erkennst du, ob p ein Trotz-Programm ist.
+ */
+public class MeinTester implements Haltetester {
+   public boolean haeltAn(Programm p, Programm eingabe) {
+      // TODO J4
+      return true;
+   }
+}
+</script>
+<script type="text/plain" title="Programm.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Ein Programm bekommt als Eingabe wieder ein Programm, so wie ein Compiler
+ * oder ein Virenscanner andere Programme als Eingabe bekommen.
+ * Muss nicht verändert werden.
+ */
+public interface Programm {
+   void laufe(Programm eingabe);
+}
+</script>
+<script type="text/plain" title="Haltetester.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Ein Haltetester soll für JEDES Programm p und JEDE Eingabe richtig sagen,
+ * ob p.laufe(eingabe) irgendwann anhält (true) oder für immer läuft (false).
+ * Muss nicht verändert werden.
+ */
+public interface Haltetester {
+   boolean haeltAn(Programm p, Programm eingabe);
+}
+</script>
+<script type="text/plain" title="Gruss.java" data-online-ide="{ 'readOnly': true }">
+// Hält immer sofort an. Muss nicht verändert werden.
+public class Gruss implements Programm {
+   public void laufe(Programm eingabe) {
+      println("Gruss: Hallo! Fertig.");
+   }
+}
+</script>
+<script type="text/plain" title="Endlos.java" data-online-ide="{ 'readOnly': true }">
+// Hält nie an. Muss nicht verändert werden.
+public class Endlos implements Programm {
+   public void laufe(Programm eingabe) {
+      Schleife.fuerImmer();
+   }
+}
+</script>
+<script type="text/plain" title="Kopierer.java" data-online-ide="{ 'readOnly': true }">
+// Startet die Eingabe mit sich selbst als Eingabe. Muss nicht verändert werden.
+public class Kopierer implements Programm {
+   public void laufe(Programm eingabe) {
+      println("Kopierer: Ich starte meine Eingabe mit sich selbst.");
+      eingabe.laufe(eingabe);
+   }
+}
+</script>
+<script type="text/plain" title="Optimist.java" data-online-ide="{ 'readOnly': true }">
+// Ein Haltetester, der immer „hält“ sagt. Muss nicht verändert werden.
+public class Optimist implements Haltetester {
+   public boolean haeltAn(Programm p, Programm eingabe) {
+      return true;
+   }
+}
+</script>
+<script type="text/plain" title="Pessimist.java" data-online-ide="{ 'readOnly': true }">
+// Ein Haltetester, der immer „hält nie“ sagt. Muss nicht verändert werden.
+public class Pessimist implements Haltetester {
+   public boolean haeltAn(Programm p, Programm eingabe) {
+      return false;
+   }
+}
+</script>
+<script type="text/plain" title="Detektiv.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Ein schlauerer Haltetester: Er kennt die Programme Endlos und Kopierer.
+ * Muss nicht verändert werden.
+ */
+public class Detektiv implements Haltetester {
+   public boolean haeltAn(Programm p, Programm eingabe) {
+      if (p instanceof Endlos) {
+         return false;                          // Endlos hält nie
+      }
+      if (p instanceof Kopierer) {
+         return haeltAn(eingabe, eingabe);      // Kopierer hält, wenn eingabe(eingabe) hält
+      }
+      return true;                              // alles andere: wird schon halten
+   }
+}
+</script>
+<script type="text/plain" title="Schleife.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Eine Endlosschleife. Im Selbsttest läuft sie nicht wirklich, sondern merkt sich nur,
+ * dass sie betreten wurde (sonst würde der Test nie fertig).
+ * Muss nicht verändert werden.
+ */
+public class Schleife {
+   public static boolean nurNotieren = false;
+   public static boolean betreten = false;
+
+   public static void fuerImmer() {
+      betreten = true;
+      if (nurNotieren) {
+         return;
+      }
+      println("... und jetzt läuft es für immer. (Drücke ■ Stopp.)");
+      while (true) {
+      }
+   }
+}
+</script>
+<script type="text/plain" title="TrotzTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Selbsttest des Projekts. Bitte nicht verändern!
+ * Starten: Klick auf das kleine Dreieck links neben "@Test"
+ * (ganz oben: alle Tests) oder auf der Website "Tests starten".
+ * Die Endlosschleife läuft im Test nicht wirklich, sie wird nur notiert.
+ */
+public class TrotzTest {
+
+   @Test
+   public void trotzGegenOptimist() {
+      Schleife.nurNotieren = true;
+      Schleife.betreten = false;
+      Trotz t = new Trotz(new Optimist());
+      t.laufe(t);
+      Schleife.nurNotieren = false;
+      Assertions.assertTrue(Schleife.betreten, "J2: Der Optimist sagt „hält“. Dann muss trotz in die Endlosschleife (Schleife.fuerImmer()).");
+   }
+
+   @Test
+   public void trotzGegenPessimist() {
+      Schleife.nurNotieren = true;
+      Schleife.betreten = false;
+      Trotz t = new Trotz(new Pessimist());
+      t.laufe(t);
+      Schleife.nurNotieren = false;
+      Assertions.assertFalse(Schleife.betreten, "J2: Der Pessimist sagt „hält nie“. Dann muss trotz sofort aufhören.");
+   }
+
+   @Test
+   public void trotzFragtRichtig() {
+      Schleife.nurNotieren = true;
+      Schleife.betreten = false;
+      Trotz t = new Trotz(new Detektiv());
+      Gruss g = new Gruss();
+      t.laufe(new Endlos());
+      Assertions.assertFalse(Schleife.betreten, "J2: Fragt trotz den Tester nach haeltAn(x, x)? Endlos mit Eingabe Endlos hält nie, also muss trotz aufhören.");
+      t.laufe(g);
+      Schleife.nurNotieren = false;
+      Assertions.assertTrue(Schleife.betreten, "J2: Gruss mit Eingabe Gruss hält. Dann muss trotz für immer laufen.");
+   }
+}
+</script>
+<!-- IDE-ENDE halteproblem -->
+</div>
+                        <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste, der Name <code>13-3-8 Halteproblem.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/13-3-8%20Halteproblem.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                    </div>
+                    <div class="coach" data-coach="i13-38-halteproblem"></div>
+                    <div class="stolper"><strong>Achtung bei eigenen Testern, die Programme ausprobieren:</strong> Ruft dein Tester <code>p.laufe(eingabe)</code> auf, fragt trotz wieder deinen Tester, der wieder trotz startet … Auf dieser Seite hält ein Wächter solche endlosen Selbstaufrufe an. Auf online-ide.de gibt es ihn nicht, dort musst du selbst Stopp drücken.</div>
+                    <div class="lw" data-loesungsweg="Projekt">
+                        <template data-stufe="Tipp J2"><p>① ist eine Bedingung: <code>if (tester.haeltAn(x, x))</code>. ② ist ein einziger Aufruf im if-Block. ③ ist … nichts.</p></template>
+                        <template data-stufe="Tipp J4"><p>Was auch immer dein Tester bei <code>haeltAn(trotz, trotz)</code> antwortet: trotz fragt genau diesen Tester und tut das Gegenteil. Sagt er „hält nie“ zu allem, was Trotz heißt, hört trotz sofort auf.</p></template>
+                    </div>
+                </div>
+            </section>
+
+            <section id="folgen" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">🛡️</span><h2>Was daraus folgt<small>Aufgabe 5: Sicherheit und Software</small></h2></div>
+                <div class="phase-body">
+                    <p>Das Halteproblem ist kein Einzelfall. Der <strong>Satz von Rice</strong> (1953) verallgemeinert es: Jede nicht-triviale Frage nach dem <em>Verhalten</em> eines Programms ist unentscheidbar. Zum Beispiel: Gibt das Programm jemals ein Passwort weiter? Löscht es Dateien? Liefert es immer das richtige Ergebnis?</p>
+                    <div class="code-paar">
+                        <div class="weiter-karte"><h4>🦠 Virenscanner</h4><p>Ein perfekter Scanner müsste für jedes Programm entscheiden, ob es Schaden anrichtet. Das ist unentscheidbar (Fred Cohen, 1984). Echte Scanner nutzen Signaturen bekannter Schadsoftware und Verhaltensregeln. Sie übersehen manches und schlagen manchmal grundlos Alarm, und zwar <em>zwangsläufig</em>.</p></div>
+                        <div class="weiter-karte"><h4>🧪 Softwaretests</h4><p>„Tests können die Anwesenheit von Fehlern zeigen, nie ihre Abwesenheit“ (Edsger Dijkstra). Ein Programm, das jedes Programm auf Fehlerfreiheit prüft, kann es nicht geben. Deshalb testet man viel, prüft kritische Teile mit Beweisen von Hand und begrenzt den Schaden, den Fehler anrichten können.</p></div>
+                        <div class="weiter-karte"><h4>🖥️ Compiler und IDE</h4><p>Die Online-IDE meldet unerreichbaren Code manchmal nicht, echte Compiler warnen vor manchen Endlosschleifen, vor anderen nicht. Das ist keine Schlamperei: Jede solche Prüfung kann nur einen Teil der Fälle erkennen. Wächter mit Zeit- oder Tiefengrenze (wie in Klasse 12) sind ein Kompromiss.</p></div>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 5:</strong> Ein Hersteller wirbt: „Unser Scanner erkennt garantiert jede Schadsoftware, auch völlig neue.“ Nimm Stellung (auf dem Blatt, 2 bis 3 Sätze).</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 5">
+                        <template data-stufe="Lösung" data-halten><p>Das kann nicht stimmen. „Richtet Schaden an“ ist eine Frage nach dem Verhalten eines Programms und nach dem Satz von Rice unentscheidbar. Man könnte sogar wie bei Trotz ein Programm bauen, das den Scanner fragt und genau dann Schaden anrichtet, wenn der Scanner „harmlos“ sagt. Ein Scanner kann nur bekannte Muster und verdächtiges Verhalten erkennen und wird immer Fälle übersehen oder Fehlalarme geben.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-8-halteproblem.pdf">📝 Blatt 3.8 · Aufgabe 5</a></p>
+                </div>
+            </section>
+
+            <section id="rueckblick" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🗺️</span><h2>Rückblick<small>Drei Arten von Grenzen</small></h2></div>
+                <div class="phase-body">
+                    <div class="weiter-grid">
+                        <div class="weiter-karte"><h4>✅ effizient lösbar</h4><p>Polynomiale Laufzeit: Suchen, Sortieren, kürzeste Wege, Automaten. Hier hilft ein guter Algorithmus mehr als jede Hardware (3.1 bis 3.4).</p></div>
+                        <div class="weiter-karte"><h4>⏳ praktisch unlösbar</h4><p>Exponentieller Aufwand: Brute Force, Hanoi, NP-vollständige Probleme, Faktorisieren (klassisch). Lösbar im Prinzip, aber nicht in einem Menschenleben. Darauf baut Sicherheit (3.5 bis 3.7).</p></div>
+                        <div class="weiter-karte"><h4>⛔ prinzipiell unlösbar</h4><p>Halteproblem, Satz von Rice: Kein Programm kann sie für alle Fälle beantworten, egal wie schnell der Rechner ist (3.8).</p></div>
+                    </div>
+                    <p class="mt-2">Zurück zum Turm der Ebenen aus dem <a href="../hardware/hardware.html">Hardware-Exkurs</a>: Vom Transistor bis zur Registermaschine hast du gesehen, <em>wie</em> ein Computer rechnet. In diesem Kapitel hast du gesehen, <em>was</em> er rechnen kann, und dass es Grenzen gibt, die kein Fortschritt der Hardware je überwinden wird.</p>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-7-p-np.html">← 3.7 P und NP</a>
+                <a class="btn btn-primary" href="berechenbarkeit.html">Übersicht →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-8-halteproblem-lsg.pdf">Lösung Blatt 3.8 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2013-3-8%20Halteproblem.json" download>Lösung Projekt (JSON)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>hält · hält nie · hält (111 Schritte) · weiß niemand (Goldbach) · weiß niemand (Collatz).</td></tr>
+                            <tr><td>2</td><td>Orakel „hält“ → Läufer:in läuft endlos → Orakel irrt; „hält nicht“ → Läufer:in setzt sich → Orakel irrt. Kein Orakel gewinnt.</td></tr>
+                            <tr><td>3</td><td>Lücken: Annahme / H / Trotz / Trotz(Trotz) / endlos / hält sofort / irrt / Widerspruch / Annahme falsch.</td></tr>
+                            <tr><td>4</td><td>Blatt-Tester „hält nicht, wenn eine Schleife ihre Bedingungsvariable nie verändert“: Gegenbeispiel eine Schleife, die die Variable verändert, aber nie das Ziel erreicht (x = x + 2 bis x == 7). Automat: endlich viele Zustände → Wiederholung erkennbar.</td></tr>
+                            <tr><td>5</td><td>Unmöglich nach Rice; Trotz-Konstruktion gegen den Scanner; nur Signaturen/Heuristiken, zwangsläufig Fehler beider Art.</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Lehrplan: „erläutern exemplarisch durch Plausibilitätsbetrachtungen zum Halteproblem, dass es Probleme gibt, die nicht automatisiert lösbar sind“; Inhalt „Halteproblem (Widerspruchsbeweis)“. Reihenfolge: Plausibilität (Orakel-Quiz mit offenen Vermutungen) → Rollenspiel → Beweis → weitere Plausibilität (Tester-Werkstatt) → Folgen. Das Rollenspiel braucht 4 Personen; bei kleineren Gruppen übernimmt das Protokoll auch das Schiedsgericht. Im Java-Projekt ist die Endlosschleife eine Methode <code>Schleife.fuerImmer()</code>, die im Selbsttest nur notiert, dass sie betreten wurde. Der Coach hat einen Stapel-Wächter (Grenze 3 000), falls ein eigener Tester das Programm rekursiv ausprobiert oder <code>kopierer.laufe(kopierer)</code> gestartet wird. Die Turingmaschine selbst wird nicht eingeführt; Programme werden als Java-Objekte bzw. Texte betrachtet.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

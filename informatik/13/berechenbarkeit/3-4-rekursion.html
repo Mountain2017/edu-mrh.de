@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.4 Rekursion: Aufrufe zählen | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Aufrufe rekursiver Algorithmen zählen, Aufrufbaum von fib, Memoisierung, Türme von Hanoi mit 2 hoch n minus 1 Zügen, Laufzeit rekursiver Methoden einordnen.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.4</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#fib">🌳 Aufrufe von fib</a></li>
+            <li><a href="#hanoi">🗼 Türme von Hanoi</a></li>
+            <li><a href="#festhalten">📝 Aufrufe zählen</a></li>
+            <li><a href="#ueben">🏋️ Einordnen</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.4 Rekursion: Aufrufe zählen</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 1 Stunde</p>
+                <span class="rm-kompetenz">Du kannst: die Aufrufe eines rekursiven Algorithmus zählen, eine Formel dafür aufstellen und erkennen, wann Rekursion exponentiell wird.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-4-rekursion.pdf">📝 Arbeitsblatt 3.4 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-4-rekursion.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-investigate" href="#fib">🌳 fib</a><a class="p-predict" href="#hanoi">🗼 Hanoi</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-modify" href="#ueben">🏋️ Üben</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="fib" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🌳</span><h2>Wie viele Aufrufe braucht fib?<small>Aufgabe 1: zählen statt messen</small></h2></div>
+                <div class="phase-body">
+                    <p>In Klasse 12 (<a href="../../12/rekursive-datenstrukturen/1-5-algorithmen.html">Station 1.5</a>) hast du die Fibonacci-Zahlen rekursiv berechnet und die Aufrufe gezählt: 15 Aufrufe für fib(5), 177 für fib(10), 1 973 für fib(15), 21 891 für fib(20). Jetzt finden wir heraus, <em>wie</em> das wächst.</p>
+<pre class="jv"><span class="k">public static int</span> fib(<span class="k">int</span> n) {
+   <span class="k">if</span> (n == 0) { <span class="k">return</span> 0; }
+   <span class="k">if</span> (n == 1) { <span class="k">return</span> 1; }
+   <span class="k">return</span> fib(n - 1) + fib(n - 2);    <span class="c">// zwei Aufrufe</span>
+}</pre>
+                    <div class="werk" data-aufrufbaum></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Zähle die Aufrufe A(n) für n = 0 bis 6 (Baum oben) und trage sie auf dem Blatt ein.</li>
+                        <li><strong>Aufgabe 1b:</strong> Jeder Aufruf fib(n) besteht aus sich selbst und den Aufrufen für fib(n − 1) und fib(n − 2). Stelle daraus eine Formel für A(n) auf, die A(n − 1) und A(n − 2) benutzt, und prüfe sie an deiner Tabelle.</li>
+                        <li><strong>Aufgabe 1c:</strong> Um welchen Faktor wächst A(n) ungefähr, wenn n um 1 größer wird? In welcher Klasse liegt fib also?</li>
+                        <li><strong>Aufgabe 1d:</strong> Schalte „Ergebnisse merken“ ein. Wie viele Aufrufe sind es jetzt, und welche Klasse?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp"><p>Klicke im Baum auf einen Aufruf fib(2): Er wird mehrmals berechnet. Die Teilbäume von fib(n − 1) und fib(n − 2) liegen nebeneinander unter der Wurzel.</p></template>
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab"><tr><th>n</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>A(n)</th><td>1</td><td>1</td><td>3</td><td>5</td><td>9</td><td>15</td><td>25</td></tr></table></div>
+                            <p>b) A(n) = A(n − 1) + A(n − 2) + 1, mit A(0) = A(1) = 1. Prüfe: 9 + 5 + 1 = 15.<br>c) 25/15 ≈ 1,67, 15/9 ≈ 1,67, später immer genauer 1,618 (der goldene Schnitt). Jeder Schritt multipliziert mit etwa 1,6: <strong>exponentiell</strong>, A(n) ∈ O(1,62ⁿ) ⊂ O(2ⁿ). Bei +5 also × 1,618⁵ ≈ 11, wie in Klasse 12 gemessen.<br>d) Mit Merken 2n − 1 Aufrufe (für n ≥ 1): linear, O(n). fib(100) braucht so 199 statt 1,1 · 10²¹ Aufrufe.</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-4-rekursion.pdf">📝 Blatt 3.4 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="hanoi" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🗼</span><h2>Die Türme von Hanoi<small>Aufgabe 2: unplugged mit Münzen</small></h2></div>
+                <div class="phase-body">
+                    <p>Eine Legende erzählt von Mönchen, die 64 goldene Scheiben von einem Stab auf einen anderen bringen müssen. Regeln: immer nur eine Scheibe bewegen, nie eine größere auf eine kleinere legen, ein dritter Stab darf helfen. Wenn sie fertig sind, geht die Welt unter. Sollten wir uns Sorgen machen?</p>
+                    <div class="unplugged">
+                        <h4>Hanoi auf dem Tisch (Partnerarbeit, 10 Minuten)</h4>
+                        <p>Legt drei Zettel A, B, C auf den Tisch und darauf einen Turm aus Münzen, die größte unten (z. B. 2 €, 50 ct, 5 ct, 2 ct, 1 ct). Bringt den Turm von A nach C. Eine Person zieht, die andere zählt die Züge und achtet auf die Regeln.</p>
+                        <p>Beginnt mit 1 Münze, dann 2, 3, 4. Sucht jeweils die kleinste Zugzahl. Wer schnell ist: 5 Münzen.</p>
+                        <p class="material">Material: 5 Münzen verschiedener Größe oder ausgeschnittene Pappscheiben, 3 Zettel.</p>
+                    </div>
+                    <div class="werk" data-hanoi></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Trage die kleinste Zugzahl Z(n) für n = 1 bis 5 ein.</li>
+                        <li><strong>Aufgabe 2b:</strong> Die rekursive Idee: Um n Scheiben zu bewegen, bewegt man n − 1 Scheiben zur Seite, die größte ans Ziel und die n − 1 Scheiben darauf. Stelle damit eine Formel für Z(n) mit Z(n − 1) auf und finde eine Formel ohne Rekursion.</li>
+                        <li><strong>Aufgabe 2c:</strong> Die Mönche schaffen einen Zug pro Sekunde. Wie lange brauchen sie für 64 Scheiben?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Tipp"><p>Vergleiche Z(n) mit den Zweierpotenzen 2, 4, 8, 16, 32.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>a) 1, 3, 7, 15, 31.<br>b) Z(n) = Z(n − 1) + 1 + Z(n − 1) = 2 · Z(n − 1) + 1 mit Z(1) = 1, also Z(n) = 2ⁿ − 1. Exponentiell: Jede Scheibe mehr verdoppelt die Arbeit.<br>c) 2⁶⁴ − 1 ≈ 1,8 · 10¹⁹ Sekunden ≈ 5,8 · 10¹¹ Jahre, rund 585 Milliarden Jahre, etwa 40-mal das Alter des Universums. Und anders als bei fib hilft hier kein Trick: Es geht nachweislich nicht mit weniger Zügen.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-4-rekursion.pdf">📝 Blatt 3.4 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Die Laufzeit rekursiver Algorithmen</small></h2></div>
+                <div class="phase-body">
+                    <p>Bei Rekursion ist die zeitkritische Anweisung der <strong>Aufruf</strong>. Entscheidend sind zwei Fragen: Wie viele rekursive Aufrufe stecken in einem Aufruf? Und wie stark schrumpft das Problem dabei?</p>
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <div class="tab-scroll"><table class="bb-tab">
+                                    <tr><th>Aufrufe je Aufruf</th><th>Problem schrumpft</th><th>Aufrufe insgesamt</th><th>Klasse</th><th>Beispiel</th></tr>
+                                    <tr><td>1</td><td>um 1 (n − 1)</td><td>n</td><td class="klasse">O(n)</td><td>countdown, Fakultät</td></tr>
+                                    <tr><td>1</td><td>auf die Hälfte (n/2)</td><td>log₂ n</td><td class="klasse">O(log n)</td><td>binäre Suche</td></tr>
+                                    <tr><td>2</td><td>um 1 (n − 1)</td><td>2ⁿ − 1</td><td class="klasse">O(2ⁿ)</td><td>Hanoi, fib ohne Merken</td></tr>
+                                    <tr><td>2</td><td>auf die Hälfte (n/2)</td><td>je Ebene n Schritte, log₂ n Ebenen</td><td class="klasse">O(n log n)</td><td>Mergesort</td></tr>
+                                </table></div>
+                                <p>Vorgehen: ① Aufrufe für kleine n zählen (Aufrufbaum), ② Formel mit dem Vorgänger aufstellen, z. B. Z(n) = 2 · Z(n − 1) + 1, ③ Muster erkennen und die Klasse angeben. Werden dieselben Teilprobleme mehrfach gelöst, hilft <strong>Merken</strong> (Memoisierung): aus exponentiell wird oft linear.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-4-rekursion.pdf">📝 Blatt 3.4 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="ueben" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🏋️</span><h2>Rekursive Methoden einordnen<small>Aufgabe 3</small></h2></div>
+                <div class="phase-body">
+                    <ul class="quiz" data-quiz="log:O(log n)|n:O(n)|exp:O(2ⁿ)">
+                        <li data-loesung="n"><span class="frage"><code>int fak(int n) { if (n &lt;= 1) return 1; return n * fak(n - 1); }</code></span><span class="erkl-text">Ein Aufruf je Aufruf, n schrumpft um 1: n Aufrufe.</span></li>
+                        <li data-loesung="log"><span class="frage"><code>long potenz(long a, int n)</code>: bei geradem n <code>h = potenz(a, n / 2); return h * h;</code>, sonst <code>return a * potenz(a, n - 1);</code></span><span class="erkl-text">Spätestens jeder zweite Aufruf halbiert n: höchstens 2 · log₂ n Aufrufe. 2¹⁰⁰⁰ braucht so etwa 15 statt 1000 Multiplikationen. RSA rechnet genau so (3.6).</span></li>
+                        <li data-loesung="exp"><span class="frage"><code>void alleWoerter(String w, int n)</code>: bei n == 0 ausgeben, sonst <code>alleWoerter(w + "0", n - 1); alleWoerter(w + "1", n - 1);</code></span><span class="erkl-text">Zwei Aufrufe, n schrumpft nur um 1: 2ⁿ Wörter, 2ⁿ⁺¹ − 1 Aufrufe. Genau so arbeitet Brute Force (3.5).</span></li>
+                        <li data-loesung="log"><span class="frage"><code>int quersumme(int n) { if (n &lt; 10) return n; return n % 10 + quersumme(n / 10); }</code> (gemessen an der Zahl n)</span><span class="erkl-text">Jeder Aufruf streicht eine Ziffer: so viele Aufrufe, wie n Ziffern hat, etwa log₁₀ n. Gemessen an der Länge der Zahl ist es linear. Welche Größe man „n“ nennt, macht einen großen Unterschied (3.6).</span></li>
+                        <li data-loesung="n"><span class="frage"><code>int laenge(Knoten k)</code> in einer Liste aus Klasse 12: <code>if (k == null) return 0; return 1 + laenge(k.getNachfolger());</code></span><span class="erkl-text">Ein Aufruf je Knoten: linear in der Länge der Liste.</span></li>
+                    </ul>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-4-rekursion.pdf">📝 Blatt 3.4 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <div class="idee"><strong>„Rekursion ist langsam.“ Stimmt das?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Nicht grundsätzlich. Binäre Suche und Mergesort sind rekursiv und sehr schnell. Langsam wird es, wenn sich die Aufrufe verzweigen, ohne dass das Problem deutlich kleiner wird (fib, Hanoi), und vor allem, wenn dabei dieselben Teilprobleme immer wieder gelöst werden. Ein Aufruf kostet außerdem etwas Speicher auf dem Aufrufstapel.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Bei fib hilft Merken, bei Hanoi nicht. Woran liegt das?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Bei fib wird dasselbe Teilergebnis (z. B. fib(2)) mehrfach berechnet, das kann man sich merken. Bei Hanoi sind die beiden Teilaufgaben verschieden (andere Stäbe) und jeder der 2ⁿ − 1 Züge muss wirklich ausgeführt werden: Die Ausgabe selbst ist exponentiell lang. Schneller als die Länge der Ausgabe kann kein Algorithmus sein.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-3-sortieren.html">← 3.3 Sortieren</a>
+                <a class="btn btn-primary" href="3-5-brute-force.html">3.5 Brute Force und Passwörter →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-4-rekursion-lsg.pdf">Lösung Blatt 3.4 (PDF)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>A(n) = 1, 1, 3, 5, 9, 15, 25; A(n) = A(n − 1) + A(n − 2) + 1 = 2 · fib(n + 1) − 1; Faktor ≈ 1,6 je Schritt, exponentiell; mit Merken 2n − 1, linear.</td></tr>
+                            <tr><td>2</td><td>Z(n) = 1, 3, 7, 15, 31; Z(n) = 2Z(n − 1) + 1 = 2ⁿ − 1; 64 Scheiben ≈ 5,8 · 10¹¹ Jahre.</td></tr>
+                            <tr><td>3</td><td>Blatt: (a) Fakultät O(n), (b) binäre Suche O(log n), (c) alleWoerter O(2ⁿ), (d) schnelle Potenz O(log n).</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Lehrplan: „Zählen der Aufrufe bei der Ausführung rekursiver Algorithmen“. Die Station knüpft an Informatik 12, Station 1.5 (fib mit Aufrufzähler) an und setzt die dortigen Messwerte in die Wachstumsklassen. Hanoi unplugged dauert mit 4 Münzen ca. 5 Minuten; die Formel Z(n) = 2ⁿ − 1 entdecken die meisten Paare selbst. Mastertheorem o. Ä. bewusst nicht; die Tabelle der vier Muster genügt.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

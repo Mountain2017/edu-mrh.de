@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-3-sortieren.tex
+% Lösung:  xelatex ab-3-3-sortieren-lsg.tex
+% Progression: verdeckte Sortiermaschine (unplugged, n = 6) -> Formeln mit der Sortier-Bühne
+%              -> Merkkasten Best/Average/Worst -> Messreihe (Verdopplungstest) -> Java optional
+\begin{document}
+\abtitel{3.3}{Sortieren: Best, Average, Worst Case}
+
+\begin{aufgabe}[Die verdeckte Sortiermaschine \normalfont(unplugged zu dritt, 6 Karten): Anzahl der Vergleiche]{1}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|*{6}{>{\centering\arraybackslash}X|}}\hline
+ & \multicolumn{2}{c|}{\textbf{sortiert} 1 2 3 4 5 6} & \multicolumn{2}{c|}{\textbf{umgekehrt} 6 5 4 3 2 1} & \multicolumn{2}{c|}{\textbf{gemischt} 4 1 6 2 5 3}\\\hline
+ & Vorhersage & gezählt & Vorhersage & gezählt & Vorhersage & gezählt\\\hline
+Bubblesort\schreibzeile & & \lsgtext{5} & & \lsgtext{30} & & \lsgtext{20}\\\hline
+Einfügen\schreibzeile & & \lsgtext{5} & & \lsgtext{15} & & \lsgtext{11}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext\textbf{b)} Am wenigsten Vergleiche brauchen beide bei \lsg[4.5cm]{sortierten} Daten, am meisten bei \lsg[4.5cm]{umgekehrten}.\par}
+\end{aufgabe}
+
+\begin{aufgabe}[Formeln finden \normalfont(Sortier-Bühne, $n = 6, 8, 10$)]{2}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+\textbf{Vergleiche} & \textbf{schon sortiert} & \textbf{umgekehrt sortiert} & \textbf{bei} $n = 10$ (sortiert; umgekehrt)\\\hline
+Bubblesort\schreibzeile & \lsgtext{$n - 1$} & \lsgtext{$n \cdot (n - 1)$} & \lsgtext{9; 90}\\\hline
+Einfügen\schreibzeile & \lsgtext{$n - 1$} & \lsgtext{$\frac{n(n-1)}{2}$} & \lsgtext{9; 45}\\\hline
+Auswählen\schreibzeile & \lsgtext{$\frac{n(n-1)}{2}$} & \lsgtext{$\frac{n(n-1)}{2}$} & \lsgtext{45; 45}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext\textbf{c)} Das Besondere am Auswählen:\lsgrest{Es vergleicht immer gleich oft, egal wie die Daten aussehen.}\par}
+\end{aufgabe}
+
+\begin{merke}[Best, Average und Worst Case]
+\lueckentext
+Die Laufzeit hängt nicht nur von der Größe $n$ ab, sondern auch davon, \lsg[4.5cm]{wie die Eingabe aussieht}.\\
+\textbf{Best Case:} die \lsg[4.5cm]{günstigste} Eingabe der Größe $n$ (beim Einfügen: \lsg[3.5cm]{schon sortiert}).\\
+\textbf{Worst Case:} die \lsg[4.5cm]{ungünstigste} Eingabe der Größe $n$. Er ist eine \lsg[3.5cm]{Garantie}: Schlimmer wird es nie.\\
+\textbf{Average Case:} der \lsg[4.5cm]{Mittelwert} über alle (oder viele zufällige) Eingaben der Größe $n$.\\
+Einfügen: Best Case \lsg[2.6cm]{$O(n)$}, Average Case \lsg[2.6cm]{$O(n^2)$}, Worst Case \lsg[2.6cm]{$O(n^2)$}.\\
+Ohne weitere Angabe meint „die Laufzeit“ den \lsg[3.5cm]{Worst Case}.
+\end{merke}
+
+\begin{aufgabe}[Messreihe: der mittlere Fall \normalfont(Werkzeug „Messreihe“, Verfahren Einfügen)]{3}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+ & $n = 40$ & $n = 80$ & \textbf{Faktor} & \textbf{Klasse}\\\hline
+sortiert\schreibzeile & \lsgtext{39} & \lsgtext{79} & \lsgtext{$\cdot\,2$} & \lsgtext{$O(n)$}\\\hline
+zufällig (Mittel)\schreibzeile & \lsgtext{ca. 425} & \lsgtext{ca. 1650} & \lsgtext{ca. $\cdot\,4$} & \lsgtext{$O(n^2)$}\\\hline
+umgekehrt\schreibzeile & \lsgtext{780} & \lsgtext{3160} & \lsgtext{$\cdot\,4$} & \lsgtext{$O(n^2)$}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext\textbf{b)} Zum mittleren Fall passt die Kurve \lsg[2.6cm]{$n^2/4$}, weil\lsgrest{jede Karte im Mittel bis zur Mitte wandert.}\par}
+\end{aufgabe}
+
+\begin{aufgabe}[Optional (Java): Zeit messen \normalfont(Projekt 13-3-3, Bubblesort, umgekehrt sortiert)]{4}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+ & $n = 100$ & $n = 200$ & $n = 400$\\\hline
+Zeit in ms\schreibzeile & \lsgtext{ca. 65} & \lsgtext{ca. 260} & \lsgtext{ca. 1000}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext Faktor beim Verdoppeln: \lsg[2.25cm]{ca. 4}. Die Zeiten schwanken bei jedem Lauf, die Vergleiche nicht, weil\lsgrest{die Zeit auch von anderen Programmen abhängt.}\par}
+\end{aufgabe}
+\end{document}

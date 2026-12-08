@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.5 Brute Force und Passwörter | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Brute-Force-Verfahren am Zahlenschloss und an Passwörtern, exponentieller Aufwand als Schutz, Passwort-Rechner, Seitenkanäle, Java-Projekt Tresor knacken.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+    <script defer src="sicherheit.js"></script>
+    <script defer src="ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.5</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#schloss">✂️ Zahlenschloss-Duell</a></li>
+            <li><a href="#statistik">🔒 1000 Schlösser</a></li>
+            <li><a href="#passwort">🔐 Passwort-Rechner</a></li>
+            <li><a href="#festhalten">📝 Warum Laufzeit schützt</a></li>
+            <li><a href="#java">☕ Java: Tresor knacken</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.5 Brute Force und Passwörter</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 2 Stunden</p>
+                <span class="rm-kompetenz">Du kannst: das Brute-Force-Verfahren beschreiben, seinen Aufwand berechnen und begründen, warum ein hoher Laufzeitaufwand sicherheitsrelevant ist.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Arbeitsblatt 3.5 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-5-brute-force.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#schloss">✂️ Duell</a><a class="p-investigate" href="#statistik">🔒 Statistik</a><a class="p-modify" href="#passwort">🔐 Passwörter</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-make" href="#java">☕ Java</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="schloss" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">✂️</span><h2>Das Zahlenschloss-Duell<small>Aufgabe 1: unplugged in Dreiergruppen</small></h2></div>
+                <div class="phase-body">
+                    <p><strong>Brute Force</strong> („rohe Gewalt“) heißt: alle Möglichkeiten der Reihe nach ausprobieren, bis eine passt. Kein Trick, keine Abkürzung. In Klasse 11 hast du so Caesar geknackt, mit nur 25 Schlüsseln. Wie weit kommt man damit bei einem Schloss?</p>
+                    <div class="unplugged">
+                        <h4>Runde 1: das stumme Schloss (5 Minuten)</h4>
+                        <div class="rollen">
+                            <div class="rolle"><b>Tresor</b>schreibt verdeckt einen dreistelligen Code (000 bis 999) auf und antwortet nur „zu“ oder „auf“.</div>
+                            <div class="rolle"><b>Knacker:in</b>nennt Codes der Reihe nach: 000, 001, 002, …</div>
+                            <div class="rolle"><b>Zeitnehmer:in</b>stoppt 2 Minuten und zählt die Versuche.</div>
+                        </div>
+                        <h4 class="mt-2">Runde 2: das geschwätzige Schloss</h4>
+                        <p>Neuer Code. Jetzt verrät der Tresor bei jedem Versuch, wie viele Ziffern <strong>von vorn</strong> stimmen („2 richtig“), so wie ein altes Schloss, das bei jeder richtigen Ziffer leise klickt. Wie schnell geht es jetzt?</p>
+                        <p class="material">Material: Zettel, Stift, Handy-Stoppuhr. Ergebnisse in Aufgabe 1 auf dem Blatt.</p>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Wie viele Versuche habt ihr in 2 Minuten geschafft? Rechnet hoch: Wie lange dauern alle 1000 Codes (schlimmster Fall), wie lange im Mittel? Und bei 4 Ziffern?</li>
+                        <li><strong>Aufgabe 1b:</strong> Wie viele Versuche braucht man beim geschwätzigen Schloss höchstens? Begründe.</li>
+                    </ol>
+                    <div class="werk" data-schloss></div>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Lösung" data-halten><p>a) Typisch sind etwa 60 Versuche in 2 Minuten, also 1 Versuch je 2 s. 1000 Codes: 2000 s ≈ 33 Minuten im schlimmsten Fall, im Mittel die Hälfte, ≈ 17 Minuten. Bei 4 Ziffern zehnmal so viel: ≈ 5,6 Stunden (Mittel ≈ 2,8 Stunden). Jede Ziffer mehr: × 10.<br>b) Höchstens 10 Versuche je Ziffer, also 3 · 10 = 30 statt 1000. Das Schloss verrät Teilwissen, damit lässt sich jede Stelle einzeln knacken: Aus 10³ wird 3 · 10, aus exponentiell wird linear.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Blatt 3.5 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="statistik" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🔒</span><h2>Best, Average, Worst Case bei Brute Force<small>Aufgabe 2</small></h2></div>
+                <div class="phase-body">
+                    <p>Klicke oben auf „1000 Schlösser automatisch knacken“, einmal für das stumme und einmal für das geschwätzige Schloss.</p>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Notiere besten, mittleren und schlimmsten Fall für 3 Stellen. Was zeigt das Säulendiagramm?</li>
+                        <li><strong>Aufgabe 2b:</strong> Ein Code hat L Stellen aus einem Vorrat von k Zeichen. Gib die Zahl der Möglichkeiten und den Aufwand im schlimmsten und im mittleren Fall an. Welche Wachstumsklasse in L?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Lösung" data-halten><p>a) Stumm: bester Fall 1, Mittel etwa 500, schlimmster 1000. Alle Versuchszahlen kommen etwa gleich oft vor: Der Code liegt irgendwo, im Mittel in der Mitte. Geschwätzig: höchstens 30, im Mittel etwa 16,5 (je Ziffer im Mittel 5,5 Versuche).<br>b) kᴸ Möglichkeiten. Worst Case kᴸ, Average Case kᴸ/2, Best Case 1. Aufwand O(kᴸ): <strong>exponentiell in der Länge L</strong>. Jedes Zeichen mehr multipliziert den Aufwand mit k.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Blatt 3.5 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="passwort" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🔐</span><h2>Passwort-Rechner<small>Aufgabe 3: Wie lange hält dein Passwort?</small></h2></div>
+                <div class="phase-body">
+                    <p>Online lässt eine Anmeldung nur wenige Versuche zu. Gefährlich wird es, wenn Angreifer eine Datenbank mit gespeicherten Passwort-Prüfsummen (Hashwerten) stehlen: Dann probieren sie offline, so schnell ihre Hardware kann. Eine Grafikkarte schafft bei schnellen Hashverfahren rund 10¹⁰ Versuche pro Sekunde (<a href="../hardware/e5-cpu-gpu-tpu.html">E.5</a>: Tausende Rechenkerne parallel).</p>
+                    <div class="werk" data-passwort></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 3a:</strong> Fülle die Tabelle auf dem Blatt aus (Angreifer: Grafikkarte, schneller Hash).</li>
+                        <li><strong>Aufgabe 3b:</strong> Was bringt mehr: ein zusätzliches Zeichen oder eine zusätzliche Zeichenart? Begründe mit dem Exponenten.</li>
+                        <li><strong>Aufgabe 3c:</strong> Stelle „absichtlich langsamer Hash“ ein. Warum machen Entwickler:innen das Prüfen eines Passworts mit Absicht langsam?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Lösung" data-halten>
+                            <div class="tab-scroll"><table class="rm-tab">
+                                <tr><th>Passwort</th><th>Möglichkeiten</th><th>schlimmster Fall bei 10¹⁰/s</th></tr>
+                                <tr><td>8 Kleinbuchstaben</td><td>26⁸ ≈ 2,1 · 10¹¹</td><td>21 s</td></tr>
+                                <tr><td>8 Zeichen aus allen 95</td><td>95⁸ ≈ 6,6 · 10¹⁵</td><td>7,7 Tage</td></tr>
+                                <tr><td>12 Kleinbuchstaben</td><td>26¹² ≈ 9,5 · 10¹⁶</td><td>110 Tage</td></tr>
+                                <tr><td>16 Kleinbuchstaben</td><td>26¹⁶ ≈ 4,4 · 10²²</td><td>1,4 · 10⁵ Jahre</td></tr>
+                            </table></div>
+                            <p>b) Ein Zeichen mehr multipliziert mit k (hier 26 oder 95), eine Zeichenart mehr vergrößert nur die Basis. Länge steckt im Exponenten und wirkt deshalb viel stärker: 12 Kleinbuchstaben schlagen 8 beliebige Zeichen.<br>c) Ein Mensch prüft sein Passwort einmal, 0,1 s fallen nicht auf. Ein Angreifer muss Milliarden prüfen: Jede Verlangsamung um den Faktor 10⁶ macht aus 21 Sekunden 8 Monate. Verfahren wie bcrypt oder Argon2 sind deshalb absichtlich langsam (und brauchen viel Speicher, das bremst Grafikkarten).</p>
+                        </template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Blatt 3.5 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Warum hohe Laufzeit schützt</small></h2></div>
+                <div class="phase-body">
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <p><strong>Brute-Force-Verfahren:</strong> alle möglichen Lösungen systematisch durchprobieren, bis eine passt. Es findet immer eine Lösung, wenn es eine gibt, braucht aber bei L Zeichen aus k möglichen bis zu kᴸ Versuche (im Mittel kᴸ/2): <strong>exponentieller Aufwand O(kᴸ)</strong>.</p>
+                                <p><strong>Sicherheitsrelevanz:</strong> Ein Verfahren ist sicher, wenn der Angreifer exponentiell viel Zeit braucht, während der berechtigte Nutzer nur einmal prüft (linear in L). Der Abstand zwischen beiden ist der Schutz. Deshalb: lange Passwörter (Länge im Exponenten), Sperren nach Fehlversuchen, absichtlich langsame Hashverfahren, Zwei-Faktor-Anmeldung.</p>
+                                <p><strong>Gefahr Teilwissen:</strong> Verrät ein System, welcher Teil stimmt, wird aus kᴸ nur k · L (linear). Auch die <strong>Zeit</strong> kann verraten: Vergleicht ein Programm ein Passwort Zeichen für Zeichen und bricht beim ersten Fehler ab, dauert ein Versuch mit richtigem Anfang messbar länger (Timing-Angriff). Sichere Software vergleicht deshalb immer in gleicher Zeit.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="tipp"><strong>Verbindungen:</strong> Alle Passwörter der Länge L über einem Alphabet Σ sind genau die Wörter der Länge L aus Kapitel 1: |Σ|ᴸ Stück. Brute Force zählt sie auf wie eine Zahl im Zahlensystem zur Basis |Σ| (Informatik 11). AES-128 hat 2¹²⁸ ≈ 3,4 · 10³⁸ Schlüssel: Selbst bei 10¹⁸ Versuchen pro Sekunde dauerte das Durchprobieren 10¹³ Jahre.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Blatt 3.5 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">☕</span><h2>Java: Tresor knacken<small>Optional: Projekt 13-3-5 Brute Force</small></h2></div>
+                <div class="phase-body">
+                    <div class="java-opt"><strong>Optional (Java), gut als Partnerarbeit:</strong> Der Tresor speichert nur Prüfsummen seiner Geheimnisse. Ihr schreibt den Knacker, messt die Zeit und rechnet hoch.</div>
+                    <ol class="aufgaben">
+                        <li><strong>J1:</strong> <code>knackePin()</code>: alle PINs von 0000 bis 9999 der Reihe nach probieren (<code>mitNullen</code> hilft).</li>
+                        <li><strong>J2:</strong> <code>knackeWort(laenge)</code>: alle Wörter aus Kleinbuchstaben. Wie viele gibt es? <code>wortNummer(nr, laenge)</code> liefert das Wort mit der Nummer nr.</li>
+                        <li><strong>J3:</strong> Starte das Hauptprogramm. Trage Versuche und Zeit für 2, 3 und 4 Buchstaben auf dem Blatt ein und rechne hoch: Wie lange bräuchte die Online-IDE für 8 Buchstaben?</li>
+                        <li><strong>J4 (Zusatz):</strong> <code>knackeMitLeck(6)</code>: Der geschwätzige Tresor verrät mit <code>richtigVonVorn</code>, wie viele Buchstaben von vorn stimmen.</li>
+                    </ol>
+                    <div class="ide-block" id="ide">
+                        <div class="ide-kopf"><h3>Projekt Brute Force</h3></div>
+                        <div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'i13-35-bruteforce', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '13-3-5 Brute Force.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<!-- IDE-START bruteforce -->
+<script type="text/plain" title="Hauptprogramm.java">
+// Projekt 3.5: Brute Force – den Tresor knacken
+Tresor tresor = new Tresor();
+Knacker knacker = new Knacker(tresor);
+
+// Aufgabe J1: die PIN aus 4 Ziffern (TODO J1 in Knacker)
+String pin = knacker.knackePin();
+println("PIN: " + pin + " nach " + tresor.getVersuche() + " Versuchen");
+println("");
+
+// Aufgabe J2 und J3: Passwörter aus 2, 3 und 4 Kleinbuchstaben (TODO J2 in Knacker)
+for (int laenge = 2; laenge <= 4; laenge++) {
+   tresor.zuruecksetzen();
+   long start = System.nanoTime();
+   String wort = knacker.knackeWort(laenge);
+   long ms = (System.nanoTime() - start) / 1000000;
+   println(laenge + " Buchstaben: " + wort + " nach " + tresor.getVersuche() + " Versuchen und " + ms + " ms");
+}
+println("");
+
+// Aufgabe J4 (Zusatz): der geschwätzige Tresor (TODO J4 in Knacker)
+tresor.zuruecksetzen();
+String geheim = knacker.knackeMitLeck(6);
+println("Mit Leck, 6 Buchstaben: " + geheim + " nach " + tresor.getVersuche() + " Versuchen");
+</script>
+<script type="text/plain" title="Knacker.java">
+/**
+ * Brute Force: alle Möglichkeiten der Reihe nach ausprobieren, bis eine passt.
+ */
+public class Knacker {
+   private Tresor tresor;
+   private String alphabet = "abcdefghijklmnopqrstuvwxyz";
+
+   public Knacker(Tresor tresor) {
+      this.tresor = tresor;
+   }
+
+   // J1: Probiere die PINs 0000, 0001, …, 9999 der Reihe nach, bis tresor.pruefePin(…) true liefert.
+   //     Gib die passende PIN zurück. Kein Versuch zu viel: Höre sofort auf, wenn der Tresor offen ist.
+   public String knackePin() {
+      // TODO J1
+      return null;
+   }
+
+   // J2: Probiere alle Wörter aus Kleinbuchstaben mit der angegebenen Länge der Reihe nach
+   //     (aa, ab, …, zz bei Länge 2), bis tresor.pruefeWort(…) true liefert.
+   //     Tipp: Wie viele Wörter gibt es? wortNummer(nr, laenge) liefert das Wort mit der Nummer nr.
+   public String knackeWort(int laenge) {
+      // TODO J2
+      return null;
+   }
+
+   // J4 (Zusatz): Der geschwätzige Tresor verrät mit tresor.richtigVonVorn(wort),
+   //     wie viele Buchstaben von vorn stimmen. Finde das Wort Buchstabe für Buchstabe.
+   //     Schaffst du es mit höchstens 26 Versuchen je Buchstabe?
+   public String knackeMitLeck(int laenge) {
+      // TODO J4
+      return null;
+   }
+
+   // Zahl mit führenden Nullen: mitNullen(42, 4) liefert "0042".
+   public String mitNullen(int zahl, int stellen) {
+      String t = "" + zahl;
+      while (t.length() < stellen) {
+         t = "0" + t;
+      }
+      return t;
+   }
+
+   // Das Wort mit der Nummer nr: wortNummer(0, 3) = "aaa", wortNummer(1, 3) = "aab", …,
+   // wortNummer(26, 3) = "aba". Das ist Zählen im Zahlensystem zur Basis 26 mit den Ziffern a bis z.
+   public String wortNummer(int nr, int laenge) {
+      String wort = "";
+      for (int i = 0; i < laenge; i++) {
+         wort = alphabet.substring(nr % 26, nr % 26 + 1) + wort;
+         nr = nr / 26;
+      }
+      return wort;
+   }
+}
+</script>
+<script type="text/plain" title="Tresor.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Ein Tresor mit einer geheimen PIN und geheimen Passwörtern.
+ * Gespeichert sind nicht die Geheimnisse selbst, sondern nur ihre Prüfsummen (Hashwerte),
+ * wie bei echten Anmeldesystemen. Die Prüfsumme hier ist absichtlich einfach;
+ * echte Hashfunktionen wie SHA-256 lassen sich nicht zurückrechnen.
+ * Muss nicht verändert werden.
+ */
+public class Tresor {
+   private int versuche = 0;
+   private long pinHash = 513356428;
+   private long[] wortHash = {0, 0, 1278964634, 1363293042, 1770534879};
+   private long[] leckHash = {337916, 1279157710, 1772000874, 1980528845, 430879869, 623035330};
+
+   // Prüft eine PIN aus 4 Ziffern, z. B. "0042". Jeder Aufruf zählt als Versuch.
+   public boolean pruefePin(String pin) {
+      versuche++;
+      return pin != null && pin.length() == 4 && hash(pin) == pinHash;
+   }
+
+   // Prüft ein Passwort aus 2, 3 oder 4 Kleinbuchstaben. Jeder Aufruf zählt als Versuch.
+   public boolean pruefeWort(String wort) {
+      versuche++;
+      if (wort == null || wort.length() < 2 || wort.length() > 4) {
+         return false;
+      }
+      return hash(wort) == wortHash[wort.length()];
+   }
+
+   // Der geschwätzige Tresor (Aufgabe J4): Das Passwort hat 6 Kleinbuchstaben.
+   // Liefert, wie viele Buchstaben von vorn richtig sind (6 = offen). Jeder Aufruf zählt als Versuch.
+   public int richtigVonVorn(String wort) {
+      versuche++;
+      int k = 0;
+      while (wort != null && k < wort.length() && k < 6 && hash(wort.substring(0, k + 1)) == leckHash[k]) {
+         k++;
+      }
+      return k;
+   }
+
+   public int getVersuche() {
+      return versuche;
+   }
+
+   public void zuruecksetzen() {
+      versuche = 0;
+   }
+
+   private long hash(String text) {
+      String zeichen = "abcdefghijklmnopqrstuvwxyz0123456789";
+      long h = 7;
+      for (int i = 0; i < text.length(); i++) {
+         int code = zeichen.indexOf(text.substring(i, i + 1)) + 1;
+         h = (h * 48271 + code) % 2147483647;
+      }
+      return h;
+   }
+}
+</script>
+<script type="text/plain" title="KnackerTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Selbsttest des Projekts. Bitte nicht verändern!
+ * Starten: Klick auf das kleine Dreieck links neben "@Test"
+ * (ganz oben: alle Tests) oder auf der Website "Tests starten".
+ */
+public class KnackerTest {
+
+   @Test
+   public void hilfsmethoden() {
+      Knacker k = new Knacker(new Tresor());
+      Assertions.assertEquals("0042", k.mitNullen(42, 4), "mitNullen wurde verändert.");
+      Assertions.assertEquals("aba", k.wortNummer(26, 3), "wortNummer wurde verändert.");
+   }
+
+   @Test
+   public void pinGeknackt() {
+      Tresor t = new Tresor();
+      String pin = new Knacker(t).knackePin();
+      int versuche = t.getVersuche();
+      Assertions.assertTrue(pin != null, "J1: knackePin liefert noch null.");
+      if (pin != null) {
+         Assertions.assertTrue(t.pruefePin(pin), "J1: Die gelieferte PIN öffnet den Tresor nicht.");
+         Assertions.assertEquals(Integer.parseInt(pin) + 1, versuche, "J1: Probiere ab 0000 der Reihe nach und höre sofort auf, wenn der Tresor offen ist.");
+      }
+   }
+
+   @Test
+   public void wortGeknackt() {
+      Tresor t = new Tresor();
+      String wort = new Knacker(t).knackeWort(3);
+      int versuche = t.getVersuche();
+      Assertions.assertTrue(wort != null, "J2: knackeWort(3) liefert noch null.");
+      Assertions.assertTrue(t.pruefeWort(wort), "J2: Das gelieferte Wort öffnet den Tresor nicht.");
+      Assertions.assertTrue(versuche <= 17576, "J2: Mehr Versuche, als es Wörter mit 3 Buchstaben gibt (26 · 26 · 26 = 17576).");
+   }
+
+   @Test
+   public void leckGenutzt() {
+      Tresor t = new Tresor();
+      String wort = new Knacker(t).knackeMitLeck(6);
+      int versuche = t.getVersuche();
+      Assertions.assertTrue(wort != null, "J4: knackeMitLeck(6) liefert noch null.");
+      Assertions.assertEquals(6, t.richtigVonVorn(wort), "J4: Das gelieferte Wort ist nicht das Passwort.");
+      Assertions.assertTrue(versuche <= 156, "J4: Höchstens 26 Versuche je Buchstabe, also 6 · 26 = 156.");
+   }
+}
+</script>
+<!-- IDE-ENDE bruteforce -->
+</div>
+                        <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste, der Name <code>13-3-5 Brute Force.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/13-3-5%20Brute%20Force.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                    </div>
+                    <div class="coach" data-coach="i13-35-bruteforce"></div>
+                    <div class="lw" data-loesungsweg="Projekt">
+                        <template data-stufe="Tipp J1"><p>Eine Zählschleife über z von 0 bis 9999. In der Schleife: <code>String pin = mitNullen(z, 4);</code>, dann den Tresor fragen. Ist er offen: <code>return pin;</code>.</p></template>
+                        <template data-stufe="Tipp J2"><p>Erst die Anzahl ausrechnen: eine Schleife, die <code>anzahl</code> laenge-mal mit 26 multipliziert. Dann genauso wie J1, nur mit <code>wortNummer(nr, laenge)</code> statt <code>mitNullen</code>.</p></template>
+                        <template data-stufe="Tipp J3"><p>Versuche je Sekunde = Versuche : Zeit. 26⁸ ≈ 2,1 · 10¹¹ Wörter, im Mittel die Hälfte.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-5-brute-force.pdf">📝 Blatt 3.5 · Aufgabe 4 (optional)</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <div class="idee"><strong>„correct horse battery staple“: vier zufällige Wörter aus einer Liste von 7 776 Wörtern. Sicherer als „Tr0ub4dor&amp;3“?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Vier Wörter: 7776⁴ ≈ 3,7 · 10¹⁵ Möglichkeiten, wenn die Wörter wirklich zufällig gewählt werden, mit fünf Wörtern schon 2,8 · 10¹⁹. „Tr0ub4dor&amp;3“ sieht kompliziert aus, ist aber ein Wörterbuchwort mit bekannten Ersetzungen (o → 0, a → 4): Angreifer probieren solche Muster zuerst. Brute Force ist die schlechteste Strategie des Angreifers; echte Angreifer beginnen mit Listen geleakter Passwörter.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Bei der Enigma (1940) gab es rund 1,6 · 10²⁰ Einstellungen. Wie konnte Turings Bombe sie trotzdem finden?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Nicht durch reines Durchprobieren. Man kannte vermutete Klartextstücke („Wetterbericht“) und nutzte eine Schwäche der Enigma: Kein Buchstabe wird zu sich selbst verschlüsselt. Daraus folgten Bedingungen, die die allermeisten Einstellungen sofort ausschlossen, ähnlich wie das geschwätzige Schloss. Gute Verschlüsselung darf keine solchen Lecks haben.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-4-rekursion.html">← 3.4 Rekursion</a>
+                <a class="btn btn-primary" href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-5-brute-force-lsg.pdf">Lösung Blatt 3.5 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2013-3-5%20Brute%20Force.json" download>Lösung Projekt (JSON)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>≈ 1 Versuch/2 s → 1000 Codes ≈ 33 min (Mittel ≈ 17 min), 4 Ziffern × 10; geschwätzig ≤ 30 Versuche.</td></tr>
+                            <tr><td>2</td><td>Stumm: 1 / ≈ 500 / 1000, gleichverteilt; kᴸ, kᴸ/2, O(kᴸ) exponentiell in L.</td></tr>
+                            <tr><td>3</td><td>26⁸: 21 s · 95⁸: 7,7 Tage · 26¹²: 110 Tage · 26¹⁶: 1,4 · 10⁵ Jahre (Worst Case, 10¹⁰/s); Länge wirkt im Exponenten.</td></tr>
+                            <tr><td>4 (Java)</td><td>Geheimnisse: PIN 7395 (7 396 Versuche), „ok“ (375), „eis“ (2 931), „mint“ (216 678, in der Online-IDE ≈ 11 s, also ≈ 20 000 Versuche/s), Leck „schatz“ (77 Versuche). 8 Buchstaben: 26⁸/2 ≈ 10¹¹ Versuche ≈ 5 · 10⁶ s ≈ 2 Monate im Mittel.</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Lehrplan: „begründen, dass ein hoher Laufzeitaufwand sicherheitsrelevant sein kann, z. B. bei der Ermittlung eines Passworts mit dem Brute-Force-Verfahren“; Inhalt „Brute-Force-Verfahren“. Anknüpfung an Informatik 11 (5.5 Brute Force bei Caesar/Vigenère/AES). Das geschwätzige Schloss führt zu Seitenkanälen (Timing-Angriffe), das stumme liefert Best/Average/Worst Case noch einmal mit Gleichverteilung. Der Passwort-Rechner nimmt bewusst kein Passwort entgegen, nur Länge und Zeichenarten. Die Angreifer-Geschwindigkeiten sind Größenordnungen (Stand 2026). Die Geheimnisse im Java-Projekt stehen nur als Hash im Code; die Lösungswerte hier nicht an Schüler:innen weitergeben.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

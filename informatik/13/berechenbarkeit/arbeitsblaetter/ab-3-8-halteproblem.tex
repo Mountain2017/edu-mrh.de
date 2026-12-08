@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-8-halteproblem.tex
+% Lösung:  xelatex ab-3-8-halteproblem-lsg.tex
+% Progression: Sei das Orakel (Plausibilität) -> Rollenspiel Orakel und Trotzkopf (Protokoll)
+%              -> Widerspruchsbeweis als Lückentext -> Gegenbeispiel zu einem Tester -> Virenscanner
+\begin{document}
+\abtitel{3.8}{Das Halteproblem}
+
+\begin{aufgabe}[Sei das Orakel: hält an, hält nie an oder weiß niemand? \normalfont(Zahlen ohne Überlauf)]{1}
+{\renewcommand{\arraystretch}{1.1}\small
+\begin{tabularx}{\linewidth}{|X|c|}\hline
+\textbf{Programm} & \textbf{Antwort}\\\hline
+\code{int x = 1; while (x != 10) \{ x = x + 3; \}}\schreibzeile & \makebox[3.6cm]{\lsgtext{hält an}}\\\hline
+\code{int x = 2; while (x != 10) \{ x = x + 3; \}}\schreibzeile & \lsgtext{hält nie an}\\\hline
+Collatz mit Startzahl 27 (\code{n = n / 2} bzw. \code{n = 3 * n + 1}, bis \code{n == 1})\schreibzeile & \lsgtext{hält an (111 Schritte)}\\\hline
+Suche eine gerade Zahl, die keine Summe zweier Primzahlen ist\schreibzeile & \lsgtext{weiß niemand}\\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\begin{aufgabe}[Rollenspiel Orakel und Trotzkopf: Protokoll]{2}
+{\renewcommand{\arraystretch}{1.1}\small
+\begin{tabularx}{\linewidth}{|l|c|X|c|}\hline
+\textbf{Karte (Eingabe)} & \textbf{Orakel sagt} & \textbf{Was passiert wirklich?} & \textbf{Orakel recht?}\\\hline
+GRUSS (KREISEL)\schreibzeile & & \lsgtext{Hallo, setzt sich: hält} & \\\hline
+SPIEGEL (KREISEL)\schreibzeile & & \lsgtext{KREISEL läuft endlos: hält nicht} & \\\hline
+TROTZ (TROTZ), Runde 1\schreibzeile & \lsgtext{hält} & \lsgtext{läuft für immer um den Tisch} & \lsgtext{nein}\\\hline
+TROTZ (TROTZ), Runde 2\schreibzeile & \lsgtext{hält nicht} & \lsgtext{setzt sich sofort: hält} & \lsgtext{nein}\\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\begin{merke}[Der Widerspruchsbeweis (Turing 1936)]
+\lueckentext
+\nr{1} \textbf{Annahme:} Es gibt ein Programm H, das für jedes Programm P und jede Eingabe E \lsg[4.5cm]{richtig entscheidet}, ob P mit E anhält.\\
+\nr{2} \textbf{Konstruktion:} Trotz(x) fragt H(x, x). Sagt H „hält“, \lsg[4.5cm]{läuft Trotz endlos}; sagt H „hält nicht“, \lsg[4.5cm]{hält Trotz sofort}.\\
+\nr{3} \textbf{Die Frage:} Was tut \lsg[3.5cm]{Trotz(Trotz)}?\\
+\nr{4} \textbf{Fall 1:} H sagt „hält“. Dann \lsgrest{läuft Trotz(Trotz) endlos, also irrt H.}
+\nr{5} \textbf{Fall 2:} H sagt „hält nicht“. Dann \lsgrest{hält Trotz(Trotz) sofort, also irrt H.}
+\nr{6} \textbf{Folgerung:} In beiden Fällen ein \lsg[3.5cm]{Widerspruch}. Also war die \lsg[3cm]{Annahme} falsch: Das Halteproblem ist \lsg[4.5cm]{nicht entscheidbar}.
+\end{merke}
+
+\newpage
+\begin{aufgabe}[Tester mit Gegenbeispiel]{4}
+\textbf{a)} Ein Tester sagt „hält nie“, wenn in einer Schleife die Variable der Bedingung nie verändert wird, sonst „hält“. Gib ein Programm an, bei dem er sich irrt:\par\vspace{1mm}
+\lsgfeld{2}{int x = 1;\\while (x != 8) \{ x = x + 2; \} \hfill// x wird verändert, trifft 8 aber nie}\par
+\textbf{b)} Bei endlichen Automaten kann man das Anhalten doch entscheiden, weil
+\lsglinien{2}{sie nur endlich viele Zustände haben: Wiederholt sich ein Zustand, wiederholt sich alles. Turing spricht über Programme mit unbegrenztem Speicher.}
+\end{aufgabe}
+
+\begin{aufgabe}[„Unser Scanner erkennt garantiert jede Schadsoftware.“ Nimm Stellung.]{5}
+\lsglinien{4}{Unmöglich: „Richtet Schaden an?“ fragt nach dem Verhalten eines Programms und ist wie das Halteproblem unentscheidbar (Satz von Rice). Wie bei Trotz könnte ein Programm den Scanner fragen und das Gegenteil tun. Scanner nutzen Signaturen und Heuristiken und machen zwangsläufig Fehler.}
+\end{aufgabe}
+\end{document}

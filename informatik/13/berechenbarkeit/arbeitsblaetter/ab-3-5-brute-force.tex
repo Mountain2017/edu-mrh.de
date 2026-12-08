@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Blatt:   xelatex ab-3-5-brute-force.tex
+% Lösung:  xelatex ab-3-5-brute-force-lsg.tex
+% Progression: Zahlenschloss-Duell (stumm/geschwätzig) -> Best/Average/Worst, k^L
+%              -> Passwort-Tabelle -> Merkkasten Sicherheitsrelevanz -> Java optional: hochrechnen
+\begin{document}
+\abtitel{3.5}{Brute Force und Passwörter}
+
+\begin{aufgabe}[Das Zahlenschloss-Duell \normalfont(unplugged zu dritt, Code 000 bis 999)]{1}
+\lueckentext
+\textbf{a)} Versuche in 2 Minuten: \luecke[2.25cm], also etwa \luecke[2.25cm] s je Versuch. Hochgerechnet:\\
+alle 1000 Codes (schlimmster Fall): \lsg[3cm]{ca. 33 min}\quad im Mittel: \lsg[3cm]{ca. 17 min}\quad bei 4 Ziffern: \lsg[3cm]{ca. 5,6 h}\\
+\textbf{b)} Das geschwätzige Schloss braucht höchstens \lsg[2.25cm]{30} Versuche.\\ Grund:\lsgrest{Man kann jede Ziffer einzeln knacken, je höchstens 10 Versuche.}
+\end{aufgabe}
+
+\begin{aufgabe}[1000 Schlösser knacken \normalfont(Werkzeug „Zahlenschloss“)]{2}
+\lueckentext
+\textbf{a)} Stummes Schloss, 3 Stellen: bester Fall \lsg[2.25cm]{1}, Mittel \lsg[2.25cm]{ca. 500}, schlimmster Fall \lsg[2.25cm]{1000}.\\
+\textbf{b)} Code aus $L$ Zeichen, je $k$ Möglichkeiten: Es gibt \lsg[2.25cm]{$k^L$} Codes. Brute Force braucht im schlimmsten Fall \lsg[2.25cm]{$k^L$}, im Mittel \lsg[2.25cm]{$k^L/2$} Versuche. Der Aufwand ist \lsg[3.5cm]{exponentiell} in der Länge $L$.
+\end{aufgabe}
+
+\begin{aufgabe}[Wie lange hält ein Passwort? \normalfont(Passwort-Rechner, Grafikkarte: $10^{10}$ Versuche/s)]{3}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+\textbf{Passwort} & \textbf{Möglichkeiten} & \textbf{schlimmster Fall}\\\hline
+8 Kleinbuchstaben\schreibzeile & \lsgtext{$26^8 \approx 2{,}1 \cdot 10^{11}$} & \lsgtext{21 s}\\\hline
+8 Zeichen aus allen 95\schreibzeile & \lsgtext{$95^8 \approx 6{,}6 \cdot 10^{15}$} & \lsgtext{7,7 Tage}\\\hline
+12 Kleinbuchstaben\schreibzeile & \lsgtext{$26^{12} \approx 9{,}5 \cdot 10^{16}$} & \lsgtext{110 Tage}\\\hline
+16 Kleinbuchstaben\schreibzeile & \lsgtext{$26^{16} \approx 4{,}4 \cdot 10^{22}$} & \lsgtext{$1{,}4 \cdot 10^5$ Jahre}\\\hline
+\end{tabularx}}\par
+\textbf{b)} Mehr Wirkung hat ein zusätzliches \lsg[3cm]{Zeichen}, weil
+\lsglinien{2}{die Länge im Exponenten steht: Jedes Zeichen multipliziert mit k, eine Zeichenart vergrößert nur die Basis.}
+\textbf{c)} Passwörter werden absichtlich langsam geprüft, weil
+\lsglinien{2}{der Mensch nur einmal prüft (0,1 s fällt nicht auf), der Angreifer aber Milliarden Mal: Jede Verlangsamung vervielfacht seine Zeit.}
+\end{aufgabe}
+
+\begin{merke}[Brute Force und Sicherheit]
+\lueckentext
+\textbf{Brute Force:} alle möglichen Lösungen \lsg[4.5cm]{systematisch durchprobieren}, bis eine passt. Bei $L$ Zeichen aus $k$ möglichen: Aufwand \lsg[2.6cm]{$O(k^L)$}.\\
+\textbf{Sicherheitsrelevanz:} Der Angreifer braucht \lsg[3.5cm]{exponentiell} viel Zeit, der berechtigte Nutzer prüft nur \lsg[2.6cm]{einmal}. Schutz: \lsgrest{lange Passwörter, Sperren, langsame Hashes, 2FA}
+Verrät ein System \lsg[3.5cm]{Teilwissen} (auch über die Zeit!), wird aus $k^L$ nur \lsg[2.25cm]{$k \cdot L$}.
+\end{merke}
+
+\newpage
+\begin{aufgabe}[Optional (Java): den Tresor knacken und hochrechnen \normalfont(Projekt 13-3-5)]{4}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}\hline
+\textbf{Buchstaben} & \textbf{2} & \textbf{3} & \textbf{4}\\\hline
+Versuche\schreibzeile & \lsgtext{375} & \lsgtext{2\,931} & \lsgtext{216\,678}\\\hline
+Zeit in ms\schreibzeile & \lsgtext{ca. 1} & \lsgtext{ca. 130} & \lsgtext{ca. 11\,000}\\\hline
+\end{tabularx}}\par\vspace{1mm}
+{\lueckentext Die Online-IDE schafft etwa \lsg[3cm]{20\,000} Versuche pro Sekunde. 8 Buchstaben ($26^8 \approx 2{,}1 \cdot 10^{11}$) dauern im Mittel etwa \lsg[3.5cm]{2 Monate}.\par}
+\end{aufgabe}
+\end{document}

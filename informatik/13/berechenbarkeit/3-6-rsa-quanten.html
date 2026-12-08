@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.6 RSA, Quantencomputer und die NSA | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Informatik 13, Grenzen der Berechenbarkeit: Warum RSA sicher ist (Faktorisieren ist exponentiell in der Bitlänge), was der Shor-Algorithmus auf einem Quantencomputer ändert, warum das klassisch nicht geht, Post-Quanten-Kryptografie und der NSA-Hinweis vom Dezember 2026.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="../rechner/rechner.css">
+    <link rel="stylesheet" href="berechenbarkeit.css">
+    <script defer src="../rechner/rechner.js"></script>
+    <script defer src="berechenbarkeit.js"></script>
+    <script defer src="sicherheit.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🖥️</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="berechenbarkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 3.6</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#nsa">📰 Die NSA drängt</a></li>
+            <li><a href="#wettrennen">✂️ Multiplizieren gegen Zerlegen</a></li>
+            <li><a href="#bits">🧮 Es kommt auf die Bits an</a></li>
+            <li><a href="#festhalten">📝 Warum RSA hält</a></li>
+            <li><a href="#shor">⚛️ Exkurs: Shor</a></li>
+            <li><a href="#pqc">🛡️ Was jetzt?</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Grenzen der Berechenbarkeit</div>
+            <ul class="sidebar-menu">
+                <li><a href="berechenbarkeit.html">Übersicht</a></li>
+                <li><a href="3-1-laufzeit.html">3.1 Wie lange dauert das?</a></li>
+                <li><a href="3-2-o-notation.html">3.2 Wachstum und O-Notation</a></li>
+                <li><a href="3-3-sortieren.html">3.3 Sortieren: Best, Average, Worst Case</a></li>
+                <li><a href="3-4-rekursion.html">3.4 Rekursion: Aufrufe zählen</a></li>
+                <li><a href="3-5-brute-force.html">3.5 Brute Force und Passwörter</a></li>
+                <li><a href="3-6-rsa-quanten.html">3.6 RSA, Quantencomputer und die NSA</a></li>
+                <li><a href="3-7-p-np.html">3.7 P und NP</a></li>
+                <li><a href="3-8-halteproblem.html">3.8 Das Halteproblem</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rm-hero">
+                <h1 class="hero-title">3.6 RSA, Quantencomputer und die NSA</h1>
+                <p class="hero-subtitle">Grenzen der Berechenbarkeit · Informatik 13 · 1 bis 2 Stunden</p>
+                <span class="rm-kompetenz">Du kannst: begründen, warum RSA auf einem exponentiellen Aufwand beruht, erklären, was ein Quantencomputer daran ändert, und einschätzen, warum Behörden schon heute umstellen.</span>
+                <div class="rm-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Arbeitsblatt 3.6 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-3-6-rsa-quanten.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#nsa">📰 Aufhänger</a><a class="p-investigate" href="#wettrennen">✂️ Wettrennen</a><a class="p-modify" href="#bits">🧮 Bits</a><a class="p-note" href="#festhalten">📝 Festhalten</a><a class="p-ausblick" href="#shor">⚛️ Shor</a><a class="p-make" href="#pqc">🛡️ Was jetzt?</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a>
+            </div>
+
+            <section id="nsa" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">📰</span><h2>Die NSA drängt zur Eile<small>Ein aktueller Aufhänger</small></h2></div>
+                <div class="phase-body">
+                    <div class="news">
+                        <div class="news-kopf"><span>Sicherheit · Dezember 2026</span><span>Stand: 8. 12. 2026</span></div>
+                        <div class="news-body">
+                            <h4>„Immediate Actions to Push Toward Post-Quantum“</h4>
+                            <p>Anfang Dezember 2026 hat der US-Geheimdienst NSA unter diesem Titel einen Sicherheitshinweis veröffentlicht. Betreiber von Systemen der nationalen Sicherheit sollen <strong>sofort</strong> erfassen, wo sie welche Public-Key-Verfahren einsetzen, Geräte ersetzen, die sich nicht umrüsten lassen, und auf quantensichere Verfahren umstellen. Hintergrund: Nach den Regeln der NSA-Verfahrenssammlung <strong>CNSA 2.0</strong> müssen neu beschaffte Systeme der nationalen Sicherheit ab dem <strong>1. Januar 2027</strong> quantensichere Algorithmen unterstützen; RSA und elliptische Kurven werden dort schrittweise abgelöst.</p>
+                            <p>In sozialen Netzwerken machte daraufhin das Gerücht die Runde, „RSA sei geknackt“. Das stimmt nicht: Der Hinweis setzt keine neue Frist und behauptet keinen Bruch, und öffentlich ist RSA mit 2048 Bit bis heute nicht geknackt.</p>
+                            <p class="news-quelle">Quellen: NSA Cybersecurity Advisory (Dezember 2026); Berichte u. a. von CyberScoop (2. 12. 2026). Der Stand kann sich ändern: Recherchiere die aktuelle Lage selbst.</p>
+                        </div>
+                    </div>
+                    <p>Merkwürdig: Warum soll man <em>jetzt</em> umstellen, wenn RSA noch hält und es den gefährlichen Quantencomputer noch gar nicht gibt? Um das zu beantworten, brauchst du alles aus diesem Kapitel: Laufzeit, exponentielles Wachstum, Brute Force. Halte deine erste Vermutung fest und prüfe sie am Ende der Station.</p>
+                </div>
+            </section>
+
+            <section id="wettrennen" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">✂️</span><h2>Multiplizieren gegen Zerlegen<small>Aufgabe 1: unplugged zu zweit</small></h2></div>
+                <div class="phase-body">
+                    <p>Erinnerung an Klasse 11: Bei RSA ist der öffentliche Schlüssel eine Zahl N = p · q aus zwei geheimen Primzahlen. Wer p und q kennt, kann den privaten Schlüssel ausrechnen. RSA ist also nur so sicher, wie das <strong>Zerlegen</strong> von N schwer ist.</p>
+                    <div class="unplugged">
+                        <h4>Das Primzahl-Wettrennen (Partnerarbeit mit Taschenrechner)</h4>
+                        <div class="rollen">
+                            <div class="rolle"><b>A: Schlüssel erzeugen</b>multipliziert 61 · 89 und danach 409 · 509 und stoppt jeweils die Zeit.</div>
+                            <div class="rolle"><b>B: Angreifer:in</b>bekommt nur die Ergebnisse 5 429 und 208 181 und muss sie in zwei Primfaktoren zerlegen. Erlaubt: Taschenrechner, Primzahlliste. Zeit stoppen.</div>
+                        </div>
+                        <p>Danach tauschen und überlegen: Welche Zahlen muss B ausprobieren? Bis wohin höchstens?</p>
+                        <p class="material">Material: Taschenrechner, Liste der Primzahlen bis 500 (auf dem Blatt). Bitte die Faktoren nicht vorher verraten!</p>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 1a:</strong> Tragt die Zeiten auf dem Blatt ein.</li>
+                        <li><strong>Aufgabe 1b:</strong> Begründe, warum man beim Zerlegen nur bis √N probieren muss.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Lösung" data-halten><p>a) Multiplizieren dauert Sekunden. Zerlegen: 5 429 = 61 · 89 nach 18 Primzahlen (2, 3, 5, …, 61), 208 181 = 409 · 509 nach 80 Primzahlen, das sind schnell 15 Minuten.<br>b) Wäre N = p · q mit beiden Faktoren größer als √N, dann wäre p · q &gt; √N · √N = N. Der kleinere Faktor ist also höchstens √N.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Blatt 3.6 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="bits" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🧮</span><h2>Es kommt auf die Bits an<small>Aufgabe 2: Probedivision messen und hochrechnen</small></h2></div>
+                <div class="phase-body">
+                    <p>Das Werkzeug erzeugt zwei zufällige Primzahlen und multipliziert sie. Dann zerlegt es N wie B: Division durch 2, 3, 5, 7, 9, … bis √N. Erhöhe die Bitlänge schrittweise.</p>
+                    <div class="werk" data-faktor></div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 2a:</strong> Zerlege Zahlen mit 24, 32, 40 und 48 Bit und trage die Divisionen ein. Um welchen Faktor wächst der Aufwand je 8 Bit mehr?</li>
+                        <li><strong>Aufgabe 2b:</strong> Die Probedivision braucht etwa √N Schritte. Sieht aus wie „schneller als linear“. Warum ist das trotzdem exponentiell? Tipp: Was ist hier die Eingabegröße n?</li>
+                        <li><strong>Aufgabe 2c:</strong> Lies die Hochrechnung für 2048 Bit ab.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Tipp"><p>Eine Zahl mit b Bit liegt bei etwa 2ᵇ. Wie groß ist dann √N?</p></template>
+                        <template data-stufe="Lösung" data-halten><p>a) Je 8 Bit mehr etwa × 16 (Zufallsschwankungen, weil der kleinere Faktor mal näher an √N liegt, mal weiter weg).<br>b) Die Eingabe ist die Zahl N, aufgeschrieben mit b Bit. Eingabegröße ist also b, nicht N. N ≈ 2ᵇ, also √N ≈ 2ᵇ⸍² Divisionen: <strong>exponentiell in b</strong>. Jedes zusätzliche Bit macht die Arbeit √2-mal, jede 2 Bit doppelt so groß. Multiplizieren dagegen braucht etwa b² Ziffernschritte: polynomial.<br>c) Etwa 2¹⁰²³ ≈ 10³⁰⁸ Divisionen, unvorstellbar viele Universumsalter.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Blatt 3.6 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="festhalten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Warum RSA hält – und was es voraussetzt</small></h2></div>
+                <div class="phase-body">
+                    <div class="konzept">
+                        <h4>Merkkasten zum Vergleichen</h4>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Merkkasten" data-halten>
+                                <p><strong>Einwegfunktion:</strong> Multiplizieren zweier Primzahlen mit je b/2 Bit ist polynomial (etwa b² Schritte), das Zerlegen durch Probedivision exponentiell in b (etwa 2ᵇ⸍² Schritte). Die Eingabegröße ist die <strong>Länge</strong> der Zahl in Bit, nicht ihr Wert.</p>
+                                <p>Die besten bekannten klassischen Verfahren (Zahlkörpersieb) sind viel schneller als Probedivision, aber immer noch nicht polynomial. Rekord: 2020 wurde RSA-250 (829 Bit) zerlegt, mit rund 2 700 Jahren Rechenzeit auf einem Prozessorkern, verteilt auf viele Rechner. 2048 Bit sind weit außer Reichweite.</p>
+                                <p><strong>Achtung:</strong> Dass Zerlegen schwer ist, ist nur eine <strong>Vermutung</strong>. Niemand hat bewiesen, dass es kein schnelles klassisches Verfahren gibt (mehr dazu in 3.7). Und für Quantencomputer gibt es eines.</p>
+                            </template>
+                        </div>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Blatt 3.6 · Merkkasten</a></p>
+                </div>
+            </section>
+
+            <section id="shor" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">⚛️</span><h2>Exkurs: Der Shor-Algorithmus<small>Aufgabe 3: Warum das auf Quanten geht und normal nicht</small></h2></div>
+                <div class="phase-body">
+                    <p>Peter Shor fand 1994 einen Umweg: Statt Teiler zu suchen, sucht man eine <strong>Periode</strong>. Wähle eine Zahl a und berechne a⁰, a¹, a², … jeweils mod N. Irgendwann kommt wieder 1 heraus, und ab dann wiederholt sich alles. Die Länge r dieser Wiederholung heißt Periode. Aus r folgen die Faktoren mit dem ggT, den der Euklidische Algorithmus blitzschnell berechnet.</p>
+                    <div class="code-paar">
+                        <div class="weiter-karte"><h4>① Periode finden (der schwere Teil)</h4><p>N = 15, a = 7: 7⁰ = 1, 7¹ = 7, 7² = 49 mod 15 = 4, 7³ = 4 · 7 = 28 mod 15 = 13, 7⁴ = 13 · 7 = 91 mod 15 = 1. Periode r = 4.</p></div>
+                        <div class="weiter-karte"><h4>② Faktoren ausrechnen (leicht)</h4><p>Ist r gerade, berechne y = a^(r/2) mod N = 7² mod 15 = 4. Dann sind ggT(y − 1, N) = ggT(3, 15) = <strong>3</strong> und ggT(y + 1, N) = ggT(5, 15) = <strong>5</strong> Teiler von N.</p></div>
+                    </div>
+                    <p><strong>Warum ist ① klassisch schwer?</strong> Die Periode kann fast so groß wie N sein. Wer aˣ einfach der Reihe nach ausrechnet, braucht bis zu N Schritte, also wieder exponentiell in der Bitlänge. Kein klassischer Rechner kennt eine Abkürzung.</p>
+                    <div class="werk" data-periode></div>
+                    <h3>Was der Quantencomputer anders macht</h3>
+                    <ol>
+                        <li><strong>Überlagerung:</strong> Ein Register aus q Qubits wird in eine Überlagerung aller 2^q Werte von x gebracht (<a href="../hardware/e6-qubit.html">E.6</a>). Eine einzige Schaltung berechnet aˣ mod N dann für die ganze Überlagerung.</li>
+                        <li><strong>Aber:</strong> Misst man jetzt, bekommt man nur <em>einen</em> zufälligen Wert. Die vielen Ergebnisse sind nicht einzeln ablesbar. „Der Quantencomputer probiert alles gleichzeitig aus“ ist deshalb falsch.</li>
+                        <li><strong>Interferenz:</strong> Die Quanten-Fourier-Transformation lässt die Amplituden so überlagern, dass sie sich bei falschen Antworten gegenseitig auslöschen und bei Vielfachen von 2^q/r verstärken, wie Wellen (<a href="../hardware/e7-quanten-programmieren.html">E.7</a>). Die Messung liefert dann mit hoher Wahrscheinlichkeit einen Wert, aus dem sich r ablesen lässt (Balkendiagramm oben).</li>
+                        <li><strong>Aufwand:</strong> etwa b³ Gatter für eine Zahl mit b Bit: <strong>polynomial</strong>. Aus „Milliarden Universumsalter“ werden Stunden bis Tage.</li>
+                    </ol>
+                    <div class="stolper"><strong>Und warum kann ein normaler Computer das nicht einfach nachmachen?</strong> Er kann, aber nur, indem er alle 2^q Amplituden einzeln speichert und verrechnet. Das Werkzeug oben tut genau das, für 8 bis 14 Qubits. Für 50 Qubits wären es 2⁵⁰ komplexe Zahlen, rund 18 Petabyte Speicher; für RSA-2048 braucht Shor einige tausend fehlerfreie Qubits, also 2⁴⁰⁰⁰ Amplituden. Die Natur „speichert“ diese Überlagerung im Quantenzustand von selbst, ein klassischer Rechner muss sie Zahl für Zahl aufschreiben.</div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 3a:</strong> Führe Shor für N = 21 und a = 2 auf dem Blatt von Hand durch: Periode, y, beide ggT.</li>
+                        <li><strong>Aufgabe 3b:</strong> Wähle oben N = 15 und miss mehrmals. Welche Werte von y kommen vor? Wie folgt daraus r?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Lösung" data-halten><p>a) 2ˣ mod 21: 1, 2, 4, 8, 16, 11, 1 → r = 6. y = 2³ mod 21 = 8. ggT(7, 21) = 7, ggT(9, 21) = 3. Also 21 = 3 · 7.<br>b) Bei N = 15, a = 7 hat das Register 8 Qubits (Q = 256). Es kommen nur y = 0, 64, 128, 192 vor, jeweils mit Wahrscheinlichkeit ¼. y/Q ist dann 0, ¼, ½ oder ¾ = s/4: Der Nenner verrät r = 4. Bei ½ liefert der Bruch nur 2, aber ein kurzer Test der Vielfachen (2, 4) findet r = 4.</p></template>
+                    </div>
+                    <p>Stand der Technik: 2024 zeigte Googles Chip „Willow“ mit 105 Qubits, dass Fehlerkorrektur mit wachsender Größe besser wird. Eine Abschätzung von 2025 kommt für RSA-2048 auf knapp eine Million fehleranfälliger Qubits und rund eine Woche Laufzeit. So ein Gerät gibt es noch nicht, aber der Abstand schrumpft.</p>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Blatt 3.6 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="pqc" class="phase make">
+                <div class="phase-head"><span class="phase-icon">🛡️</span><h2>Was jetzt? Post-Quanten-Kryptografie<small>Aufgabe 4: zurück zur NSA</small></h2></div>
+                <div class="phase-body">
+                    <p>Die Antwort sind neue Verfahren, die auf anderen Problemen beruhen, für die auch Quantencomputer keinen schnellen Algorithmus kennen, vor allem Probleme in hochdimensionalen <strong>Gittern</strong>. Die US-Normungsbehörde NIST hat 2024 die ersten Standards veröffentlicht: <strong>ML-KEM</strong> (Schlüsselaustausch, früher „Kyber“) und <strong>ML-DSA</strong> (Signaturen). Messenger wie Signal (seit 2023) und iMessage (seit 2024) sowie gängige Browser verwenden sie bereits, meist kombiniert mit den klassischen Verfahren („hybrid“).</p>
+                    <div class="konzept">
+                        <h4>Jetzt sammeln, später entschlüsseln</h4>
+                        <p>Angreifer können verschlüsselte Daten <strong>heute</strong> mitschneiden und speichern, um sie in 10 oder 15 Jahren mit einem Quantencomputer zu entschlüsseln („harvest now, decrypt later“). Der Kryptograf Michele Mosca hat daraus eine Faustregel gemacht: Sei x die Zeit, die Daten geheim bleiben müssen, y die Zeit für die Umstellung aller Systeme und z die Zeit, bis es einen passenden Quantencomputer gibt. Wenn <strong>x + y &gt; z</strong>, ist es schon zu spät.</p>
+                    </div>
+                    <ol class="aufgaben">
+                        <li><strong>Aufgabe 4:</strong> Die NSA schützt Daten, die 25 Jahre geheim bleiben müssen. Die Umstellung aller Geräte dauert erfahrungsgemäß rund 10 Jahre. Fachleute schätzen z sehr unterschiedlich, oft auf 10 bis 20 Jahre. Begründe mit Moscas Regel und deinem Wissen über exponentiellen Aufwand, warum die NSA 2026 zur Eile drängt, obwohl RSA nicht geknackt ist.</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 4">
+                        <template data-stufe="Lösung" data-halten><p>x + y = 25 + 10 = 35 Jahre &gt; z (10 bis 20 Jahre): Daten, die heute mitgeschnitten werden, wären noch geheimhaltungsbedürftig, wenn sie entschlüsselbar werden. RSA ist sicher, weil Zerlegen für klassische Rechner exponentiell lange dauert. Shor macht daraus einen polynomialen Aufwand; dann hilft auch ein längerer Schlüssel kaum noch (b³ wächst langsam). Gegen Brute Force hilft „ein Bit mehr“, gegen einen polynomialen Algorithmus nicht. Deshalb muss das Verfahren gewechselt werden, nicht die Schlüssellänge, und das dauert Jahre.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-3-6-rsa-quanten.pdf">📝 Blatt 3.6 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Besprecht mündlich</small></h2></div>
+                <div class="phase-body">
+                    <div class="idee"><strong>Bricht ein Quantencomputer auch AES und Passwörter?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Nicht so drastisch. Für ungeordnetes Durchsuchen gibt es nur den Grover-Algorithmus: √M statt M Versuche. Aus 2¹²⁸ werden 2⁶⁴. Das ist immer noch exponentiell, man verdoppelt einfach die Schlüssellänge (AES-256). Shor ist so gefährlich, weil er die besondere Struktur (Periode) von RSA ausnutzt, nicht weil er alles durchprobiert.</p></template>
+                        </div>
+                    </div>
+                    <div class="idee"><strong>Woher weiß man, dass die neuen Gitter-Verfahren sicher sind?</strong>
+                        <div class="lw lw-kurz" data-loesungsweg="">
+                            <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Man weiß es nicht sicher, genauso wenig wie bei RSA. Man vertraut darauf, dass viele Fachleute jahrelang vergeblich nach schnellen Angriffen gesucht haben. Deshalb kombiniert man alte und neue Verfahren (hybrid): Ein Angreifer müsste beide brechen. Und deshalb ist „Krypto-Agilität“ wichtig: Systeme sollen Verfahren austauschen können, ohne neu gebaut zu werden.</p></template>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="3-5-brute-force.html">← 3.5 Brute Force</a>
+                <a class="btn btn-primary" href="3-7-p-np.html">3.7 P und NP →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-6-rsa-quanten-lsg.pdf">Lösung Blatt 3.6 (PDF)</a></p>
+                    <div class="tab-scroll">
+                        <table>
+                            <tr><th>Aufgabe</th><th>Lösung / Hinweis</th></tr>
+                            <tr><td>1</td><td>5 429 = 61 · 89 (18 Primzahlen bis 61), 208 181 = 409 · 509 (80 Primzahlen bis 409); nur bis √N, weil sonst p · q &gt; N.</td></tr>
+                            <tr><td>2</td><td>Je 8 Bit ≈ × 16; Eingabegröße b = Bitlänge, √N ≈ 2ᵇ⸍², exponentiell; 2048 Bit ≈ 10³⁰⁸ Divisionen.</td></tr>
+                            <tr><td>3</td><td>N = 21, a = 2: r = 6, y = 8, ggT(7, 21) = 7, ggT(9, 21) = 3. N = 15: y ∈ {0, 64, 128, 192}, y/256 = s/4.</td></tr>
+                            <tr><td>4</td><td>x + y = 35 &gt; z; Shor polynomial → Schlüsselverlängerung hilft nicht, Verfahrenswechsel nötig, dauert Jahre.</td></tr>
+                        </table>
+                    </div>
+                    <p class="mt-2"><strong>Einordnung:</strong> Vertiefung des Sicherheitsbezugs (Lehrplan: hoher Laufzeitaufwand sicherheitsrelevant) und Anknüpfung an Informatik 11 (RSA) und den Hardware-Exkurs E.6/E.7. Der Shor-Teil ist ein Exkurs: Lehrplanrelevant ist die Einsicht „Faktorisieren ist exponentiell in der Bitlänge, Sicherheit beruht auf einer unbewiesenen Annahme“. Die Simulation berechnet die Messverteilung nach der QFT exakt (geometrische Reihe je Restklasse), nicht als Animation. Der NSA-Aufhänger hat Stand 8. 12. 2026; vor dem Einsatz den aktuellen Stand prüfen, Schüler:innen recherchieren lassen und auf seriöse Quellen achten (das Gerücht „RSA ist geknackt“ ist ein gutes Beispiel für Quellenkritik).</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

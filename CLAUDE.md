@@ -462,7 +462,23 @@ Dateien, damit Design-Änderungen sofort ankommen).
   freie `werkstatt.html`. Skripte: `logik.js` (Symbole, Werkstatt mit Aufgaben in `AUFGABEN`, Übertragswelle),
   `hardware.js` (E.1–E.5), `quanten.js` (E.6–E.8); Stil `hardware.css` auf `../rechner/rechner.css`, Quiz und
   Lösungsweg aus `../rechner/rechner.js`. Schaltzeichen-Norm in `localStorage 'hwNorm'`
-
+- 13 Grenzen der Berechenbarkeit (neues Format, → AB, LB 3, ca. 13 Std., Blätter bewusst kurz und auf Arbeitsweisen
+  bezogen, Erklärungen auf den Seiten): `13/berechenbarkeit/berechenbarkeit.html` (Übersicht) mit 3.1 Laufzeit
+  (Hardware/Moore, Zeitstrahl Turing → NSA, Kontaktabgleich, Zahlenraten, Messen/Zählen), 3.2 O-Notation (Zähl-Labor,
+  Verdopplungstest, c/n₀), 3.3 Sortieren Best/Average/Worst (verdeckte Sortiermaschine, Bubblesort wie Klasse 10 mit
+  fertig-Flag: n − 1 / n(n − 1), Einfügen n − 1 / n(n − 1)/2, Auswählen immer n(n − 1)/2; Quicksort-Worst-Case als Angriff),
+  3.4 Rekursion (fib-Aufrufe 2·fib(n+1) − 1 wie Klasse 12, Hanoi 2ⁿ − 1), 3.5 Brute Force (Zahlenschloss stumm/geschwätzig,
+  Passwort-Rechner ohne Passworteingabe, Timing-Angriffe), 3.6 RSA/Shor/NSA (NSA-Advisory Dez. 2026 „Immediate Actions to Push
+  Toward Post-Quantum“, CNSA 2.0 ab 1. 1. 2027, Stand 8. 12. 2026 – vor Einsatz aktualisieren; Probedivision nach Bitlänge,
+  Shor-Simulation mit exakter QFT-Messverteilung, Mosca), 3.7 P/NP (Klausurplan als 3-Färbung, Graph in `grenzen.js` und auf
+  Blatt 3.7 identisch; Landkarte bis EXPSPACE), 3.8 Halteproblem (Orakel-Quiz, Rollenspiel Orakel/Trotzkopf, Trotz-Duell,
+  Tester-Werkstatt, Satz von Rice). Unplugged-Phase in jeder Station außer 3.2. Werkzeuge: `berechenbarkeit.js` (Basis `window.BB`,
+  3.1–3.4), `sicherheit.js` (3.5/3.6), `grenzen.js` (3.7/3.8), Quiz/Lösungsweg aus `../rechner/rechner.js`, Stil `berechenbarkeit.css`
+  auf `../rechner/rechner.css`. Java optional (3.3 `13-3-3 Sortieren`, 3.5 `13-3-5 Brute Force` mit Geheimnissen nur als Hash,
+  3.8 `13-3-8 Halteproblem` mit `Schleife.fuerImmer()`), Coach `ide-coach.js` (Engine aus Klasse 12, Halteproblem mit
+  `stapelGrenze`). **IDE-Code nur im Generator ändern:** `13/material/berechenbarkeit/generator/gen_ide.py` (nur lokal, im
+  Repo-Root aufrufen, Quellen in `ide/<projekt>/{start,lsg,gemeinsam}`) schreibt JSON, LSG-JSON und die Blöcke zwischen
+  `<!-- IDE-START sortieren|bruteforce|halteproblem -->`
 - 13 Künstliche Intelligenz (neues Format, → AB, **eine Sequenz für gA (LB 4, 18 Std.) und eA (LB 2, 34 Std.)**):
   `13/ki/ki.html` (Übersicht mit Niveau-Schalter, `localStorage 'kiNiveau'`, Links `ki.html?niveau=ga|ea`; in
   `informatik.html` eigener Block). Kern 1–10 für beide: 1 Lernarten („Sei die KI“), 2 Merkmalsraum/k-NN,
