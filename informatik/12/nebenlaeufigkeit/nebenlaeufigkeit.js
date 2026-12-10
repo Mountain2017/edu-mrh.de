@@ -56,10 +56,17 @@
         ['abschnitt', '🚧', 'Punktgenau', 'den kritischen Abschnitt genau markieren', '4.2', '4-2-wettlauf.html#kritisch', 'Absperrband', 'Du sperrst die Kasse von Hand ab und gibst sie wieder frei'],
         ['schluessel', '🔑', 'Schlüsselmeister', 'alle drei Missionen im Labor „Sperre setzen“', '4.3', '4-3-monitor.html#labor', 'Kassenschloss', 'Die Kasse sperrt und öffnet sich automatisch'],
         ['monitor', '🕵️', 'Monitor-Kenner', 'alle vier Fassungen richtig einschätzen', '4.3', '4-3-monitor.html#fassungen', 'Kurzer Abschnitt', 'Kassieren dauert nur noch halb so lange'],
-        ['meisterkasse', '💻', 'Kassenbauer', 'Java-Projekt Monitor: alle Tests grün', '4.3', '4-3-monitor.html#java', 'Trinkgeld', 'Jeder Gast zahlt 1 € mehr']
+        ['meisterkasse', '💻', 'Kassenbauer', 'Java-Projekt Monitor: alle Tests grün', '4.3', '4-3-monitor.html#java', 'Trinkgeld', 'Jeder Gast zahlt 1 € mehr'],
+        ['theke', '⌨️', 'Thekenprofi', 'im Duell beide Runden spielen', '4.4', '4-4-ausgabetheke.html#duell', 'Ausgabetheke', 'Köche stellen Fertiges ab, Lea kassiert allein'],
+        ['wecker', '🔔', 'Regelmeister', 'alle drei Missionen der Regel-Werkstatt', '4.4', '4-4-ausgabetheke.html#regeln', 'Klingel', 'Lea merkt sofort, wenn ein Teller da ist'],
+        ['puffer', '💻', 'Thekenbauer', 'Java-Projekt Ausgabetheke: alle Tests grün', '4.4', '4-4-ausgabetheke.html#java', 'Große Theke', 'Sechs statt drei Plätze auf der Theke'],
+        ['graph', '🕸️', 'Kreisfinder', 'alle sechs Graphen auf Anhieb richtig lesen', '4.5', '4-5-verklemmung.html#lesen', 'Warnblick', 'Du siehst den Zuteilungsgraphen und wirst vor Kreisen gewarnt'],
+        ['knoten', '🪢', 'Entwirrer', 'alle drei Missionen im Verklemmungs-Labor', '4.5', '4-5-verklemmung.html#labor', 'Feste Reihenfolge', 'Alle greifen zuerst zur Zange, nichts verklemmt mehr'],
+        ['massnahme', '🔧', 'Problemlöser', 'mindestens drei Maßnahmen auf Anhieb zuordnen', '4.5', '4-5-verklemmung.html#massnahmen', 'Zweites Werkzeug', 'Es gibt zwei Zangen und zwei Pfannen'],
+        ['philosoph', '🍝', 'Philosoph', 'Java-Projekt Philosophen: alle Tests grün (freiwillig)', '4.5', '4-5-verklemmung.html#java', 'Ruhe am Herd', 'Gegartes verbrennt erst nach doppelter Zeit']
     ];
-    const RAENGE = [[0, 'Aushilfe'], [1, 'Küchenhilfe'], [3, 'Koch'], [5, 'Souschef'], [7, 'Küchenchef'], [10, 'Truck-Chef']];
-    const COACH_ABZEICHEN = { 'i12-43-monitor': 'meisterkasse' };
+    const RAENGE = [[0, 'Aushilfe'], [1, 'Küchenhilfe'], [3, 'Koch'], [6, 'Souschef'], [9, 'Küchenchef'], [12, 'Truck-Chef'], [15, 'Festwirt']];
+    const COACH_ABZEICHEN = { 'i12-43-monitor': 'meisterkasse', 'i12-44-theke': 'puffer', 'i12-45-philosophen': 'philosoph' };
     function faehigkeit(id) { const x = ABZEICHEN.find(a => a[0] === id); return x && { id, bild: x[1], weg: x[3], station: x[4], seite: x[5], kann: x[6], wirkung: x[7] }; }
     function rang(n) { const i = RAENGE.reduce((a, r, k) => n >= r[0] ? k : a, 0); return { level: i + 1, titel: RAENGE[i][1], ab: RAENGE[i][0], bis: RAENGE[i + 1] ? RAENGE[i + 1][0] : null, naechster: RAENGE[i + 1] ? RAENGE[i + 1][1] : null }; }
     // Stadtfest: Fähigkeiten wirken dort erst, wenn die Station im Spiel gekauft ist (stadtfest.js)
@@ -105,7 +112,7 @@
                 h('div', { cls: 'np-k-balken', 'aria-hidden': 'true' }, ABZEICHEN.map(x => h('span', { cls: a[x[0]] ? 'hat' : '', title: x[6] }))),
                 offen ? h('p', { cls: 'np-k-next' }, ['Nächste Fähigkeit: ', h('strong', { text: offen[6] }), ' (' + offen[7] + '). So geht’s: ', h('a', { href: offen[5], text: offen[4] + ', ' + offen[3] })]) : h('p', { cls: 'np-k-next', text: 'Du hast alle Fähigkeiten gelernt, die es bisher gibt.' }),
                 hier && a && ABZEICHEN.some(x => x[4] === hier && a[x[0]]) && !sf.hat(hier) ? h('p', { cls: 'np-k-kauf', text: 'Damit deine Fähigkeiten aus ' + hier + ' im Stadtfest wirken, musst du die Station dort noch kaufen.' }) : '']),
-            h('a', { cls: 'np-k-fest', href: 'stadtfest.html' }, [h('span', { text: '🎪 Stadtfest' }), h('small', { text: '★ ' + sf.sterne + ' von 27 · ' + sf.muenzen + ' Münzen' })]));
+            h('a', { cls: 'np-k-fest', href: 'stadtfest.html' }, [h('span', { text: '🎪 Stadtfest' }), h('small', { text: '★ ' + sf.sterne + ' von 39 · ' + sf.muenzen + ' Münzen' })]));
     }
 
     // ---------- Quiz ----------

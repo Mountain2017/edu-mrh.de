@@ -22,7 +22,10 @@
             const d = Math.min(2, window.devicePixelRatio || 1), b = this.cv.clientWidth || W;
             this.cv.width = Math.round(b * d); this.cv.height = Math.round(b * d * H / W); this.f = this.cv.width / W;
         }
+        // mit Ausgabetheke rückt die Kasse nach rechts, davor ist Platz für Theke und Lea
+        kx(t) { return this.mitTheke ? 785 : KX[t]; }
         start(z) {
+            this.mitTheke = !!z.theke; this.mitWerkzeug = /[GR]/.test(z.level.mix); this.lea = { x: 735, ziel: 735 };
             this.leute.clear(); this.fx = []; this.gewaehlt = null;
             this.koch = z.koch.map((c, k) => ({ x: 420 + k * 120, ziel: 420 + k * 120, geht: 0 }));
             this.beutel = KX.map(() => 0);
@@ -37,12 +40,14 @@
         nachTakt(z) {
             S.wartende(z).forEach((b, i) => { const m = this.mensch(b.nr, -40); m.ziel = 118 - i * 46; m.laune = .8; });
             z.plaetze.forEach((o, i) => { if (o) { const m = this.mensch(o.gast, -40); m.ziel = PX[i]; m.laune = o.geduld / z.level.geduld; m.platz = i; } });
-            z.koch.forEach(c => { if (c.k) { const m = this.leute.get(c.k.gast); if (m && !m.weg) { m.ziel = KX[c.k.topf] + (c.k.drin ? 0 : -42); m.laune = 1; } } });
+            z.koch.forEach(c => { if (c.k) { const m = this.leute.get(c.k.gast); if (m && !m.weg) { m.ziel = this.kx(c.k.topf) + (c.k.drin ? 0 : -42); m.laune = 1; } } if (c.v) { const m = this.leute.get(c.v.gast); if (m) m.ziel = 615; } });
+            if (z.theke) { z.theke.liste.forEach((v, i) => { const m = this.leute.get(v.gast); if (m && !m.weg) m.ziel = 735 - i * 24; }); if (z.lea.k) { const m = this.leute.get(z.lea.k.gast); if (m && !m.weg) m.ziel = 785; } }
             z.ereignisse.forEach(e => {
                 if (e.art === 'fertig') { const m = this.leute.get(e.gast); if (m) m.essen = e.typ; this.glitzer(PX[e.platz], THEKE - 20, '#fde047'); }
-                else if (e.art === 'bezahlt') { const m = this.leute.get(e.gast); if (m) { m.weg = true; m.ziel = W + 70; m.laune = 1; } this.text('+' + e.betrag + ' €', KX[e.topf], THEKE - 80, '#15803d'); this.beutel[e.topf] = 1; }
+                else if (e.art === 'bezahlt') { const m = this.leute.get(e.gast); if (m) { m.weg = true; m.ziel = W + 70; m.laune = 1; } this.text('+' + e.betrag + ' €', this.kx(e.topf), THEKE - 80, '#15803d'); this.beutel[e.topf] = 1; }
                 else if (e.art === 'verloren') { this.text('−' + e.betrag + ' €', KX[e.topf] + 10, THEKE - 110, '#be123c', 2.4); for (let i = 0; i < Math.min(5, e.betrag); i++) this.fx.push({ art: 'muenze', x: KX[e.topf] + i * 8 - 16, y: THEKE - 60, vx: 25 + i * 14, vy: -70 - i * 12, t: 0, d: 2.2 }); }
                 else if (e.art === 'weg') { const m = this.mensch(e.gast, -40); m.weg = true; m.ziel = -80; m.laune = 0; m.boese = true; }
+                else if (e.art === 'verklemmt') e.plaetze.forEach(i => this.text('verklemmt!', PX[i], THEKE - 125, '#be123c', 2.2));
                 else if (e.art === 'brand') { for (let i = 0; i < 14; i++) this.rauch(PX[e.platz] + (i % 5 - 2) * 9, THEKE - 25, '#44403c', 1.6); this.text('verbrannt!', PX[e.platz], THEKE - 70, '#be123c'); }
             });
         }
@@ -53,7 +58,7 @@
 
         treffer(px, py) {
             const r = this.cv.getBoundingClientRect(), x = (px - r.left) / r.width * W, y = (py - r.top) / r.height * H;
-            for (let t = 0; t < KX.length; t++) if (Math.abs(x - KX[t]) < 48 && y > 190) return { kasse: t };
+            for (let t = 0; t < KX.length; t++) if (!this.mitTheke && Math.abs(x - KX[t]) < 48 && y > 190) return { kasse: t };
             for (let i = 0; i < PX.length; i++) if (Math.abs(x - PX[i]) < 59 && y > 180) return { platz: i };
             return null;
         }
@@ -68,8 +73,11 @@
             this.wagenHinten();
             z.koch.forEach((k, i) => this.kochSchritt(z, k, i, dt));
             z.koch.map((k, i) => i).sort((a, b) => (z.koch[a].k ? 1 : 0) - (z.koch[b].k ? 1 : 0)).forEach(i => this.maleKoch(z, i));
+            if (z.theke) this.maleLea(z, dt);
             this.wagenVorne(z);
+            this.werkzeugwand(z);
             z.plaetze.forEach((o, i) => this.arbeitsplatz(z, o, i));
+            if (z.theke) this.ausgabe(z);
             for (let i = z.plaetze.length; i < 4; i++) this.geschlossen(i);
             (z.zweite ? [0, 1] : [0]).forEach(t => this.kasse(z, t));
             [...this.leute.values()].forEach(m => {
@@ -79,6 +87,7 @@
             });
             [...this.leute.values()].sort((a, b) => (a.weg ? 1 : 0) - (b.weg ? 1 : 0)).forEach(m => this.gast(m));
             z.koch.forEach((k, i) => this.sprechblase(z, i));
+            if (z.kann.graph) this.warnblick(z);
             this.effekte(dt, z);
             this.lichterkette();
         }
@@ -122,7 +131,7 @@
             const g = c.createLinearGradient(0, 158, 0, 334); g.addColorStop(0, '#fef3c7'); g.addColorStop(1, '#fcd9a5'); this.rr(158, 164, 670, 170, 7, g);
             c.strokeStyle = 'rgba(180,120,60,.2)'; c.lineWidth = 1; for (let x = 158; x < 828; x += 26) { c.beginPath(); c.moveTo(x, 164); c.lineTo(x, 334); c.stroke(); } for (let y = 182; y < 334; y += 22) { c.beginPath(); c.moveTo(158, y); c.lineTo(828, y); c.stroke(); }
             c.fillStyle = '#92400e'; c.fillRect(176, 212, 440, 7);                       // Regal
-            [['#dc2626', 190], ['#eab308', 214], ['#16a34a', 238], ['#dc2626', 300], ['#78350f', 324], ['#eab308', 420], ['#0ea5e9', 444], ['#16a34a', 520], ['#dc2626', 544], ['#eab308', 568]].forEach(q => { this.rr(q[1], 188, 15, 24, 4, q[0]); this.rr(q[1] + 4, 182, 7, 8, 2, '#fafaf9'); });
+            [['#dc2626', 190], ['#eab308', 214], ['#16a34a', 238], ['#dc2626', 300], ['#78350f', 324], ['#eab308', 420], ['#0ea5e9', 444], ['#16a34a', 520], ['#dc2626', 544], ['#eab308', 568]].filter(q => !this.mitWerkzeug || q[1] < 480).forEach(q => { this.rr(q[1], 188, 15, 24, 4, q[0]); this.rr(q[1] + 4, 182, 7, 8, 2, '#fafaf9'); });
             this.rr(640, 180, 2.5, 150, 1, 'rgba(120,53,15,.35)');
         }
         wagenVorne(z) {
@@ -146,7 +155,7 @@
             const tasten = z.koch.length > 1 ? [['1', '2', '3', '4'][i], ['7', '8', '9', '0'][i]] : [['1', '2', '3', '4'][i]];
             tasten.forEach((k, n) => { const tx = x + (tasten.length > 1 ? (n ? 13 : -13) : 0); this.rr(tx - 10, y + 22, 20, 18, 5, KOCHFARBE[n]); this.wort(k, tx, y + 31.5, 12, '#fff'); });
             if (!o) { this.rr(x - 40, y - 7, 80, 7, 3, 'rgba(120,53,15,.35)'); return; }
-            const ph = S.phase(o), an = z.koch.some(q => q.wo === i), heiss = ph[0] === 'W', dr = S.dringend(o) && !an;
+            const ph = S.phase(o), an = z.koch.some(q => q.wo === i), heiss = ph[0] === 'W', dr = S.dringend(o) && !an, fest = S.verklemmt(z).includes(i);
             if (o.typ === 'B') {
                 this.rr(x - 44, y - 16, 88, 16, 4, '#292524'); this.rr(x - 40, y - 20, 80, 6, 3, '#57534e');
                 if (heiss) for (let k = 0; k < 5; k++) { const h = 7 + 4 * Math.sin(t * 12 + k * 2); c.beginPath(); c.moveTo(x - 34 + k * 17, y - 2); c.quadraticCurveTo(x - 40 + k * 17, y - 8, x - 34 + k * 17, y - 4 - h); c.quadraticCurveTo(x - 27 + k * 17, y - 8, x - 34 + k * 17, y - 2); c.fillStyle = k % 2 ? '#fb923c' : '#facc15'; c.fill(); }
@@ -156,12 +165,23 @@
                 this.rr(x - 38, y - 34, 76, 34, 5, '#a8a29e'); this.rr(x - 33, y - 30, 66, 12, 3, '#fbbf24');
                 if (o.p < 2) { const b = heiss ? 4 : -8; this.rr(x - 22, y - 34 + b, 44, 12, 3, '#57534e'); for (let k = 0; k < 6; k++) this.rr(x - 18 + k * 6.4, y - 40 + b + (k % 2) * 3, 4, 14, 1, '#fde68a'); this.linie([[x + 22, y - 30 + b], [x + 44, y - 42 + b]], '#57534e', 4); if (heiss) for (let k = 0; k < 4; k++) this.kreis(x - 24 + k * 16, y - 25 + 3 * Math.sin(t * 10 + k), 2.5, '#fef3c7'); }
                 else { c.beginPath(); c.moveTo(x - 17, y - 52); c.lineTo(x + 17, y - 52); c.lineTo(x + 12, y - 22); c.lineTo(x - 12, y - 22); c.closePath(); c.fillStyle = '#dc2626'; c.fill(); for (let k = 0; k < 7; k++) this.rr(x - 14 + k * 4.2, y - 64 + (k * 5) % 9, 3.4, 16, 1, '#fcd34d'); }
+            } else if (o.typ === 'G') {                                                  // Steak auf dem Rost
+                this.rr(x - 44, y - 12, 88, 12, 4, '#292524'); for (let k = 0; k < 8; k++) this.rr(x - 40 + k * 11, y - 16, 5, 6, 2, '#78716c');
+                if (heiss) for (let k = 0; k < 4; k++) { const hh = 8 + 4 * Math.sin(t * 12 + k * 2); c.beginPath(); c.moveTo(x - 30 + k * 20, y - 4); c.quadraticCurveTo(x - 36 + k * 20, y - 10, x - 30 + k * 20, y - 6 - hh); c.quadraticCurveTo(x - 23 + k * 20, y - 10, x - 30 + k * 20, y - 4); c.fillStyle = k % 2 ? '#fb923c' : '#facc15'; c.fill(); }
+                c.beginPath(); c.ellipse(x, y - 24, 27, 10, -.08, 0, TAU); c.fillStyle = o.p ? '#7c2d12' : '#dc6b5a'; c.fill(); c.beginPath(); c.ellipse(x - 12, y - 25, 6, 3.5, 0, 0, TAU); c.fillStyle = '#fef3c7'; c.fill(); if (o.p) [-4, 6, 16].forEach(q => this.linie([[x + q - 3, y - 30], [x + q + 3, y - 18]], '#431407', 2));
+            } else if (o.typ === 'R') {                                                  // Rösti im Ring
+                this.rr(x - 40, y - 8, 80, 8, 3, '#57534e'); c.beginPath(); c.ellipse(x, y - 14, 33, 9, 0, 0, TAU); c.fillStyle = '#a8a29e'; c.fill(); c.beginPath(); c.ellipse(x, y - 17, 27, 8, 0, 0, TAU); c.fillStyle = o.p ? '#d97706' : '#fde68a'; c.fill();
+                for (let k = 0; k < 9; k++) this.linie([[x - 20 + k * 5, y - 20 + (k % 3)], [x - 15 + k * 5, y - 15 - (k % 2) * 3]], o.p ? '#92400e' : '#eab308', 2);
             } else {
                 if (o.p === 0) { this.rr(x - 42, y - 8, 84, 8, 3, '#d6a56a'); const n = 4 - o.rest; this.kreis(x - 12, y - 17, 11, '#22c55e'); this.kreis(x + 3, y - 15, 9, '#4ade80'); for (let k = 0; k < n; k++) { this.rr(x + 14 + k * 6, y - 13 - (k % 2) * 4, 9, 5, 2, k % 2 ? '#ef4444' : '#f97316'); } }
                 else { c.beginPath(); c.arc(x, y - 22, 27, 0, Math.PI); c.fillStyle = '#e0f2fe'; c.fill(); for (let k = 0; k < 7; k++) this.kreis(x - 20 + k * 6.6, y - 26 - (k % 3) * 4, 7, ['#22c55e', '#ef4444', '#4ade80', '#facc15'][k % 4]); }
             }
             if (heiss && !RUHIG && Math.random() < .12) this.rauch(x + (Math.random() - .5) * 40, y - 36);
             if (dr && Math.random() < .3) this.rauch(x + (Math.random() - .5) * 40, y - 30, '#57534e');
+            o.hat.forEach((w, n) => this.werkzeug(w, x - 34 + n * 22, y - 62, 1));
+            const fehlt = S.fehlendes(z, o)[0];
+            if (fest) { const p = .5 + .5 * Math.sin(t * 8); c.beginPath(); c.roundRect(x - 57, y - 128, 114, 128, 12); c.strokeStyle = 'rgba(220,38,38,' + (.5 + p / 2) + ')'; c.lineWidth = 5; c.stroke(); this.rr(x - 54, y + 44, 108, 38, 9, '#dc2626'); this.wort('Werkzeug', x, y + 56, 13, '#fff'); this.wort('zurücklegen!', x, y + 71, 13, '#fff'); }
+            else if (an && S.blockiert(z, o)) { this.rr(x - 48, y - 104, 96, 24, 9, '#fff', '#dc2626'); this.wort('wartet auf', x - 10, y - 91.5, 12, '#991b1b'); this.werkzeug(fehlt, x + 34, y - 92, .8); return; }
             // Fortschritt und Zeichen über dem Platz
             const by = y - 84, ges = ph[1], teil = 1 - o.rest / ges, farbe = dr ? '#dc2626' : heiss ? '#f97316' : an ? KOCHFARBE[z.koch.findIndex(q => q.wo === i)] : '#16a34a';
             if (!an || heiss) {
@@ -170,11 +190,50 @@
             }
         }
 
+        // ---------- Werkzeug: freie Stücke hängen an der Wand, belegte liegen beim Gericht ----------
+        werkzeug(w, x, y, g) {
+            const c = this.c; c.save(); c.translate(x, y); c.scale(g, g); this.kreis(0, 0, 13, '#fff'); c.lineCap = 'round';
+            if (w === 'Z') { this.linie([[-5, 8], [-1, -8], [0, -8]], '#475569', 2.6); this.linie([[5, 8], [1, -8]], '#475569', 2.6); this.kreis(0, -8, 2.6, '#dc2626'); }
+            else { this.kreis(-2, 1, 7, '#1e293b'); this.kreis(-2, 1, 4.6, '#475569'); this.linie([[4, -3], [10, -9]], '#92400e', 3); }
+            c.restore();
+        }
+        werkzeugwand(z) {
+            if (!/[GR]/.test(z.level.mix)) return;
+            const alle = z.kann.massnahme ? 2 : 1; let x = 635 - (z.theke ? 45 : 0);
+            ['Z', 'P'].forEach(w => { for (let k = 0; k < alle; k++) { this.kreis(x, 184, 14, 'rgba(120,53,15,.25)'); if (k < z.werkzeug[w]) this.werkzeug(w, x, 184, 1); x -= 30; } });
+        }
+        // Warnblick (4.5): Wer wartet auf wen? Bogen vom Wartenden zum Besitzer, rot bei Verklemmung; gelb, wo ein Kreis droht
+        warnblick(z) {
+            const c = this.c, fest = S.verklemmt(z);
+            z.plaetze.forEach((o, i) => {
+                if (!o) return;
+                if (S.blockiert(z, o) && (o.hat.length || o.begonnen || z.koch.some(q => q.wo === i))) { const w = S.fehlendes(z, o)[0]; z.plaetze.forEach((p, j) => { if (!p || j === i || !p.hat.includes(w)) return; const a = PX[i], b = PX[j], m = (a + b) / 2, rot = fest.includes(i) && fest.includes(j), y = 222 - (i < j ? 0 : 14); c.beginPath(); c.moveTo(a, y); c.quadraticCurveTo(m, y - 38, b, y); c.strokeStyle = rot ? '#dc2626' : '#f59e0b'; c.lineWidth = rot ? 5 : 3; c.setLineDash(rot ? [] : [7, 5]); c.stroke(); c.setLineDash([]); const s = Math.sign(b - a); c.beginPath(); c.moveTo(b, y); c.lineTo(b - s * 11, y - 11); c.lineTo(b - s * 2, y - 14); c.closePath(); c.fillStyle = rot ? '#dc2626' : '#f59e0b'; c.fill(); this.werkzeug(w, m, y - 19, .8); }); }
+                if (!z.kann.knoten && !o.begonnen && /[GR]/.test(o.typ) && z.plaetze.some((p, j) => p && j !== i && p.typ !== o.typ && /[GR]/.test(p.typ) && p.hat.length === 1)) { this.kreis(PX[i] + 40, THEKE - 84, 13, '#fde047'); this.wort('⚠', PX[i] + 40, THEKE - 83, 15, '#92400e'); }
+            });
+        }
+        // ---------- Ausgabetheke und Lea (4.4) ----------
+        ausgabe(z) {
+            const n = z.theke.plaetze, sp = n > 3 ? 2 : 1, x0 = 662 - (sp - 1) * 17, voll = z.theke.liste.length >= n;
+            this.rr(x0 - 20, THEKE - 100, sp * 34 + 6, 100, 6, voll ? '#b91c1c' : '#a16207'); this.rr(x0 - 16, THEKE - 96, sp * 34 - 2, 92, 4, '#fef3c7');
+            for (let i = 0; i < n; i++) { const x = x0 + 1 + (i % sp) * 34, y = THEKE - 22 - Math.floor(i / sp) * 30; this.rr(x - 15, y + 11, 30, 3, 1, '#a16207'); const v = z.theke.liste[i]; if (v) { this.c.beginPath(); this.c.ellipse(x, y + 8, 13, 4, 0, 0, TAU); this.c.fillStyle = '#fff'; this.c.fill(); this.kreis(x, y + 2, 7, { B: '#b45309', P: '#fcd34d', S: '#4ade80', G: '#7c2d12', R: '#d97706' }[v.typ]); } }
+        }
+        maleLea(z, dt) {
+            const c = this.c, l = this.lea, t = this.zeit, k = z.lea.k; l.ziel = k ? 742 : z.theke.liste.length ? 715 : 730; l.x += Math.sign(l.ziel - l.x) * Math.min(Math.abs(l.ziel - l.x), 200 * dt);
+            const schlaf = !k && !z.theke.liste.length, x = l.x, y = THEKE - (k ? Math.sin(t * 13) * 1.5 : 0);
+            c.save(); c.translate(x, y);
+            c.beginPath(); c.moveTo(-23, 4); c.quadraticCurveTo(-24, -42, -11, -48); c.lineTo(11, -48); c.quadraticCurveTo(24, -42, 23, 4); c.closePath(); c.fillStyle = '#0f766e'; c.fill(); this.rr(-13, -34, 26, 38, 5, '#fef3c7');
+            const a = k ? Math.sin(t * 13) * 6 : 0; this.linie([[-19, -36], [-25, -16], [-9, -8]], '#0f766e', 9); this.linie([[19, -36], [26, -16], [16 + a, -9]], '#0f766e', 9); this.kreis(-9, -8, 5, HAUT[0]); this.kreis(16 + a, -9, 5, HAUT[0]);
+            this.rr(-19, -86, 38, 46, 15, '#9a3412'); this.kreis(0, -66, 17, HAUT[0]); c.beginPath(); c.arc(0, -70, 17.5, Math.PI, 0); c.fillStyle = '#9a3412'; c.fill(); this.rr(-17, -80, 34, 6, 3, '#fde047');
+            [-6, 6].forEach(q => schlaf ? this.linie([[q - 3, -65], [q + 3, -65]], '#1c1917', 2) : this.kreis(q, -65, 2.2, '#1c1917')); c.beginPath(); c.arc(0, -59, 4.5, .2, Math.PI - .2); c.strokeStyle = '#7c2d12'; c.lineWidth = 2; c.stroke();
+            c.restore();
+            if (schlaf) this.wort('💤', x + 20, y - 96 - Math.sin(t * 2) * 3, 17, '#334155'); else if (!k) this.wort(z.kann.wecker ? '🔔' : '…', x + 18, y - 96, 18, '#334155');
+        }
+
         // ---------- Köche ----------
         kochSchritt(z, k, i, dt) {
             const b = this.koch[i]; if (!b) return;
             // an der Kasse: Sepp links, Max rechts vom Gerät (bei zwei Kassen jeder links von seiner); wer wartet, steht davor
-            b.ziel = k.k ? KX[k.k.topf] + (k.k.drin ? (z.zweite || !i ? -50 : 50) : -108) : k.wo !== null ? PX[k.wo] - 4 : b.ziel;
+            b.ziel = k.k ? KX[k.k.topf] + (k.k.drin ? (z.zweite || !i ? -50 : 50) : -108) : k.v ? 605 - i * 30 : k.wo !== null ? PX[k.wo] - 4 : b.ziel;
             const d = b.ziel - b.x, v = 620 * dt;
             b.geht = Math.abs(d) > 3; b.x += Math.abs(d) <= v ? d : Math.sign(d) * v; b.r = Math.sign(d) || b.r || 1;
         }
@@ -204,7 +263,7 @@
             if (this.gewaehlt === i) { c.beginPath(); c.moveTo(x - 9, y - 142); c.lineTo(x + 9, y - 142); c.lineTo(x, y - 129); c.closePath(); c.fillStyle = f; c.fill(); }
         }
         sprechblase(z, i) {
-            const k = z.koch[i], b = this.koch[i]; if (!k.k || !b) return;
+            const k = z.koch[i], b = this.koch[i]; if (k.v && b) { const x = b.x; this.rr(x - 46, 214 - i * 30, 92, 25, 10, '#fff', '#b91c1c'); this.wort('Theke voll', x, 227 - i * 30, 13, '#991b1b'); } if (!k.k || !b) return;
             const v = k.k, t = !v.drin ? '🕐 wartet' : z.kann.scheduler ? ['① liest …', '② ' + v.alt + ' + ' + v.betrag, '③ schreibt ' + v.neu][v.schritt] : 'kassiert';
             if (!t) return;
             const c = this.c; c.font = '700 14px system-ui'; const w = c.measureText(t).width + 22, x = Math.min(W - w / 2 - 8, b.x + (z.koch.length > 1 ? (i ? 34 : -34) : 0)), y = 196 - i * 32;
@@ -213,12 +272,13 @@
 
         // ---------- Kasse ----------
         kasse(z, t) {
-            const c = this.c, x = KX[t], y = THEKE, zu = S.gesperrt(z) && z.halter[t] !== null;
+            const c = this.c, x = this.kx(t), y = THEKE, zu = S.gesperrt(z) && z.halter[t] !== null;
             this.beutel[t] = Math.max(0, (this.beutel[t] || 0) - .03); const h = 1 + this.beutel[t] * .08;
             c.save(); c.translate(x, y); c.scale(h, h);
             this.rr(-36, -34, 72, 34, 6, '#475569'); this.rr(-30, -58, 60, 28, 5, '#1e293b'); this.rr(-26, -54, 52, 20, 3, '#052e16'); this.wort(z.kasse[t] + ' €', 0, -43.5, 14, '#4ade80');
             for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) this.rr(-27 + a * 14, -27 + b * 10, 10, 7, 2, b ? '#cbd5e1' : '#f1f5f9'); this.rr(-33, -5, 66, 5, 2, '#94a3b8');
             c.restore();
+            if (z.theke) return;
             if (z.kann.schluessel) { const f = zu ? '#dc2626' : '#16a34a'; this.kreis(x + 34, y + 4, 15, '#fff'); c.beginPath(); c.arc(x + 34 + (zu ? 0 : 4), y, 5.5, Math.PI, 0); c.strokeStyle = f; c.lineWidth = 3; c.stroke(); this.rr(x + 26, y, 16, 12, 3, f); }
             else if (z.band) {                                                         // Absperrband
                 [x - 50, x + 50].forEach(q => { this.rr(q - 3, y + 34, 6, 66, 3, '#78716c'); this.kreis(q, y + 34, 6, '#fde047'); });

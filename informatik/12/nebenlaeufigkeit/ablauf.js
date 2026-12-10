@@ -120,7 +120,7 @@
     function sequenzdiagramm(box, m, folge) {
         const getrennt = 'kasseSepp' in m.start, kasse = i => getrennt ? 'k' + i : 'k';
         const kassen = getrennt ? [{ id: 'k0', kopf: 'kasseA : Kasse', farbe: 1 }, { id: 'k1', kopf: 'kasseB : Kasse', farbe: 1 }] : [{ id: 'k', kopf: 'kasse : Kasse', farbe: 1 }];
-        const schritte = [{ art: 'async', von: 'h', zu: 't0', text: 'start()' }, { art: 'async', von: 'h', zu: 't1', text: 'start()' }];
+        const schritte = [{ art: 'async', von: 'h', zu: 't0', text: 'start()' }, { art: 'async', von: 'h', zu: 't1', text: 'start()' }, { art: 'notiz', bei: 'h', text: 'wartet (join)' }];
         let z = anfang(m);
         folge.forEach(i => {
             const st = m.faeden[i].programm[z.pc[i]], n = st.nachricht || {}, t = 't' + i;
@@ -132,6 +132,7 @@
             } else if (n.selbst) schritte.push({ art: 'notiz', bei: t, seite: i ? 'l' : 'r', text: nr + wert(n.selbst) });
             if (z.pc[i] >= m.faeden[i].programm.length) schritte.push({ art: 'ende', bei: t });
         });
+        if (m.faeden.every((f, i) => z.pc[i] >= f.programm.length)) schritte.push({ art: 'notiz', bei: 'h', text: 'weiter' });
         window.UML.sequenz(box, { abstand: getrennt ? 172 : 200, aktiv: ['h'], schritte, titel: 'Sequenzdiagramm des Ablaufs',
             linien: [{ id: 'h', kopf: 'Hauptprogramm' }, { id: 't0', kopf: 'sepp : Koch', farbe: 0 }].concat(kassen, [{ id: 't1', kopf: 'max : Koch', farbe: 2 }]) });
         return z;

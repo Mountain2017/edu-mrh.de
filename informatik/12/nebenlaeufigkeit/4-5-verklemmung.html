@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4.5 Nichts geht mehr: Verklemmung | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Nebenläufige Prozesse, Informatik 12: Verklemmung, Betriebsmittelzuteilungsgraph, Coffman-Bedingungen, Gegenmaßnahmen und Philosophenproblem.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rekursive-datenstrukturen/datenstrukturen.css">
+    <link rel="stylesheet" href="../binaerbaeume/baeume.css">
+    <link rel="stylesheet" href="../../uml/uml.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <link rel="stylesheet" href="nebenlaeufigkeit.css">
+    <script defer src="../rekursive-datenstrukturen/datenstrukturen.js"></script>
+    <script defer src="nebenlaeufigkeit.js"></script>
+    <script defer src="../../uml/uml.js"></script>
+    <script defer src="verklemmung.js"></script>
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🚚</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="nebenlaeufigkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 4.5</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#labor">🪢 Verklemmungs-Labor</a></li>
+            <li><a href="#graph">📝 Zuteilungsgraph</a></li>
+            <li><a href="#lesen">🕸️ Graphen lesen</a></li>
+            <li><a href="#coffman">📝 Coffman-Bedingungen</a></li>
+            <li><a href="#massnahmen">🔧 Vier Maßnahmen</a></li>
+            <li><a href="#philosophen">🍝 Philosophen</a></li>
+            <li><a href="#java">💻 In Java (freiwillig)</a></li>
+            <li><a href="#ausblick">🚀 Geschafft!</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Nebenläufige Prozesse</div>
+            <ul class="sidebar-menu">
+                <li><a href="nebenlaeufigkeit.html">Übersicht und Fähigkeiten</a></li>
+                <li><a href="4-1-gleichzeitig.html">4.1 Gleichzeitig?</a></li>
+                <li><a href="4-2-wettlauf.html">4.2 Wettlauf um die Kasse</a></li>
+                <li><a href="4-3-monitor.html">4.3 Monitor</a></li>
+                <li><a href="4-4-ausgabetheke.html">4.4 Die Ausgabetheke</a></li>
+                <li><a href="4-5-verklemmung.html">4.5 Nichts geht mehr</a></li>
+                <li><a href="stadtfest.html">🎪 Stadtfest (Spiel)</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rd-hero">
+                <h1 class="hero-title">4.5 Nichts geht mehr</h1>
+                <p class="hero-subtitle">Nebenläufige Prozesse · Informatik 12 · ca. 90 Minuten</p>
+                <span class="rd-kompetenz">Du kannst: Verklemmungen im Betriebsmittelzuteilungsgraphen erkennen, die vier Coffman-Bedingungen erklären und daraus Gegenmaßnahmen ableiten.</span>
+                <div class="rd-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Arbeitsblatt 4.5 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-4-5-verklemmung.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div data-karriere="4.5"></div>
+
+            <div class="bb-ticket">
+                <h3>Bestellung #4.5 · Stille in der Küche</h3>
+                <p>Samstagabend, der Truck ist voll, und plötzlich bewegt sich niemand mehr. Sepp steht da mit der Zange in der Hand. Max hält die Pfanne. Beide schauen sich an und warten.</p>
+                <p><strong>Dein Auftrag:</strong> Finde heraus, wie es so weit kommen konnte, und sorge dafür, dass es nie wieder passiert.</p>
+            </div>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#labor">🪢 Einstieg</a><a class="p-note" href="#graph">📝 Festhalten</a><a class="p-investigate" href="#lesen">🕸️ Üben</a><a class="p-note" href="#coffman">📝 Festhalten</a><a class="p-modify" href="#massnahmen">🔧 Üben</a><a class="p-idee" href="#philosophen">🍝 Anwenden</a><a class="p-make" href="#java">💻 In Java</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
+            </div>
+
+            <section id="labor" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🪢</span><h2>Einstieg<small>Aufgabe 1: Das Verklemmungs-Labor</small></h2></div>
+                <div class="phase-body">
+                    <p>Es gibt nur <em>eine</em> Zange und <em>eine</em> Pfanne, und für beide Gerichte braucht man beides. In der Mitte siehst du, wer was hat und wer worauf wartet.</p>
+                    <div data-knoten></div>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp zu Mission 2"><p>Was muss Max tun, bevor Sepp zum zweiten Mal zugreift?</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Sepp nimmt die Zange, dann nimmt Max die Pfanne. Jetzt wartet Sepp auf die Pfanne und Max auf die Zange. Greift auch Max zuerst nach der Zange, kann das nie passieren: Wer zu spät kommt, hat noch nichts in der Hand, was der andere braucht.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="graph" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Verklemmung und Betriebsmittelzuteilungsgraph</small></h2></div>
+                <div class="phase-body">
+                    <div class="konzept">
+                        <h4>Merke: Verklemmung (Deadlock)</h4>
+                        <p>Mehrere Prozesse oder Threads sind <strong>verklemmt</strong>, wenn jeder von ihnen auf ein Betriebsmittel wartet, das ein anderer von ihnen festhält. Keiner kommt mehr weiter, und von selbst löst sich das nicht auf.</p>
+                    </div>
+                    <p>Ein <strong>Betriebsmittel</strong> ist alles, was ein Prozess zum Arbeiten braucht: Drucker, Datei, Speicher, Sperre oder eben eine Zange. Wer was hat und wer worauf wartet, zeigt der <strong>Betriebsmittelzuteilungsgraph</strong>:</p>
+                    <div data-zuteilung="Zange>Sepp,Sepp>Pfanne,Pfanne>Max,Max>Zange" data-prozesse="Sepp,Max" data-mittel="Zange,Pfanne"></div>
+                    <ul>
+                        <li><strong>Kreis</strong> = Prozess oder Thread, <strong>Rechteck</strong> = Betriebsmittel.</li>
+                        <li>Pfeil vom <strong>Betriebsmittel zum Prozess</strong>: Das Betriebsmittel ist von ihm <strong>belegt</strong>.</li>
+                        <li>Pfeil vom <strong>Prozess zum Betriebsmittel</strong>: Der Prozess hat es <strong>angefordert und wartet</strong>.</li>
+                        <li>Gibt es jedes Betriebsmittel nur einmal, gilt: <strong>Ein geschlossener Kreis aus Pfeilen bedeutet Verklemmung.</strong></li>
+                    </ul>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Merkkasten Verklemmung</a></p>
+                </div>
+            </section>
+
+            <section id="lesen" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🕸️</span><h2>Üben<small>Aufgabe 2: Graphen lesen</small></h2></div>
+                <div class="phase-body">
+                    <p>Sechs Graphen aus der Küche. Entscheide zuerst, ob etwas verklemmt ist. Wenn ja, klicke die Pfeile des Kreises an. Folge dabei immer der Pfeilrichtung.</p>
+                    <div data-graphen></div>
+                    <p>Auf dem Blatt zeichnest du selbst einen Graphen aus einem Text und beurteilst ihn.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 2 auf dem Blatt">
+                        <template data-stufe="Tipp"><p>„hat“ oder „benutzt“ heißt: Pfeil vom Betriebsmittel zur Person. „braucht noch“ oder „wartet auf“ heißt: Pfeil von der Person zum Betriebsmittel.</p></template>
+                        <template data-stufe="Lösung" data-halten><div data-zuteilung="Kühlraum>Sepp,Sepp>Mixer,Mixer>Lea,Lea>Ofen,Ofen>Max,Max>Kühlraum" data-prozesse="Sepp,Max,Lea" data-mittel="Kühlraum,Ofen,Mixer"></div><p>Verklemmt: Sepp → Mixer → Lea → Ofen → Max → Kühlraum → Sepp.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="coffman" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Die vier Coffman-Bedingungen</small></h2></div>
+                <div class="phase-body">
+                    <p>Der Informatiker Edward Coffman hat mit Kollegen 1971 beschrieben, wann es zu einer Verklemmung kommen kann. Es müssen <strong>alle vier</strong> Bedingungen gleichzeitig erfüllt sein:</p>
+                    <div class="konzept">
+                        <h4>Merke: Coffman-Bedingungen</h4>
+                        <ol>
+                            <li><strong>Wechselseitiger Ausschluss:</strong> Ein Betriebsmittel kann immer nur von <em>einem</em> benutzt werden.</li>
+                            <li><strong>Halten und Warten:</strong> Wer schon etwas hat, behält es, während er auf das Nächste wartet.</li>
+                            <li><strong>Ununterbrechbarkeit:</strong> Niemand kann einem anderen etwas wegnehmen. Zurückgegeben wird nur freiwillig.</li>
+                            <li><strong>Zyklisches Warten:</strong> Es gibt einen geschlossenen Kreis, in dem jeder auf den Nächsten wartet.</li>
+                        </ol>
+                        <p>Das ist eine gute Nachricht: Es genügt, <strong>eine einzige</strong> dieser Bedingungen zu verhindern.</p>
+                    </div>
+                    <p>Prüfe an Sepp und Max: Trifft jede der vier Bedingungen zu?</p>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Merkkasten Coffman und Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="massnahmen" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">🔧</span><h2>Üben<small>Aufgabe 4: Vier Wege aus der Verklemmung</small></h2></div>
+                <div class="phase-body">
+                    <div data-massnahmen></div>
+                    <div class="idee"><strong>Was macht das Betriebssystem?</strong> Viele Systeme verhindern Verklemmungen nicht, sondern schauen nur ab und zu nach. Hängt etwas, wird ein Prozess beendet, oft von dir selbst im Task-Manager. Datenbanken erkennen Kreise automatisch und brechen einen der Beteiligten ab: Maßnahme 3.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="philosophen" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">🍝</span><h2>Anwenden<small>Aufgabe 5: Das Philosophenproblem</small></h2></div>
+                <div class="phase-body">
+                    <p>Das berühmteste Beispiel stammt von Edsger Dijkstra, den du von der Wegsuche aus Klasse 11 kennst. Fünf Philosophen sitzen an einem runden Tisch. Zwischen je zwei Tellern liegt <em>eine</em> Gabel, zum Essen braucht jeder <em>zwei</em>. Jeder denkt, greift zuerst zur linken, dann zur rechten Gabel, isst und legt beide zurück.</p>
+                    <div data-philosophen></div>
+                    <ol class="aufgaben">
+                        <li>Starte ein paar Mal ohne Regel. Klicke dann auf „Alle greifen gleichzeitig“. Was passiert?</li>
+                        <li>Probiere beide Regeln aus. Welche Coffman-Bedingung wird jeweils verhindert?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 5">
+                        <template data-stufe="Tipp zu b)"><p>Wenn höchstens vier gleichzeitig greifen: Kann der Kreis dann noch über alle fünf Gabeln gehen?</p></template>
+                        <template data-stufe="Lösung" data-halten><p><strong>a)</strong> Greifen alle gleichzeitig zur linken Gabel, hält jeder eine und wartet auf die rechte: verklemmt. Im normalen Betrieb passiert das nur manchmal, und genau das macht den Fehler gefährlich.</p><p><strong>b)</strong> Beide Regeln verhindern das <strong>zyklische Warten</strong>. Greift Edsger zuerst rechts, kann sich der Kreis nicht schließen. Greifen höchstens vier, bleibt immer eine Gabel frei, und mindestens einer kann essen.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-5-verklemmung.pdf">📝 Blatt 4.5 · Aufgabe 5</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">💻</span><h2>In Java<small>Aufgabe 6 (freiwillig): Philosophen programmieren</small></h2></div>
+                <div class="phase-body">
+                    <p>Jede Gabel ist ein Monitor, wie die Theke in 4.4. Trotzdem bleibt das Programm stehen. Erlebe die Verklemmung zuerst selbst und beseitige sie dann mit einer festen Reihenfolge.</p>
+                    <ol class="aufgaben">
+                        <li>Starte das Programm und warte ein paar Sekunden. Die IDE meldet nichts. Was sagt der Coach?</li>
+                        <li><strong>TODO 1:</strong> Alle greifen zuerst nach der Gabel mit der kleineren Nummer. Bei welchem Philosophen ändert sich dadurch etwas?</li>
+                    </ol>
+                    <div class="ide-block">
+                        <div class="ide-kopf"><h3>Projekt: 12-4-5 Philosophen</h3><a class="knopf-klein" href="Online-IDE/12-4-5%20Philosophen.json" download>⬇️ Projekt als Datei</a></div>
+<!-- IDE-START p45 -->
+<div class="java-online" style="width:100%;height:620px" data-java-online="{ 'id': 'i12-45-philosophen', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '12-4-5 Philosophen.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Station 4.5: Fünf Philosophen, fünf Gabeln. Jeder braucht zum Essen zwei davon.
+// Aufgabe 1: Starte das Programm. Was passiert? (Anhalten mit dem Quadrat)
+
+int n = 5;
+Gabel[] gabeln = new Gabel[n];
+for (int i = 0; i < n; i++) {
+   gabeln[i] = new Gabel(i);
+}
+
+String[] namen = {"Ada", "Alan", "Grace", "Konrad", "Edsger"};
+Philosoph[] tisch = new Philosoph[n];
+for (int i = 0; i < n; i++) {
+   tisch[i] = new Philosoph(namen[i], gabeln[i], gabeln[(i + 1) % n], 3);
+}
+for (int i = 0; i < n; i++) {
+   tisch[i].start();
+}
+for (int i = 0; i < n; i++) {
+   tisch[i].join();
+}
+println("Alle sind satt.");
+</script>
+<script type="text/plain" title="Philosoph.java">
+/**
+ * Ein Philosoph isst mehrere Mahlzeiten. Für jede braucht er die Gabel links und die Gabel rechts von sich.
+ */
+public class Philosoph extends Thread {
+   private String philosoph;
+   private Gabel links;
+   private Gabel rechts;
+   private int mahlzeiten;
+   private int gegessen = 0;
+
+   public Philosoph(String philosoph, Gabel links, Gabel rechts, int mahlzeiten) {
+      this.philosoph = philosoph;
+      this.links = links;
+      this.rechts = rechts;
+      this.mahlzeiten = mahlzeiten;
+   }
+
+   public int getGegessen() {
+      return gegessen;
+   }
+
+   public void run() {
+      for (int i = 0; i < mahlzeiten; i++) {
+         // TODO 1: Alle sollen zuerst nach der Gabel mit der kleineren Nummer greifen.
+         //         Lege fest, welche Gabel die erste und welche die zweite ist.
+         Gabel erste = links;
+         Gabel zweite = rechts;
+
+         erste.nehmen();
+         Thread.sleep(5);                 // kurz nachdenken
+         zweite.nehmen();
+
+         gegessen++;
+         println(philosoph + " isst Mahlzeit " + gegessen);
+
+         zweite.ablegen();
+         erste.ablegen();
+      }
+   }
+}
+</script>
+<script type="text/plain" title="Gabel.java">
+/**
+ * Eine Gabel ist ein Monitor, wie die Theke in Station 4.4: Wer sie nehmen will und nicht kann, wartet.
+ */
+public class Gabel {
+   private int nummer;
+   private boolean frei = true;
+
+   public Gabel(int nummer) {
+      this.nummer = nummer;
+   }
+
+   public int getNummer() {
+      return nummer;
+   }
+
+   public synchronized void nehmen() {
+      while (!frei) {
+         wait();
+      }
+      frei = false;
+   }
+
+   public synchronized void ablegen() {
+      frei = true;
+      notifyAll();
+   }
+
+   public synchronized boolean istFrei() {
+      return frei;
+   }
+}
+</script>
+<script type="text/plain" title="PhilosophenTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests. Bitte nicht verändern! join(…) mit Zeitgrenze: Die Tests hängen auch bei einer Verklemmung nicht.
+ */
+public class PhilosophenTest {
+
+   private int essen(int n, int mahlzeiten) {
+      Gabel[] gabeln = new Gabel[n];
+      for (int i = 0; i < n; i++) {
+         gabeln[i] = new Gabel(i);
+      }
+      Philosoph[] tisch = new Philosoph[n];
+      for (int i = 0; i < n; i++) {
+         tisch[i] = new Philosoph("P" + i, gabeln[i], gabeln[(i + 1) % n], mahlzeiten);
+         tisch[i].start();
+      }
+      int summe = 0;
+      for (int i = 0; i < n; i++) {
+         tisch[i].join(600);
+         summe = summe + tisch[i].getGegessen();
+      }
+      return summe;
+   }
+
+   @Test
+   public void einerIsstAllein() {
+      Gabel a = new Gabel(0);
+      Gabel b = new Gabel(1);
+      Philosoph p = new Philosoph("Ada", b, a, 2);
+      p.start();
+      p.join(500);
+      Assertions.assertEquals(2, p.getGegessen(), "Allein am Tisch muss jeder satt werden.");
+      Assertions.assertTrue(a.istFrei() && b.istFrei(), "Nach dem Essen liegen beide Gabeln wieder auf dem Tisch.");
+   }
+
+   @Test
+   public void zweiAmTisch() {
+      Assertions.assertEquals(6, essen(2, 3), "Zwei Philosophen essen je 3 Mahlzeiten.");
+   }
+
+   @Test
+   public void fuenfAmTisch() {
+      Assertions.assertEquals(15, essen(5, 3), "Fünf Philosophen essen je 3 Mahlzeiten.");
+   }
+}
+</script>
+</div>
+<!-- IDE-ENDE p45 -->
+                        <div class="coach2" data-coach2="i12-45-philosophen"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ausblick" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Ausblick<small>Geschafft!</small></h2></div>
+                <div class="phase-body">
+                    <p>Deine Fähigkeiten aus dieser Station:</p>
+                    <div data-abzeichen-wand="4.5"></div>
+                    <div class="weiter-grid">
+                        <div class="weiter-karte">
+                            <h4>🎪 Die letzten Level</h4>
+                            <p>Auf dem Stadtfest gibt es jetzt Steak und Rösti. Beides braucht Zange und Pfanne. Du weißt, was passieren kann.</p>
+                            <a class="btn btn-primary btn-sm" href="stadtfest.html">Zum Stadtfest</a>
+                        </div>
+                        <div class="weiter-karte">
+                            <h4>🔁 Zum Wiederholen</h4>
+                            <p>Vier Autos kommen gleichzeitig an eine Kreuzung mit „rechts vor links“. Erkläre an diesem Beispiel alle vier Coffman-Bedingungen. Wie löst man das im Straßenverkehr?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="4-4-ausgabetheke.html">← 4.4 Die Ausgabetheke</a>
+                <a class="btn btn-primary" href="nebenlaeufigkeit.html">Zur Übersicht</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-4-5-verklemmung-lsg.pdf">Lösung Blatt 4.5 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2012-4-5%20Philosophen.json" download>Lösung Java-Projekt (JSON)</a></p>
+                    <p><strong>Ablauf (ca. 90 min):</strong> Labor (15 min) → Merkkasten (10 min) → Graphen lesen und zeichnen (20 min) → Coffman (10 min) → Maßnahmen (15 min) → Philosophen (15 min). Das Java-Projekt ist freiwillig und für Schnellere oder zu Hause.</p>
+                    <p><strong>Ohne Geräte als Einstieg:</strong> Zwei Stifte und zwei Blätter, zwei Freiwillige: „Nimm erst den Stift“, „Nimm erst das Blatt“, beide sollen etwas aufschreiben.</p>
+                    <p><strong>Zahlen im Labor:</strong> Mit den ursprünglichen Rezepten gibt es 23 erreichbare Situationen und genau eine Sackgasse. Mit jeder der vier Maßnahmen gibt es keine. Beim Entziehen kann es theoretisch passieren, dass beide immer wieder gleichzeitig zurücklegen (Livelock).</p>
+                    <p><strong>Kreis im Graphen:</strong> „Kreis = Verklemmung“ gilt nur, wenn jedes Betriebsmittel einmal vorhanden ist. Gibt es mehrere gleiche, ist der Kreis notwendig, aber nicht hinreichend.</p>
+                    <p><strong>Zuordnung der Maßnahmen:</strong> zweite Zange → wechselseitiger Ausschluss (der Streit um das Betriebsmittel entfällt), alles oder nichts → Halten und Warten, wieder hergeben → Ununterbrechbarkeit, feste Reihenfolge → zyklisches Warten.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

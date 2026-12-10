@@ -137,9 +137,16 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   5. In der echten IDE prüfen: Ausgangsstand, Lösung, nur ein späteres TODO gelöst, Klammer zu viel/zu wenig, Tippfehler, jedes
      `muster`. Wer das Projekt schon offen hatte, sieht den alten Stand bis „Code Reset“: in der Schlussnachricht erwähnen.
 
-  Stand 2026-12-10: **ohne Tests, Coach und Download:** ganz 10 Java (`10/java/`, 21 Projekte), 9 `online-ide-intro`, 11 Graphen;
+  Je TODO eine eigene Testdatei (`testdateien: […]` in den Regeln) erlaubt Tests auch dort, wo die Klasse oder Methode erst noch
+  geschrieben wird: Die IDE führt die übersetzbaren Testdateien trotzdem aus, der Coach zeigt die anderen als „wartet auf deinen Code“.
+  Vorbild `10/java/` (Quellen je Projekt als `start/`, `lsg/`, `test/`). Eigenheiten für Tests: Figuren mit `act()` halten den Testlauf
+  offen, also `stopActing()` nach dem Erzeugen und `World.clear()` am Ende; `isOutsideView()` kennt einen neuen Ort erst nach dem
+  nächsten Bild (`SystemTools.pause`); Tasten lassen sich nicht vortäuschen; `&&` mit Methodenergebnissen meidet man in Tests (Fehler der
+  IDE nach Änderungen: „nicht geeignet für boolean und boolean“); Farben mit `getFillColorAsInt()` vergleichen.
+
+  Stand 2026-12-10: **ohne Tests, Coach und Download:** 9 `online-ide-intro`, 11 Graphen;
   **ohne Tests:** 11 Codierung 4.3 (auch ohne Coach), 12 Stationen 1.1 und 1.2, 12 Tiefensuche; **nur alter Coach, Tests vorhanden:**
-  11 Verschlüsselung, 12 Listen 1.3–1.5 und Binärbäume, 13 (Berechenbarkeit, Formale Sprachen, KI). Fertig: 12 Nebenläufigkeit 4.2, 4.3.
+  11 Verschlüsselung, 12 Listen 1.3–1.5 und Binärbäume, 13 (Berechenbarkeit, Formale Sprachen, KI). Fertig: ganz 10 Java, 12 Nebenläufigkeit 4.2–4.5.
 - **Coach, ältere Fassung** (dynamische Hinweise aus Fehlerliste und Testergebnissen):
   Einbettung mit `'enableFileAccess': true, 'enableRunExitStatusAccess': true`,
   darunter `<div class="coach" data-coach="<IDE-id>"></div>` und
@@ -148,7 +155,8 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
 - Eigenheiten der Online-IDE (nicht darauf bauen, ggf. im Lehrkräfte-Bereich
   erwähnen): `==` vergleicht Strings nach Inhalt; ein falscher Rückgabetyp
   beim Implementieren einer Interface-Methode (`int` statt `String`) und
-  unerreichbarer Code werden nicht gemeldet; bei `a + b` wird `b` zuerst
+  unerreichbarer Code werden nicht gemeldet; Konstruktoren werden geerbt (`new Barde(…)` klappt ohne eigenen Konstruktor); ein
+  unpassendes `@Override` ist nur eine Warnung; bei `a + b` wird `b` zuerst
   ausgewertet. Grafik/Ausgabe: `println()` ohne Argument gibt „undefined“ aus
   (`println("")`); `Text.moveTo` setzt die linke obere Ecke (Kreise, Polygone:
   die Mitte); ein offenes `Polygon(false, …)` mit transparenter Füllung zeichnet
@@ -160,7 +168,9 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   etwas (Race Conditions brauchen Lesen, Rechnen, Schreiben als drei Anweisungen und viele Durchläufe); ein Deadlock hängt
   ohne Meldung; `getState()` zeigt an `synchronized` Wartende als `runnable`. Die IDE wechselt Threads im **festen Takt**:
   Laufen zwei gleichförmige Schleifen, kann eine Race Condition nie auftreten. Test-Threads deshalb mit ungleich langer Nebenarbeit
-  (`i % 7`) versehen und nachmessen, dass der Test ohne Schutz wirklich rot ist.
+  (`i % 7`) versehen und nachmessen, dass der Test ohne Schutz wirklich rot ist. Tests mit wartenden Threads immer mit `join(ms)`
+  und nie direkt im Test-Thread aufrufen, was warten könnte; `wait()` ohne Sperre wirft `IllegalMonitorStateException`; den Stillstand
+  aller Threads erkennt der Coach (`stillstand`, `beiStillstand`).
 
 ## Arbeitsblätter
 
@@ -214,7 +224,7 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   - **UML-Notation** (überall gleich, Nachschlageseite `informatik/uml/uml.html`): Assoziation offene Spitze (Stil
     `assoziation`, nicht `zeiger`) mit Rollenname und **Multiplizität** am Ziel (`1`, `0..1`, `*`; im Lehrplan „Kardinalität“);
     erbt/implementiert leeres Dreieck, implementiert gestrichelt; synchroner Aufruf gefüllte Spitze (`aufruf`), asynchroner
-    offene Spitze (`asynchron`, z. B. `start()`), Rückgabe und «create» gestrichelt; Rechnungen als Notiz, nicht als Pfeil.
+    offene Spitze (`asynchron`, z. B. `start()`), danach läuft der Balken des Aufrufers nur weiter, solange er selbst etwas tut oder ausdrücklich wartet (`join()`, als Notiz), sonst endet er; Rückgabe und «create» gestrichelt; Rechnungen als Notiz, nicht als Pfeil.
     **Objekte haben abgerundete Ecken** (Objektdiagramm und Köpfe im Sequenzdiagramm), **Klassen eckige**. Struktogramm-Wiederholungen:
     „wiederhole 5 mal“, „für i = 1 bis 5“, „solange …“.
   - **Syntaxdiagramme**: Terminale rund, Nichtterminale **eckig** (Stil `nt`
@@ -432,6 +442,8 @@ Dateien, damit Design-Änderungen sofort ankommen).
   (Übersicht) mit Stationen 2.0 Wiederholung OOP, 2.0.1 Kontrollstrukturen,
   2.0.2 Vererbung, 2.1 Referenzen, 2.2 Typumwandlung, 2.3 Polymorphie,
   2.4 Zugriffsrechte, 2.5 Arrays, 2.6 Suchen, 2.7 Sortieren (Bubblesort);
+  alle 21 Projekte mit Coach 2 (`coach-regeln.js`), Tests und `Online-IDE/*.json` (+ LSG); **IDE-Code nur in den Quellen ändern:**
+  `Material_Java/generator/quellen/<projekt>/{start,lsg,test}` und `gen_ide.py` (nur lokal, im Repo-Root aufrufen);
   `ab-0-grundwissen` = Grundwissen 6–9; Lösungen `ab-…-lsg.pdf`, verlinkt im
   Lehrkräfte-Bereich von `java.html`. `Material_Java/` = Rohmaterial der
   Lehrkraft (nur lokal, `.gitignore`).
@@ -481,24 +493,27 @@ Dateien, damit Design-Änderungen sofort ankommen).
   `?offen` öffnet alle Räume. Lösungswörter nur als Zeichencodes im Code, nie im Klartext auf die Seite; Höhlen im
   Finale umnummeriert, damit die Buchstaben nach Nummer das Wort nicht verraten. Alte `index.html` und
   `Protocol_DFS_MicroSteps.html` leiten weiter
-- 12 Nebenläufige Prozesse (neues Format, → AB, Kapitel 4, gA ca. 9 Std., **im Aufbau**: 4.1 bis 4.3 fertig,
-  4.4 Erzeuger-Verbraucher, 4.5 Verklemmung folgen; Stand und Plan in `12/nebenlaeufigkeit/material/planung-nebenlaeufigkeit.md`):
+- 12 Nebenläufige Prozesse (neues Format, → AB, Kapitel 4, gA ca. 9 Std.; Stand und Plan in `12/nebenlaeufigkeit/material/planung-nebenlaeufigkeit.md`):
   `12/nebenlaeufigkeit/nebenlaeufigkeit.html` (Übersicht, Abzeichen) mit 4.1 Gleichzeitig? (Spiel Rushhour, Zeitstreifen,
   Task/Thread; Bestzeiten 41/25/16 s), 4.2 Wettlauf um die Kasse (Scheduler-Missionen, alle Abläufe, synchrone/asynchrone Aufrufe im
   Sequenzdiagramm, kritischer Abschnitt, Klassendiagramm mit Multiplizitäten; Projekt
-  `12-4-2 Kasse` nur zum Ausführen), 4.3 Monitor (Labor „Sperre setzen“, Fassungen A–D, Projekt `12-4-3 Monitor`).
+  `12-4-2 Kasse` nur zum Ausführen), 4.3 Monitor (Labor „Sperre setzen“, Fassungen A–D, Projekt `12-4-3 Monitor`),
+  4.4 Ausgabetheke (Duell, Regel-Werkstatt mit Prüfer aller Zustände in `theke.js`, `wait`/`notifyAll`, Projekt `12-4-4 Ausgabetheke`),
+  4.5 Nichts geht mehr (`verklemmung.js`: Labor mit Betriebsmittelzuteilungsgraph, Graphen lesen, Coffman-Maßnahmen, Philosophentisch;
+  Projekt `12-4-5 Philosophen` freiwillig). Graph: Prozess = Kreis, Betriebsmittel = Rechteck, belegt durchgezogen, wartet gestrichelt.
   **Spielrahmen:** Aufgaben in den Stationen geben Fähigkeiten (`npAbzeichen`, Liste `ABZEICHEN` in `nebenlaeufigkeit.js`, Level-Leiste
   `data-karriere`). Im Spiel `stadtfest.html` verdient man Münzen, scheitert an einer Hürde, **kauft die Station** und löst dort die
   Aufgabe, erst dann wirkt die Fähigkeit (`npStadtfest` v2). Die Stationsseiten selbst bleiben immer frei zugänglich. Dateien:
   `stadtfest-kern.js` (Regeln, `LEVEL`, `STATIONEN`, `bot`; in Node testbar), `stadtfest-bild.js` (Canvas-Szene, alles selbst
   gezeichnet), `stadtfest.js` (Festkarte, Schicht, Kauf, Abrechnung). Neue Station = neue Fähigkeiten + 2–3 Level, Ziele per
-  Simulation so suchen, dass sie ohne die Station auch bei perfektem Spiel unerreichbar sind. `?muenzen=800` zum Vorführen.
+  Simulation so suchen, dass sie ohne die Station auch bei perfektem Spiel unerreichbar sind. `?muenzen=2000` zum Vorführen.
+  13 Level: 3–5 brauchen 4.1, 6–7 4.2, 8–9 4.3, 10–11 4.4 (Lea an der Theke), 12–13 4.5 (Steak/Rösti mit Zange und Pfanne, echte Verklemmung).
   Kontext durchgehend Foodtruck mit Sepp und Max, eine gemeinsame Kasse (Task = Truck, Thread = Koch).
   `nebenlaeufigkeit.js` (Basis `window.NP`, Spiele 4.1, Abzeichen `localStorage 'npAbzeichen'`), `ablauf.js` (Ablauf-Labor:
   `window.Ablauf` zählt alle Reihenfolgen eines Modells, Sperren über `nimmt`/`gibt`; Sequenzdiagramme über `uml/uml.js`), Stil
   `nebenlaeufigkeit.css` auf `datenstrukturen.css` + `../binaerbaeume/baeume.css`. **IDE-Code nur im Generator ändern:**
-  `12/nebenlaeufigkeit/material/generator/gen_ide.py` (nur lokal, im Repo-Root aufrufen). `index.html`, `index1/2.html` und die
-  MultiKara-Dateien sind der Altbestand und werden abgelöst, wenn 4.3–4.5 stehen
+  `12/nebenlaeufigkeit/material/generator/gen_ide.py` (nur lokal, im Repo-Root aufrufen). `index.html`, `index1/2.html` leiten weiter;
+  MultiKara ist entfernt, die alten Blätter `4-1 …` bis `4-5 ….pdf` liegen nur noch für alte Links da
 - 13 Formale Sprachen (neues Format, → AB): `13/formale-sprachen/`
   (1.1 Syntax und Semantik, 1.2 Formale Sprachen, 1.3 Syntaxdiagramme, 1.4 EBNF,
   1.5 Endliche Automaten mit Java-Projekt `Online-IDE/13-1-5 Automat.json` + Coach (Übergangstabelle),

@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+\begin{document}
+\abtitel{4.4}{Die Ausgabetheke}
+
+Sepp stellt fertige Teller auf eine Theke mit 3 Plätzen, Lea gibt sie an die Gäste aus. \web{Station 4.4}
+
+\begin{aufgabe}[Duell an der Theke]{1}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|l|X|X|X|}\hline
+ & Scherben & ins Leere gegriffen & ausgegeben \\\hline
+Runde 1: ohne Regeln & \schreibzeile\lsgtext{z.\,B. 6} & \lsgtext{z.\,B. 4} & \lsgtext{z.\,B. 11} \\\hline
+Runde 2: mit Regeln & \schreibzeile\lsgtext{0} & \lsgtext{0} & \lsgtext{z.\,B. 17} \\\hline
+\end{tabularx}}\par\vspace{1mm}
+Wozu braucht man die Theke überhaupt, wenn Sepp die Teller auch direkt Lea geben könnte?
+\lsglinien{2}{Sie gleicht unterschiedliche Geschwindigkeiten aus. Ohne sie müssten beide bei jedem Teller aufeinander warten.}
+\end{aufgabe}
+
+\begin{merke}[Merke: Erzeuger-Verbraucher-Problem]
+\begin{lueckentext}
+\lsg[5.25cm]{Erzeuger} legen etwas in einem \lsg[5.25cm]{Puffer} mit begrenztem Platz ab, \lsg[5.25cm]{Verbraucher} holen es dort ab. Der Zugriff muss geschützt sein. Zusätzlich gilt: Ist der Puffer \textbf{voll}, muss der \lsg[5.25cm]{Erzeuger} warten, ist er \textbf{leer}, der \lsg[5.25cm]{Verbraucher}.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Regel-Werkstatt]{2}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|p{3.4cm}|X|X|}\hline
+Mission & Was kann schiefgehen? & Welche Regel hilft? \\\hline
+1 Sepp und Lea & \schreibzeile\lsgtext{Scherben, ins Leere greifen}\newline\schreibzeile\lsgtext{ohne Wecken: Stillstand} & \schreibzeile\lsgtext{warten, wenn es nicht geht,}\newline\schreibzeile\lsgtext{nach jeder Änderung wecken} \\\hline
+2 Sepp, Lea und Kim & \schreibzeile\lsgtext{Lea wacht auf, aber Kim}\newline\schreibzeile\lsgtext{hat den Teller schon geholt} & \schreibzeile\lsgtext{nach dem Aufwachen noch}\newline\schreibzeile\lsgtext{einmal prüfen: solange …} \\\hline
+3 zwei kochen, zwei geben aus, ein Platz & \schreibzeile\lsgtext{der Falsche wird geweckt,}\newline\schreibzeile\lsgtext{am Ende schlafen alle} & \schreibzeile\lsgtext{alle wecken} \\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\newpage
+\begin{merke}[Merke: Warten und Wecken im Monitor]
+\begin{lueckentext}
+Ständig nachzufragen heißt \lsg[5.25cm]{aktives Warten} und verschwendet \lsg[5.25cm]{Rechenzeit}. Besser: \code{wait()} legt den Thread schlafen und gibt dabei die \lsg[5.25cm]{Sperre} frei. Hat sich etwas geändert, weckt \lsg[5.25cm]{notifyAll()} alle Wartenden. Nach dem Aufwachen wird \lsg[5.25cm]{noch einmal geprüft}, deshalb steht \code{wait()} in einer \lsg[2.6cm]{while}-Schleife.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Warten im Sequenzdiagramm]{3}
+Die Theke ist \textbf{voll}. Sepp ruft \code{ablegen("Salat")} auf und muss warten. Danach holt Lea mit \code{holen()} einen \code{"Burger"}. Ergänze Aufrufe, Rückgaben, die drei Balken der Theke und Notizen (\code{wait()}, \code{notifyAll()}).\par\vspace{1mm}
+\noindent\makebox[\linewidth]{\begin{tikzpicture}
+\draw[karo] (0,0) grid[step=5mm] (17,-6.5);
+\foreach \x/\t in {3/sepp : Koch,8.5/theke : Theke,14/lea : Ausgabe}{\draw[fill=white,line width=0.6pt,rounded corners=3pt] (\x-1.4,-0.1) rectangle (\x+1.4,-0.7); \node[font=\small] at (\x,-0.4) {\t}; \draw[densely dashed,line width=0.6pt] (\x,-0.7) -- (\x,-6.4);}
+\draw[fill=gray!15] (2.9,-0.9) rectangle (3.1,-6.2); \draw[fill=gray!15] (13.9,-0.9) rectangle (14.1,-6.2);
+\ifloesung
+\begin{scope}[red!75!black,font=\footnotesize,every node/.style={text=red!75!black,inner sep=1.2pt,fill=white}]
+  \draw[fill=white] (8.4,-1.25) rectangle (8.6,-2.1); \draw[fill=white] (8.4,-2.65) rectangle (8.6,-4.05); \draw[fill=white] (8.4,-4.5) rectangle (8.6,-5.9);
+  \draw[aufruf] (3.1,-1.35) -- node[above] {ablegen("Salat")} (8.4,-1.35);
+  \node[draw,anchor=west,inner sep=2pt] at (8.8,-1.8) {voll: wait()};
+  \node[draw,anchor=west,inner sep=2pt] at (3.3,-2.3) {Sepp schläft};
+  \draw[aufruf] (13.9,-2.75) -- node[above] {holen()} (8.6,-2.75);
+  \node[draw,anchor=east,inner sep=2pt] at (8.2,-3.35) {notifyAll()};
+  \draw[rueckgabe] (8.6,-3.95) -- node[above] {"Burger"} (13.9,-3.95);
+  \node[draw,anchor=west,inner sep=2pt] at (8.8,-4.9) {prüft noch einmal, legt ab};
+  \draw[rueckgabe] (8.4,-5.8) -- (3.1,-5.8);
+\end{scope}
+\fi
+\end{tikzpicture}}
+\end{aufgabe}
+
+\begin{aufgabe}[Die Theke in Java, TODO 1 und 3]{4}
+\begin{javaluecke}
+public synchronized void ablegen(String gericht) {
+   §\lsg[7.5cm]{while (teller.size() == plaetze) \{}§
+      §\lsg[6.75cm]{wait();}§
+   }
+   teller.add(gericht);
+   §\lsg[7.5cm]{notifyAll();}§
+}
+\end{javaluecke}
+Warum darf hier nicht \code{Thread.sleep(100)} statt \code{wait()} stehen?
+\lsglinien{2}{sleep behält die Sperre. Dann kann niemand die Theke betreten und einen Teller wegnehmen, und alle hängen fest.}
+\end{aufgabe}
+\end{document}

@@ -74,3 +74,68 @@ window.COACH_REGELN['i12-42-kasse'] = {
             { muster: /Es konnte keine passende Methode/, text: (m, f, c) => f.datei === KO && /setStand/.test(c.code(KO)) ? ['setStand gibt es nicht mehr: Die Kasse lässt niemanden mehr von außen den Stand setzen. Benutze kassieren.'] : null }]
     };
 })();
+
+// ===== 4.4 Ausgabetheke =====
+(function () {
+    const T = 'Theke.java', A = 'Ausgabe.java';
+    const ab = c => c.rumpf(T, 'ablegen'), ho = c => c.rumpf(T, 'holen'), run = c => c.rumpf(A, 'run');
+    const vor = (r, was) => { const i = r.search(was); return i < 0 ? r : r.slice(0, i); }, nach = (r, was) => { const i = r.search(was); return i < 0 ? '' : r.slice(i); };
+    const SCHLEIFE = /while\s*\([^;{]*\)\s*\{?\s*wait\s*\(\s*\)/;
+    const halle = { code: '// Beispiel: ein Parkhaus. Wer einfahren will, wartet, solange kein Platz frei ist.\nwhile (frei == 0) {\n   wait();\n}\nfrei--;' };
+    window.COACH_REGELN['i12-44-theke'] = {
+        titel: 'Projekt Ausgabetheke', testdatei: 'ThekeTest.java',
+        abschluss: 'Alle TODOs sind fertig. Deine Theke löst das Erzeuger-Verbraucher-Problem: Niemand stellt auf eine volle Theke, niemand greift ins Leere, und keiner fragt pausenlos nach.',
+        stillstand: ['Einer wartet mit wait(), aber niemand weckt ihn. Schau dir TODO 3 an: Wann hat sich auf der Theke etwas geändert?'],
+        schritte: [
+            { nr: '1', titel: 'Warten, solange voll', ziel: 'Wer ablegen will, wartet, solange kein Platz frei ist.',
+                code: [{ t: 'es wird geprüft, ob die Theke voll ist', ok: c => /size\s*\(\s*\)/.test(vor(ab(c), /teller\s*\.\s*add\s*\(/)) && /plaetze/.test(vor(ab(c), /teller\s*\.\s*add\s*\(/)) }, { t: 'gewartet wird mit wait() in einer Schleife', ok: c => SCHLEIFE.test(vor(ab(c), /teller\s*\.\s*add\s*\(/)) }],
+                tests: [['ablegenMitPlatz', 'Mit freiem Platz sofort ablegen', () => ['Auf der Theke ist Platz, trotzdem wird nicht abgelegt. Ist deine Bedingung vielleicht umgekehrt?']], ['ablegenWartetBeiVollerTheke', 'Kein dritter Teller auf zwei Plätze', () => ['Der dritte Teller landet trotzdem auf der Theke. Wartet der Thread vor teller.add(…), und stimmt die Bedingung für „voll“?']]],
+                hilfen: ['Voll ist die Theke, wenn so viele Teller darauf stehen, wie es Plätze gibt. teller.size() liefert die Anzahl.', 'In der Regel-Werkstatt war „solange es nicht geht: warten“ die sichere Regel. In Java sind das eine Schleife mit Bedingung und der Aufruf wait().', halle] },
+            { nr: '2', titel: 'Warten, solange leer', ziel: 'Wer holen will, wartet, solange nichts da ist.',
+                code: [{ t: 'es wird geprüft, ob die Theke leer ist', ok: c => /size\s*\(\s*\)|isEmpty\s*\(\s*\)/.test(vor(ho(c), /removeFirst/)) }, { t: 'gewartet wird mit wait() in einer Schleife', ok: c => SCHLEIFE.test(vor(ho(c), /removeFirst/)) }],
+                tests: [['holenInDerRichtigenReihenfolge', 'Zuerst abgelegt, zuerst geholt', () => ['Geholt wird nicht der erste Teller. Hast du an der Zeile mit removeFirst() etwas geändert?']], ['holenWartetBeiLeererTheke', 'Auf leerer Theke warten', () => ['Es wird geholt, obwohl nichts da ist. removeFirst() stürzt bei einer leeren Liste ab. Wartet der Thread vorher?']]],
+                hilfen: ['Das ist das Gegenstück zu TODO 1. Was muss gelten, damit man nicht holen kann?', 'Das Warten muss vor der Zeile mit removeFirst() stehen.', halle] },
+            { nr: '3', titel: 'Bescheid sagen', ziel: 'Nach jeder Änderung werden alle Wartenden geweckt, beim Ablegen und beim Holen.',
+                code: [{ t: 'ablegen weckt nach dem Ablegen', ok: c => /notify(All)?\s*\(/.test(nach(ab(c), /teller\s*\.\s*add\s*\(/)) }, { t: 'holen weckt nach dem Holen', ok: c => /notify(All)?\s*\(/.test(nach(ho(c), /removeFirst/)) }, { t: 'geweckt werden alle', ok: c => /notifyAll/.test(ab(c)) && /notifyAll/.test(ho(c)) }],
+                tests: [['ablegenWeckt', 'Ein neuer Teller weckt die Ausgabe', () => ['Lea schläft weiter, obwohl ein Teller da ist. Wer müsste ihr Bescheid sagen?']], ['holenWeckt', 'Ein freier Platz weckt den Koch', c => c.tests.ablegenWartetBeiVollerTheke === false ? ['Dieser Test braucht auch TODO 1: Noch wartet beim Ablegen niemand.'] : ['Der Koch schläft weiter, obwohl ein Platz frei geworden ist. Was fehlt in holen?']], ['vierThreadsEinPlatz', 'Vier Threads, ein einziger Platz', c => /\bif\s*\([^;{]*\)\s*\{?\s*wait/.test(ab(c) + ho(c)) ? ['Nach dem Aufwachen kann die Theke schon wieder voll oder leer sein. Ein if prüft nur einmal.'] : /notify\s*\(/.test(ab(c) + ho(c)) ? ['notify() weckt nur einen, und das kann der Falsche sein. Denk an Mission 3 der Regel-Werkstatt.'] : ['Nicht alle Teller kommen an. Sind TODO 1, 2 und 3 alle erledigt?']]],
+                hilfen: ['Wer mit wait() schläft, wacht nicht von selbst auf. Nach welcher Zeile hat sich auf der Theke etwas geändert?', 'Es gibt notify() (weckt irgendeinen) und notifyAll() (weckt alle). In Mission 3 hast du gesehen, welche Regel sicher ist.', { code: '// Beispiel: Parkhaus, ein Auto fährt hinaus\nfrei++;\nnotifyAll();' }] },
+            { nr: '4', titel: 'Lea gibt aus', ziel: 'Die Ausgabe holt so viele Teller, wie in anzahl steht.',
+                code: [{ t: 'run() ruft theke.holen() auf', ok: c => /theke\s*\.\s*holen\s*\(/.test(run(c)) }, { t: 'der Aufruf steht in einer Schleife', ok: c => /(for|while)\s*\([^{]*\)\s*\{[^}]*holen\s*\(/.test(run(c)) }],
+                tests: [['ausgabeHoltAlle', 'Drei Teller, Lea holt alle drei', () => ['Nach Leas Arbeit stehen noch Teller da. Wie oft läuft deine Schleife?']], ['ausgabeHoltNichtZuViele', 'Lea holt nur zwei von drei', () => ['Lea holt zu viele oder zu wenige. Prüfe Anfang und Ende der Schleife.']]],
+                hilfen: ['Die Klasse Koch macht fast dasselbe, nur in die andere Richtung. Vergleiche die beiden run-Methoden.', 'holen() liefert einen Text. Speichere ihn in einer Variablen und gib ihn aus.', { code: '// Beispiel: Briefe aus einem Postfach nehmen\nfor (int i = 0; i < 5; i++) {\n   String brief = postfach.entnehmen();\n   println("Post: " + brief);\n}' }] }
+        ],
+        muster: [
+            { wenn: c => /\bif\s*\([^;{]*\)\s*\{?\s*wait\s*\(/.test(ab(c) + '\n' + ho(c)) && { datei: T, zeile: c.zeile(T, /if\s*\([^;{]*\)\s*\{?\s*wait/) }, titel: 'Nur einmal geprüft', hilfen: ['Mit if prüfst du nur vor dem Einschlafen. Zwischen Wecken und Aufwachen kann aber jemand anderes schneller gewesen sein.', 'Erinnere dich an Mission 2: Kim war schneller als Lea. Nach dem Aufwachen muss noch einmal geprüft werden. Welche Anweisung prüft immer wieder?'] },
+            { schritt: '1', wenn: c => /size\s*\(\s*\)\s*(<|!=)\s*plaetze[^{;]*\)\s*\{?\s*wait/.test(ab(c)), titel: 'Die Bedingung ist umgekehrt', hilfen: ['Du wartest, solange noch Platz ist. Gewartet werden soll aber, solange die Theke voll ist.'] },
+            { schritt: '2', wenn: c => /size\s*\(\s*\)\s*(>\s*0|!=\s*0|>=\s*1)[^{;]*\)\s*\{?\s*wait/.test(ho(c)), titel: 'Die Bedingung ist umgekehrt', hilfen: ['Du wartest, solange etwas da ist. Gewartet werden soll aber, solange die Theke leer ist.'] },
+            { wenn: c => /while\s*\([^;{]*\)\s*(\{\s*\}|;)/.test(ab(c) + ho(c)), titel: 'Die Schleife dreht sich im Kreis', hilfen: ['Eine leere Schleife fragt pausenlos nach. Und weil der Thread dabei die Sperre behält, kann nie jemand etwas an der Theke ändern: Das Programm hängt.', 'Im Rumpf fehlt der Aufruf, der den Thread schlafen legt und die Sperre solange freigibt.'] },
+            { wenn: c => /sleep\s*\(/.test(ab(c) + ho(c)) && { datei: T, zeile: c.zeile(T, /Thread\s*\.\s*sleep/) }, titel: 'sleep ist nicht wait', hilfen: ['Thread.sleep behält beim Schlafen die Sperre der Theke. Alle anderen kommen dann nicht hinein und können nichts ändern.', 'wait() gibt die Sperre frei, solange der Thread schläft. Das ist der entscheidende Unterschied.'] },
+            { schritt: '3', wenn: c => /notify(All)?\s*\(/.test(vor(ab(c), /teller\s*\.\s*add\s*\(/)) || (/notify(All)?\s*\(/.test(vor(ho(c), /removeFirst/))), titel: 'Zu früh geweckt', hilfen: ['Du weckst, bevor sich etwas geändert hat. Erst ablegen oder holen, dann Bescheid sagen.'] },
+            { schritt: '3', wenn: c => /return[^;]*;\s*notify/.test(ho(c)), titel: 'Nach return geht es nicht weiter', hilfen: ['return beendet die Methode sofort. Das Wecken muss davor stehen.'] },
+            { schritt: '3', wenn: c => /notify\s*\(\s*\)/.test(ab(c) + ho(c)), titel: 'Geweckt wird nur einer', hilfen: ['notify() weckt irgendeinen Wartenden. Ist es der Falsche, schläft er gleich wieder ein, und alle anderen schlafen weiter.', 'In Mission 3 der Regel-Werkstatt ist genau das passiert.'] },
+            { wenn: c => !/synchronized/.test(c.kopf(T, 'ablegen')) || !/synchronized/.test(c.kopf(T, 'holen')), titel: 'Der Schutz der Theke fehlt', hilfen: ['ablegen und holen müssen synchronized bleiben. Nur wer die Sperre hat, darf wait() und notifyAll() aufrufen, sonst bricht das Programm ab.'] }
+        ]
+    };
+
+    // ===== 4.5 Philosophen (freiwillig) =====
+    const PH = 'Philosoph.java', r5 = c => c.rumpf(PH, 'run');
+    window.COACH_REGELN['i12-45-philosophen'] = {
+        titel: 'Projekt Philosophen', testdatei: 'PhilosophenTest.java',
+        abschluss: 'Keine Verklemmung mehr: Weil alle nach derselben Regel greifen, kann kein Kreis entstehen.',
+        stillstand: ['Verklemmt! Fünf Philosophen halten je eine Gabel und warten auf die nächste. Die IDE meldet das nicht, es sieht nur so aus, als würde nichts passieren. Halte das Programm mit dem Quadrat ■ an.'],
+        beiStillstand: c => { c.gelaufen.verklemmt = true; },
+        nachLauf: (c, lauf) => { if (/Alle sind satt/.test(lauf.output)) c.gelaufen.satt = true; },
+        schritte: [
+            { nr: 'A', kurz: 'Aufgabe 6a', titel: 'Die Verklemmung erleben', ziel: 'Starte das Programm und warte ein paar Sekunden. Was siehst du in der Ausgabe?', ziel2: 'Verklemmung beobachtet', erledigt: c => c.gelaufen.verklemmt || c.gelaufen.satt, hilfen: ['Klicke auf „Programm starten“ und warte etwa vier Sekunden, auch wenn scheinbar nichts geschieht.'] },
+            { nr: '1', titel: 'Feste Reihenfolge', ziel: 'Alle greifen zuerst nach der Gabel mit der kleineren Nummer.',
+                code: [{ t: 'die Nummern der Gabeln werden verglichen', ok: c => (r5(c).match(/getNummer\s*\(\s*\)/g) || []).length >= 2 && /[<>]/.test(r5(c).replace(/i\s*<\s*mahlzeiten/, '')) }, { t: 'erste und zweite werden, wenn nötig, getauscht', ok: c => /erste\s*=\s*rechts/.test(r5(c)) && /zweite\s*=\s*links/.test(r5(c)) }],
+                tests: [['einerIsstAllein', 'Einer isst allein, Gabeln danach frei', () => ['Allein am Tisch klappt es nicht mehr. Sind erste und zweite wirklich zwei verschiedene Gabeln?']], ['zweiAmTisch', 'Zwei am Tisch', () => ['Schon zu zweit gibt es eine Verklemmung: Beide greifen nach verschiedenen Gabeln zuerst.']], ['fuenfAmTisch', 'Fünf am Tisch', () => ['Bei wem ist die rechte Gabel die mit der kleineren Nummer? Genau er muss anders herum greifen.']]],
+                hilfen: ['Bei den ersten vier Philosophen hat die linke Gabel die kleinere Nummer. Beim fünften liegt rechts die Gabel 0. Was muss bei ihm anders sein?', 'Vergleiche links.getNummer() mit rechts.getNummer(). Ist die rechte kleiner, vertausche die beiden Variablen.', { code: '// Beispiel: Überweisung, immer zuerst das Konto mit der kleineren Nummer sperren\nKonto k1 = von;\nKonto k2 = nach;\nif (nach.getNummer() < von.getNummer()) {\n   k1 = nach;\n   k2 = von;\n}' }] }
+        ],
+        muster: [
+            { schritt: '1', wenn: c => /erste\s*=\s*rechts/.test(r5(c)) && !/zweite\s*=\s*links/.test(r5(c)), titel: 'Zweimal dieselbe Gabel', hilfen: ['Du änderst nur erste. Dann sind erste und zweite beide die rechte Gabel, und der Philosoph wartet auf sich selbst.'] },
+            { schritt: '1', wenn: c => /Gabel\s+erste\s*=\s*rechts/.test(r5(c)) && !/getNummer/.test(r5(c)), titel: 'Jetzt greifen alle zuerst rechts', hilfen: ['Damit ist nur die Richtung des Kreises umgedreht. Alle machen wieder dasselbe, und es kann wieder jeder eine Gabel halten.'] },
+            { schritt: '1', wenn: c => !/sleep/.test(r5(c)), titel: 'Ohne Pause ist der Fehler nur versteckt', hilfen: ['Ohne das Nachdenken kommt die Verklemmung seltener vor, möglich ist sie trotzdem. Lass die Pause stehen und ändere die Reihenfolge.'] }
+        ]
+    };
+})();

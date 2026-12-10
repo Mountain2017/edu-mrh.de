@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="java.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -88,8 +91,9 @@
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-0-1-kontrollstrukturen.pdf">📝 Blatt 2.0.1 · Aufgabe 1d (Struktogramm)</a></p>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Quadratrosen</h3></div>
-                        <div class="java-online" style="width:100%;height:600px" data-java-online="{ 'id': 'j10-201-quadratrosen', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 201-quadratrosen -->
+<div class="java-online" style="width:100%;height:600px" data-java-online="{ 'id': 'j10-201-quadratrosen', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-0-1 Quadratrosen.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 new World(800, 600);
 Zeichner z = new Zeichner(400, 300);
 
@@ -98,8 +102,8 @@ z.turn(-45);
 z.quadrat(200);
 
 // TODO 1c: z.quadratRose(12, 150);
-                            </script>
-                            <script type="text/plain" title="Zeichner.java">
+</script>
+<script type="text/plain" title="Zeichner.java">
 class Zeichner extends Turtle {
 
    Zeichner(int x, int y) {
@@ -124,8 +128,66 @@ class Zeichner extends Turtle {
    //        Jede Schicht wird um 1.0 / anzahlSchichten kleiner als die vorherige.
 
 }
-                            </script>
-                        </div>
+</script>
+<script type="text/plain" title="TestQuadratRose.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 1c (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+// Dieser Zeichner malt nicht, sondern merkt sich, wie oft und in welche Richtung quadrat(...) aufgerufen wird.
+class TestZeichner extends Zeichner {
+
+   int anzahlQuadrate = 0;
+   double letzteLaenge = 0;
+   double zweitesQuadratY = 0;     // Richtung des zweiten Quadrats
+
+   TestZeichner() {
+      super(300, 300);
+      penUp();
+   }
+
+   @Override
+   void quadrat(double seitenlaenge) {
+      anzahlQuadrate++;
+      letzteLaenge = seitenlaenge;
+      double y = getY();
+      forward(100);
+      if (anzahlQuadrate == 2) {
+         zweitesQuadratY = Math.abs(getY() - y);
+      }
+      forward(-100);
+   }
+}
+
+class TestQuadratRose {
+
+   @Test
+   void richtigeAnzahl() {
+      TestZeichner z = new TestZeichner();
+      z.quadratRose(12, 150);
+      Assertions.assertEquals(12, z.anzahlQuadrate, "quadratRose(12, 150) soll quadrat(...) genau 12-mal aufrufen.");
+      Assertions.assertTrue(z.letzteLaenge == 150, "quadratRose(12, 150) soll Quadrate mit der Seitenlänge 150 zeichnen.");
+   }
+
+   @Test
+   void gleichmaessigVerteilt() {
+      TestZeichner z = new TestZeichner();
+      z.quadratRose(12, 150);
+      Assertions.assertTrue(Math.abs(z.zweitesQuadratY - 50) < 0.5, "Bei 12 Quadraten soll das zweite um 30 Grad gedreht sein.");
+   }
+
+   @Test
+   void einmalGanzHerum() {
+      TestZeichner z = new TestZeichner();
+      z.quadratRose(7, 80);
+      double x = z.getX();
+      z.forward(100);
+      Assertions.assertTrue(Math.abs(z.getX() - x - 100) < 0.01, "Nach 7 Quadraten soll die Turtle wieder genau in die Anfangsrichtung schauen.");
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-0-1%20Quadratrosen.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-201-quadratrosen"></div>
+<!-- IDE-ENDE 201-quadratrosen -->
                     </div>
                     <details class="denk"><summary>Denkanstoß zu 1c</summary>
                         <p>Nach jedem Quadrat muss die Turtle ein Stück weitergedreht werden. Wie groß ist die Drehung, wenn <code>anzahl</code> Quadrate zusammen einmal ganz herum reichen sollen? <code>setBorderColor(Color.randomColor())</code> macht es bunt.</p>
@@ -156,16 +218,17 @@ class Zeichner extends Turtle {
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-0-1-kontrollstrukturen.pdf">📝 Blatt 2.0.1 · Aufgabe 2d</a></p>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt CurvingFevers</h3><span class="ide-hinweis">Curver2: Pfeiltasten · Curver1: a / d</span></div>
-                        <div class="java-online" style="width:100%;height:620px" data-java-online="{ 'id': 'j10-201-curving', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 201-curving -->
+<div class="java-online" style="width:100%;height:620px" data-java-online="{ 'id': 'j10-201-curving', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-0-1 CurvingFevers.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 new World(800, 600);
 Curver1 c1 = new Curver1();
 Curver2 c2 = new Curver2();
 
 // Aufgaben:
 // TODO 1 in Curver2, TODO 2 in Curver1, TODO 3 in beiden.
-                            </script>
-                            <script type="text/plain" title="CurvingFevers.java">
+</script>
+<script type="text/plain" title="CurvingFevers.java">
 class CurvingFevers extends Turtle {
 
    double speed = 5;
@@ -192,8 +255,8 @@ class CurvingFevers extends Turtle {
    }
 
 }
-                            </script>
-                            <script type="text/plain" title="Curver1.java">
+</script>
+<script type="text/plain" title="Curver1.java">
 class Curver1 extends CurvingFevers {
 
    Curver1() {
@@ -210,8 +273,8 @@ class Curver1 extends CurvingFevers {
    //         Berührt die Kurve die Farbe des Gegners oder den Rand -> destroy() und System.exit(0)
 
 }
-                            </script>
-                            <script type="text/plain" title="Curver2.java">
+</script>
+<script type="text/plain" title="Curver2.java">
 class Curver2 extends CurvingFevers {
 
    Curver2() {
@@ -230,8 +293,11 @@ class Curver2 extends CurvingFevers {
    // TODO 3: crashPruefen() überschreiben (wie in Curver1)
 
 }
-                            </script>
-                        </div>
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-0-1%20CurvingFevers.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-201-curving"></div>
+<!-- IDE-ENDE 201-curving -->
                     </div>
                     <details class="denk"><summary>Denkanstoß zu TODO 3</summary>
                         <p>Nützliche Methoden der Turtle: <code>collidesWithBorderColor(Color.magenta)</code> und <code>isOutsideView()</code>. Zwei Bedingungen mit „oder“ verknüpfen: <code>||</code>. Nicht vergessen: <code>@Override</code> über die Methode.</p>

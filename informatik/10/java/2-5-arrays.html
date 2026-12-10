@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="java.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -87,7 +90,7 @@
                         <h4>Das Konzept</h4>
                         <p>Ein <strong>Feld</strong> (englisch <em>Array</em>) speichert eine feste Anzahl von Werten <em>desselben Datentyps</em> unter einem Namen. Jede Zelle hat eine Nummer, den <strong>Index</strong>. Der erste Index ist 0. So kann eine Schleife alle Zellen nacheinander besuchen.</p>
                     </div>
-                    <p>Auf dem Blatt steht der Code für ein Feld mit acht Zufallszahlen, daneben Lücken für Erklärungen. Übertrage den Code in das Projekt (TODO 2), fülle die Erklärungen und die Tabelle aus und beantworte die Frage zum letzten Index.</p>
+                    <p>Auf dem Blatt steht der Code für ein Feld mit acht Zufallszahlen, daneben Lücken für Erklärungen. Übertrage den Code in das Projekt (TODO 2). Entferne dann unter dem Konstruktor die Kommentarstriche vor <code>gibZahlenFeld()</code>, damit die Tests an dein Feld kommen. Fülle die Erklärungen und die Tabelle aus und beantworte die Frage zum letzten Index.</p>
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-5-arrays.pdf">📝 Blatt 2.5 · Aufgabe 2 und Merke</a></p>
                     <div class="stolper"><strong>Probier’s aus:</strong> Gib <code>zahlenFeld[8]</code> aus. Was meldet die IDE, und warum ist das kein Compiler-, sondern ein Laufzeitfehler?</div>
                 </div>
@@ -102,14 +105,15 @@
                     </ol>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Zufallszahlen</h3></div>
-                        <div class="java-online" style="width:100%;height:560px" data-java-online="{ 'id': 'j10-25-zufall', 'speed': 20000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 25-zufall -->
+<div class="java-online" style="width:100%;height:560px" data-java-online="{ 'id': 'j10-25-zufall', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-5 Zufallszahlen.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 Zufallszahlen z = new Zufallszahlen();
 
 // TODO 3: z.zufaelligBelegen();
 // TODO 4: z.zweiWuerfel();
-                            </script>
-                            <script type="text/plain" title="Zufallszahlen.java">
+</script>
+<script type="text/plain" title="Zufallszahlen.java">
 class Zufallszahlen {
 
    // Attribute
@@ -128,12 +132,15 @@ class Zufallszahlen {
       println("Zahl1 ist ");
       println("Zahl2 ist ");
       println("Zahl3 ist ");
-      println();
+      println("");
 
       // TODO 2: zahlenFeld erzeugen und wie auf dem Blatt belegen
 
 
    }
+
+   // Für die Tests: Sobald es zahlenFeld gibt (TODO 2), hier die Kommentarstriche entfernen.
+   // int[] gibZahlenFeld() { return zahlenFeld; }
 
    // Belegt alle Zellen mit Würfelwerten und gibt sie aus.
    void zufaelligBelegen() {
@@ -149,8 +156,91 @@ class Zufallszahlen {
 
    }
 }
-                            </script>
-                        </div>
+</script>
+<script type="text/plain" title="TestFeld.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2 bis 4 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestFeld {
+
+   @Test
+   void feldErzeugt() {
+      int[] feld = new Zufallszahlen().gibZahlenFeld();
+      Assertions.assertTrue(feld != null, "zahlenFeld ist noch null: Es fehlt die Erzeugung mit new.");
+      Assertions.assertTrue(feld.length >= 8, "Das Feld soll mindestens 8 Zellen haben, es sind aber " + feld.length);
+   }
+
+   @Test
+   void belegtWieAufDemBlatt() {
+      int[] feld = new Zufallszahlen().gibZahlenFeld();
+      Assertions.assertEquals(5, feld[0], "Die erste Zelle soll 5 enthalten.");
+      Assertions.assertTrue(feld[7] >= 1 && feld[7] <= 6, "Die Zelle mit Index 7 soll eine Zahl von 1 bis 6 enthalten, dort steht " + feld[7]);
+   }
+
+   @Test
+   void alleZellenGewuerfelt() {
+      Zufallszahlen z = new Zufallszahlen();
+      z.zufaelligBelegen();
+      int[] feld = z.gibZahlenFeld();
+      int falsch = 0;
+      for (int i = 0; i < feld.length; i++) {
+         if (feld[i] < 1 || feld[i] > 6) {
+            falsch++;
+         }
+      }
+      Assertions.assertEquals(0, falsch, "So viele Zellen enthalten keinen Würfelwert von 1 bis 6:");
+   }
+
+   @Test
+   void nichtUeberallDasselbe() {
+      Zufallszahlen z = new Zufallszahlen();
+      z.zufaelligBelegen();
+      int[] feld = z.gibZahlenFeld();
+      boolean verschieden = false;
+      for (int i = 1; i < feld.length; i++) {
+         if (feld[i] != feld[0]) {
+            verschieden = true;
+         }
+      }
+      Assertions.assertTrue(verschieden, "In jeder Zelle steht dieselbe Zahl. Für jede Zelle soll neu gewürfelt werden.");
+   }
+
+   @Test
+   void zweiWuerfelBereich() {
+      Zufallszahlen z = new Zufallszahlen();
+      z.zweiWuerfel();
+      int[] feld = z.gibZahlenFeld();
+      int falsch = 0;
+      for (int i = 0; i < feld.length; i++) {
+         if (feld[i] < 2 || feld[i] > 12) {
+            falsch++;
+         }
+      }
+      Assertions.assertEquals(0, falsch, "So viele Zellen enthalten keine Summe von 2 bis 12:");
+   }
+
+   @Test
+   void zweiWuerfelVerteilung() {
+      Zufallszahlen z = new Zufallszahlen();
+      int[] anzahl = new int[100];
+      int gewuerfelt = 0;
+      while (gewuerfelt < 1200) {
+         z.zweiWuerfel();
+         int[] feld = z.gibZahlenFeld();
+         for (int i = 0; i < feld.length; i++) {
+            if (feld[i] >= 0 && feld[i] < 100) {
+               anzahl[feld[i]]++;
+            }
+         }
+         gewuerfelt = gewuerfelt + feld.length;
+      }
+      Assertions.assertTrue(anzahl[7] > 2 * anzahl[2], "Mit zwei Würfeln kommt die 7 viel öfter vor als die 2. Hier aber: 7 kam " + anzahl[7] + "-mal, 2 kam " + anzahl[2] + "-mal.");
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-5%20Zufallszahlen.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-25-zufall"></div>
+<!-- IDE-ENDE 25-zufall -->
                     </div>
                     <details class="denk"><summary>Denkanstoß</summary>
                         <p>Die Schleife soll genau so oft laufen, wie das Feld Zellen hat. Statt die Zahl hinzuschreiben, kannst du <code>zahlenFeld.length</code> verwenden. Dann stimmt die Schleife auch noch, wenn das Feld größer wird.</p>
@@ -178,8 +268,9 @@ class Zufallszahlen {
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-5-arrays.pdf">📝 Blatt 2.5 · Merkkasten „Mehrdimensionale Arrays“</a></p>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Mosaik</h3></div>
-                        <div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'j10-25-mosaik', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 25-mosaik -->
+<div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'j10-25-mosaik', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-5 Mosaik.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 World world = new World(1400, 1400);
 
 // Für TODO 1 und 2:
@@ -187,8 +278,8 @@ Mosaik1 mosaik = new Mosaik1();
 
 // Für TODO 3 bis 5: Zeile oben löschen, diese einkommentieren
 // Mosaik2 mosaik = new Mosaik2();
-                            </script>
-                            <script type="text/plain" title="Mosaik1.java">
+</script>
+<script type="text/plain" title="Mosaik1.java">
 class Mosaik1 {
 
    Rectangle rahmen;
@@ -225,8 +316,8 @@ class Mosaik1 {
       return rechteck;
    }
 }
-                            </script>
-                            <script type="text/plain" title="Mosaik2.java">
+</script>
+<script type="text/plain" title="Mosaik2.java">
 class Mosaik2 {
 
    Rectangle rahmen;
@@ -270,8 +361,62 @@ class Mosaik2 {
       return rechteck;
    }
 }
-                            </script>
-                        </div>
+</script>
+<script type="text/plain" title="TestMosaik.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 1 bis 4 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestMosaik {
+
+   @Test
+   void arrayGroesse() {
+      Mosaik1 m = new Mosaik1();
+      Assertions.assertTrue(m.fuellung != null, "fuellung ist noch null: Es fehlt die Erzeugung mit new.");
+      Assertions.assertEquals(5, m.fuellung.length, "Nebeneinander passen nicht so viele Kacheln:");
+      Assertions.assertEquals(5, m.fuellung[0].length, "Übereinander passen nicht so viele Kacheln:");
+   }
+
+   @Test
+   void alleKachelnDa() {
+      Mosaik1 m = new Mosaik1();
+      int leer = 0;
+      for (int x = 0; x < 5; x++) {
+         for (int y = 0; y < 5; y++) {
+            if (m.fuellung[x][y] == null) {
+               leer++;
+            }
+         }
+      }
+      Assertions.assertEquals(0, leer, "So viele Zellen des Arrays sind noch leer:");
+   }
+
+   @Test
+   void kachelnLiegenRichtig() {
+      Mosaik1 m = new Mosaik1();
+      Assertions.assertTrue(m.fuellung[3][0].getCenterX() == 900 && m.fuellung[3][0].getCenterY() == 300, "Die Kachel [3][0] soll oben in der vierten Spalte liegen.");
+      Assertions.assertTrue(m.fuellung[1][4].getCenterX() == 500 && m.fuellung[1][4].getCenterY() == 1100, "Die Kachel [1][4] soll unten in der zweiten Spalte liegen.");
+   }
+
+   @Test
+   void smiley() {
+      Mosaik2 m = new Mosaik2();
+      int weiss = Color.fromRGB(255, 255, 255);
+      int anzahl = 0;
+      for (int x = 0; x < m.fuellung.length; x++) {
+         for (int y = 0; y < m.fuellung[0].length; y++) {
+            if (m.fuellung[x][y].getFillColorAsInt() == weiss) {
+               anzahl++;
+            }
+         }
+      }
+      Assertions.assertTrue(m.fuellung[3][1].getFillColorAsInt() == weiss, "Das rechte Auge fehlt: auf gleicher Höhe wie [1][1], aber weiter rechts.");
+      Assertions.assertTrue(anzahl >= 5, "Zwei Augen und drei Kacheln Mund sind zusammen 5 weiße Kacheln, es sind aber " + anzahl);
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-5%20Mosaik.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-25-mosaik"></div>
+<!-- IDE-ENDE 25-mosaik -->
                     </div>
                     <div class="tipp"><strong>Bonus:</strong> Eine Methode <code>umrahmen()</code>, die alle Randkacheln gelb färbt. Welche Bedingung an x und y beschreibt „liegt am Rand“?</div>
                 </div>

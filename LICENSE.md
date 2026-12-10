@@ -51,11 +51,10 @@ der Vorbehalt in `robots.txt` und `.well-known/tdmrep.json` erklärt.
   (`mathe/8/schnittpunkte-gleichungen/`), „Funktionenscharen“
   (`mathe/12/funktionenscharen/`) und das Lernspiel „Der Strichomat“
   (`mathe/12/strichomat/`) von Angelika Wehle.
-- **Fremdes Material mit Quellenangabe** (z. B. zitierte Texte, Bildschirmfotos
-  aus der Kara-Onlinehilfe in `informatik/12/nebenlaeufigkeit/`).
+- **Fremdes Material mit Quellenangabe** (z. B. zitierte Texte).
 - **Software und Schriften Dritter** mit ihren eigenen Lizenzen, u. a.
   Filius (`informatik/11/kommunikation_in_netzwerken/filius-1.14.2.zip`, GPL v2/v3),
-  Prism (`informatik/12/nebenlaeufigkeit/prism/`, MIT), KaTeX (`lizenzen/`, MIT),
+  KaTeX (`lizenzen/`, MIT),
   alle Schriften in `*/fonts/` (SIL Open Font License 1.1, siehe jeweilige `OFL.txt`)
   sowie die unter `https://edu-mrh.de/embed/` gehosteten Programme
   (Java-Online-IDE, SQL-IDE, Snap!, Pyodide, GeoGebra, MathJax u. a.).

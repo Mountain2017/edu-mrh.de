@@ -8,6 +8,8 @@
  *              { art: 'async',   von, zu, text }         offene Spitze, der Aufrufer arbeitet weiter
  *              { art: 'neu',     von, zu, text }         «create», gestrichelt, endet am Kopf des neuen Objekts (linien-Eintrag mit neu: true)
  *              { art: 'sync', …, wartet: true } … { art: 'eintritt', bei }   Aufruf wartet vor einem Monitor, Balken beginnt erst beim Eintritt
+ *              Balken nach einem asynchronen Aufruf: Der Aufrufer wartet nicht. Hat er nichts mehr zu tun, 'ende' (oder Feld endet: 'id' am
+ *              Schritt); läuft er weiter, zeigt eine Notiz den Grund (z. B. „wartet (join)“). Nie einfach bis unten durchlaufen lassen.
  *              { art: 'ende', bei }                      beendet den Balken · { art: 'notiz', bei, seite: 'r'|'l', text }  UML-Notiz
  *     Konvention: Objekte (auch im Sequenzdiagramm) haben abgerundete Ecken, Klassen eckige.
  *   window.UML.klassen(box, d)    Klassen- und Objektdiagramm
@@ -99,6 +101,7 @@
                 teile.push({ art: st.art, x1, x2: r > 0 ? L[st.zu].x - 5 : kante(st.zu, 1), y, text: st.text, i });
                 if (st.kurz) schliesse(st.zu, y + 12);
             }
+            if (st.endet) schliesse(st.endet, y + 16);
             y += ZEILE - 6;
         });
         Object.values(L).forEach(l => { while (l.stapel.length) schliesse(l.id, y + 2); });
@@ -210,18 +213,21 @@
             linien: [{ art: 'assoz', p: [['s', 'r', 26], ['k', 'l', 26]], texte: [[227, 44, 'kasse']] }, { art: 'assoz', p: [['m', 'l', 26], ['k', 'r', 26]], texte: [[473, 44, 'kasse']] }] }),
         sequenz: box => sequenz(box, { titel: 'Sequenzdiagramm mit allen Elementen', abstand: 200,
             linien: [{ id: 'h', kopf: 'Hauptprogramm', akteur: true }, { id: 's', kopf: 'sepp : Koch', farbe: 0, neu: true }, { id: 'k', kopf: 'kasse : Kasse', farbe: 1 }], aktiv: ['h'],
-            schritte: [{ art: 'neu', von: 'h', zu: 's', text: '① «create»' }, { art: 'async', von: 'h', zu: 's', text: '② start()' }, { art: 'sync', von: 's', zu: 'k', text: '③ getStand()' }, { art: 'antwort', von: 'k', zu: 's', text: '④ 20' }, { art: 'notiz', bei: 's', text: '⑤ neu = 20 + 6' }, { art: 'sync', von: 's', zu: 'k', text: 'setStand(26)', kurz: true }, { art: 'ende', bei: 's' }] }),
+            schritte: [{ art: 'neu', von: 'h', zu: 's', text: '① «create»' }, { art: 'async', von: 'h', zu: 's', text: '② start()', endet: 'h' }, { art: 'sync', von: 's', zu: 'k', text: '③ getStand()' }, { art: 'antwort', von: 'k', zu: 's', text: '④ 20' }, { art: 'notiz', bei: 's', text: '⑤ neu = 20 + 6' }, { art: 'sync', von: 's', zu: 'k', text: 'setStand(26)', kurz: true }, { art: 'ende', bei: 's' }] }),
         synchron: box => sequenz(box, { titel: 'Synchroner Aufruf: Der Aufrufer wartet', abstand: 190, linien: [{ id: 'h', kopf: 'sepp : Koch', farbe: 0 }, { id: 'k', kopf: 'kasse : Kasse', farbe: 1 }], aktiv: ['h'],
             schritte: [{ art: 'sync', von: 'h', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 'h', text: '20' }, { art: 'notiz', bei: 'h', text: 'erst jetzt weiter' }] }),
         asynchron: box => sequenz(box, { titel: 'Asynchroner Aufruf: Der Aufrufer arbeitet sofort weiter', abstand: 190, linien: [{ id: 'h', kopf: 'Hauptprogramm' }, { id: 's', kopf: 'sepp : Koch', farbe: 0 }], aktiv: ['h'],
-            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'notiz', bei: 'h', text: 'sofort weiter' }, { art: 'notiz', bei: 's', text: 'run() läuft', seite: 'l' }] }),
+            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'notiz', bei: 'h', text: 'sofort weiter' }, { art: 'ende', bei: 'h' }, { art: 'notiz', bei: 's', text: 'run() läuft noch', seite: 'l' }] }),
         monitor: box => sequenz(box, { titel: 'Monitor: Max wartet, bis Sepp die Methode verlassen hat', abstand: 225,
             linien: [{ id: 's', kopf: 'sepp : Koch', farbe: 0 }, { id: 'k', kopf: 'kasse : Kasse', farbe: 1 }, { id: 'm', kopf: 'max : Koch', farbe: 2 }], aktiv: ['s', 'm'],
             schritte: [{ art: 'sync', von: 's', zu: 'k', text: 'kassieren(6)' }, { art: 'notiz', bei: 'k', seite: 'l', text: '① ② ③' }, { art: 'sync', von: 'm', zu: 'k', text: 'kassieren(9)', wartet: true }, { art: 'notiz', bei: 'm', seite: 'l', text: 'Max wartet' },
                 { art: 'antwort', von: 'k', zu: 's', text: '' }, { art: 'eintritt', bei: 'k' }, { art: 'notiz', bei: 'k', seite: 'l', text: '① ② ③' }, { art: 'antwort', von: 'k', zu: 'm', text: '' }] }),
+        warten: box => sequenz(box, { titel: 'Lea wartet mit wait an der leeren Theke, bis Sepp ablegt und weckt', abstand: 235,
+            linien: [{ id: 'l', kopf: 'lea : Ausgabe', farbe: 3 }, { id: 't', kopf: 'theke : Theke', farbe: 1 }, { id: 's', kopf: 'sepp : Koch', farbe: 0 }], aktiv: ['l', 's'],
+            schritte: [{ art: 'sync', von: 'l', zu: 't', text: 'holen()' }, { art: 'notiz', bei: 't', text: 'leer → wait()' }, { art: 'ende', bei: 't' }, { art: 'notiz', bei: 'l', text: 'Lea schläft' }, { art: 'sync', von: 's', zu: 't', text: 'ablegen("Burger")' }, { art: 'notiz', bei: 't', seite: 'l', text: 'notifyAll()' }, { art: 'antwort', von: 't', zu: 's', text: '' }, { art: 'eintritt', bei: 't' }, { art: 'notiz', bei: 't', text: 'prüft noch einmal' }, { art: 'antwort', von: 't', zu: 'l', text: '"Burger"' }] }),
         threads: box => sequenz(box, { titel: 'Zwei Threads: start ist asynchron, join wartet', abstand: 185,
             linien: [{ id: 'h', kopf: 'Hauptprogramm' }, { id: 's', kopf: 'sepp : Koch', farbe: 0 }, { id: 'k', kopf: 'kasse : Kasse', farbe: 1 }, { id: 'm', kopf: 'max : Koch', farbe: 2 }], aktiv: ['h'],
-            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'async', von: 'h', zu: 'm', text: 'start()' }, { art: 'sync', von: 's', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 's', text: '20' }, { art: 'sync', von: 'm', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 'm', text: '20' }, { art: 'notiz', bei: 's', text: '…' }, { art: 'ende', bei: 's' }, { art: 'ende', bei: 'm' }] })
+            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'async', von: 'h', zu: 'm', text: 'start()' }, { art: 'notiz', bei: 'h', text: 'wartet (join)' }, { art: 'sync', von: 's', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 's', text: '20' }, { art: 'sync', von: 'm', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 'm', text: '20' }, { art: 'notiz', bei: 's', text: '…' }, { art: 'ende', bei: 's' }, { art: 'ende', bei: 'm' }, { art: 'notiz', bei: 'h', text: 'weiter' }] })
     };
 
     // =====================================================================
@@ -240,7 +246,7 @@
             schritte: [{ art: 'sync', von: 'h', zu: 'l', text: 'laenge()' }, { art: 'sync', von: 'l', zu: 'k1', text: 'laenge()' }, { art: 'sync', von: 'k1', zu: 'k2', text: 'laenge()' }, { art: 'antwort', von: 'k2', zu: 'k1', text: '1' }, { art: 'antwort', von: 'k1', zu: 'l', text: '2' }, { art: 'antwort', von: 'l', zu: 'h', text: '2' }] },
         { id: 'a4', titel: 'Threads', linien: [HP, { id: 's', kopf: 'sepp : Koch', farbe: 0 }, { id: 'k', kopf: 'kasse : Kasse', farbe: 1 }, { id: 'm', kopf: 'max : Koch', farbe: 2 }], aktiv: ['h'],
             code: '// Hauptprogramm (Koch extends Thread):\nsepp.start();\nmax.start();\n// danach kommt zuerst max dran, in run():\nint alt = kasse.getStand();     // 20',
-            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'async', von: 'h', zu: 'm', text: 'start()' }, { art: 'sync', von: 'm', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 'm', text: '20' }] }
+            schritte: [{ art: 'async', von: 'h', zu: 's', text: 'start()' }, { art: 'async', von: 'h', zu: 'm', text: 'start()', endet: 'h' }, { art: 'sync', von: 'm', zu: 'k', text: 'getStand()' }, { art: 'antwort', von: 'k', zu: 'm', text: '20' }] }
     ];
     const ARTEN = [['sync', '──▶ synchroner Aufruf'], ['async', '──> asynchroner Aufruf'], ['antwort', '- -> Rückgabe'], ['neu', '- -> Erzeugung «create»']];
     const lies = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } };

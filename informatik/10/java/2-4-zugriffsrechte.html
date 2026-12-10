@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="java.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -78,8 +81,9 @@
                     <p><a class="ab-verweis" href="arbeitsblaetter/ab-2-4-zugriffsrechte.pdf">📝 Blatt 2.4 · Aufgabe 1c</a></p>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Breakout</h3><span class="ide-hinweis">Mit Klassendiagramm-Ansicht rechts</span></div>
-                        <div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'j10-24-breakout', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'withClassDiagram': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 24-breakout -->
+<div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'j10-24-breakout', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'withClassDiagram': true, 'jsonFilename': '10-2-4 Breakout.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 World meineWelt = new World(600, 500);
 Spiel meinSpiel = new Spiel();
 
@@ -94,8 +98,8 @@ Spiel meinSpiel = new Spiel();
 
 
 // TODO 2: Mach die Tricks unmöglich – aber jetzt in den anderen Klassen.
-                            </script>
-                            <script type="text/plain" title="Spiel.java">
+</script>
+<script type="text/plain" title="Spiel.java">
 public class Spiel extends Actor {
 
    // Attribute
@@ -151,8 +155,8 @@ public class Spiel extends Actor {
       punkte++;
    }
 }
-                            </script>
-                            <script type="text/plain" title="Ball.java">
+</script>
+<script type="text/plain" title="Ball.java">
 public class Ball extends Circle {
 
    // Attribute
@@ -205,8 +209,8 @@ public class Ball extends Circle {
       richtung = 360 - richtung;
    }
 }
-                            </script>
-                            <script type="text/plain" title="Schlaeger.java">
+</script>
+<script type="text/plain" title="Schlaeger.java">
 public class Schlaeger extends Rectangle {
 
    // Attribute
@@ -259,8 +263,8 @@ public class Schlaeger extends Rectangle {
       }
    }
 }
-                            </script>
-                            <script type="text/plain" title="Block.java">
+</script>
+<script type="text/plain" title="Block.java">
 public class Block extends Rectangle {
 
    // Attribute
@@ -290,8 +294,47 @@ public class Block extends Rectangle {
       }
    }
 }
-                            </script>
-                        </div>
+</script>
+<script type="text/plain" title="TestNachDemAbsichern.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2: Das Spiel soll nach dem Absichern noch funktionieren (nur lesen, nicht ändern).
+// Ist hier etwas rot, ist eine Methode privat geworden, die andere Klassen brauchen.
+class TestNachDemAbsichern {
+
+   @Test
+   void ballGehtAufStart() {
+      Ball b = new Ball("green", 10, null, null);
+      b.stopActing();
+      b.moveTo(100, 100);
+      b.geheAufStart();
+      Assertions.assertTrue(b.getCenterX() == 300 && b.getCenterY() == 200, "geheAufStart() soll den Ball in die Mitte setzen.");
+      World.clear();
+   }
+
+   @Test
+   void setterPrueftDieGroesse() {
+      Schlaeger s = new Schlaeger("red", 80, null);
+      s.stopActing();
+      s.setzeGroesse(500);
+      Assertions.assertTrue(s.getWidth() == 80, "setzeGroesse(500) ist zu groß und soll nichts ändern.");
+      s.setzeGroesse(100);
+      Assertions.assertTrue(s.getWidth() == 100, "setzeGroesse(100) ist erlaubt.");
+      World.clear();
+   }
+
+   @Test
+   void farbeUeberGetter() {
+      Schlaeger s = new Schlaeger("red", 80, null);
+      s.stopActing();
+      s.setzeFarbe("blue");
+      Assertions.assertEquals("blue", s.gibFarbe(), "Die Farbe kommt über gibFarbe() nach außen.");
+      World.clear();
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-4%20Breakout.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-24-breakout"></div>
+<!-- IDE-ENDE 24-breakout -->
                     </div>
                     <details class="denk"><summary>Denkanstoß zum Schummeln</summary>
                         <p>Über <code>meinSpiel</code> kommst du an alle Referenzattribute: <code>meinSpiel.meinSchlaeger.geschwindigkeit</code>, <code>meinSpiel.leben</code>, <code>meinSpiel.punkteErhoehen()</code>. Für den Ball-Verfolger brauchst du <code>getCenterX()</code> und <code>moveTo(…)</code>.</p>

@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="java.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -77,11 +80,12 @@
                     <div class="stolper"><strong>Stolperstein:</strong> Augenzahlen gehen von 1 bis 6, Indizes von 0 bis 5. Wer <code>zaehler[zahl]</code> schreibt, bekommt bei einer 6 einen Laufzeitfehler. Lies die Meldung und überlege, wie du Augenzahl und Index umrechnest.</div>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Häufigkeiten</h3></div>
-                        <div class="java-online" style="width:100%;height:520px" data-java-online="{ 'id': 'j10-27-haeufigkeit', 'speed': 100000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 27-haeufigkeit -->
+<div class="java-online" style="width:100%;height:520px" data-java-online="{ 'id': 'j10-27-haeufigkeit', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-7 Haeufigkeiten.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 new Haeufigkeit();
-                            </script>
-                            <script type="text/plain" title="Haeufigkeit.java">
+</script>
+<script type="text/plain" title="Haeufigkeit.java">
 class Haeufigkeit {
 
    int[] zaehler = new int[6];   // zaehler[0]: Anzahl der Einsen, zaehler[1]: Anzahl der Zweien, ...
@@ -115,8 +119,11 @@ class Haeufigkeit {
       }
    }
 }
-                            </script>
-                        </div>
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-7%20Haeufigkeiten.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-27-haeufigkeit"></div>
+<!-- IDE-ENDE 27-haeufigkeit -->
                     </div>
                     <div class="tipp"><strong>Nebenbei:</strong> In der letzten Schleife steckt eine explizite Typumwandlung. Was würde ohne <code>(double)</code> herauskommen?</div>
                 </div>
@@ -143,13 +150,14 @@ class Haeufigkeit {
                     <div class="stolper"><strong>Stolperstein:</strong> Zwei Zellen tauschen geht nicht mit zwei Zuweisungen. Was passiert bei <code>zahlen[i] = zahlen[i + 1]; zahlen[i + 1] = zahlen[i];</code>? Spiele es mit zwei Zahlen auf dem Blatt durch.</div>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Bubblesort</h3><span class="ide-hinweis">Die Datei GUI.java musst du nicht verstehen.</span></div>
-                        <div class="java-online" style="width:100%;height:620px" data-java-online="{ 'id': 'j10-27-bubblesort', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
-                            <script type="text/plain" title="Hauptprogramm.java">
+                        <!-- IDE-START 27-bubblesort -->
+<div class="java-online" style="width:100%;height:620px" data-java-online="{ 'id': 'j10-27-bubblesort', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-2-7 Bubblesort.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
 new World(600, 700);
 BubbleSort b = new BubbleSort();
 b.sort();
-                            </script>
-                            <script type="text/plain" title="BubbleSort.java">
+</script>
+<script type="text/plain" title="BubbleSort.java">
 class BubbleSort {
 
    int[] zahlen = new int[10];
@@ -189,12 +197,12 @@ class BubbleSort {
       for (int i = 0; i < zahlen.length; i++) {
          print(zahlen[i] + " ");
       }
-      println();
+      println("");
    }
 
 }
-                            </script>
-                            <script type="text/plain" title="GUI.java">
+</script>
+<script type="text/plain" title="GUI.java">
 // Zeichnet das Array als Balken. Muss nicht verstanden werden.
 class GUI {
 
@@ -245,8 +253,87 @@ class GUI {
       bars[i + 1] = r1;
    }
 }
-                            </script>
-                        </div>
+</script>
+<script type="text/plain" title="TestBubbleSort.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO in sort() (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+// Diese GUI zeichnet keine Tauschvorgänge, sondern zählt nur mit. So gehen die Tests schneller.
+class ZaehlGUI extends GUI {
+
+   int tauschvorgaenge = 0;
+   int vergleiche = 0;
+
+   ZaehlGUI(BubbleSort b) {
+      super(b);
+   }
+
+   @Override
+   void recolor(int i) {
+      vergleiche++;
+      if (vergleiche > 200) {
+         throw new RuntimeException("sort() hört nicht auf");
+      }
+   }
+
+   @Override
+   void decolor(int i) {
+   }
+
+   @Override
+   void swap(int i) {
+      tauschvorgaenge++;
+   }
+}
+
+class TestBubbleSort {
+
+   BubbleSort b;
+   ZaehlGUI gui;
+
+   void sortiere(int[] zahlen) {
+      b = new BubbleSort();
+      b.zahlen = zahlen;
+      gui = new ZaehlGUI(b);
+      b.gui = gui;
+      b.sort();
+   }
+
+   boolean istSortiert() {
+      for (int i = 0; i < b.zahlen.length - 1; i++) {
+         if (b.zahlen[i] > b.zahlen[i + 1]) {
+            return false;
+         }
+      }
+      return true;
+   }
+
+   @Test
+   void zahlenVomBlatt() {
+      int[] zahlen = {8, 4, 1, 5, 9};
+      sortiere(zahlen);
+      Assertions.assertTrue(istSortiert(), "8 4 1 5 9 ist nach sort() noch nicht sortiert.");
+      Assertions.assertEquals(27, b.zahlen[0] + b.zahlen[1] + b.zahlen[2] + b.zahlen[3] + b.zahlen[4], "Beim Tauschen ist eine Zahl verloren gegangen. Die Summe sollte gleich bleiben:");
+   }
+
+   @Test
+   void tauschWirdAngezeigt() {
+      int[] zahlen = {8, 4, 1, 5, 9};
+      sortiere(zahlen);
+      Assertions.assertEquals(4, gui.tauschvorgaenge, "Auf dem Blatt waren es 4 Tauschvorgänge. So oft soll gui.swap(i) aufgerufen werden:");
+   }
+
+   @Test
+   void gleicheZahlen() {
+      int[] zahlen = {3, 1, 3, 2};
+      sortiere(zahlen);
+      Assertions.assertTrue(istSortiert(), "3 1 3 2 ist nach sort() noch nicht sortiert.");
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-2-7%20Bubblesort.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-27-bubblesort"></div>
+<!-- IDE-ENDE 27-bubblesort -->
                     </div>
                     <details class="denk"><summary>Denkanstoß zum Tauschen</summary>
                         <p>Drei Schritte, genau eine Zeile pro Pfeil wie im Bild auf dem Blatt (Merkkasten „Zwei Zellen tauschen“): ① den linken Wert in einer Hilfsvariablen merken, ② den rechten Wert nach links kopieren, ③ den gemerkten Wert rechts ablegen.</p>

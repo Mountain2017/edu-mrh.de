@@ -14,18 +14,29 @@
  *   - verrät keine Lösung zu den Aufgaben; Codebeispiele stammen aus einem anderen Zusammenhang
  *
  * Regeln je Projekt
- *   { titel, testdatei, klassen: ['Kasse.java', …] (Dateien für die Strukturprüfung, Standard: alle mit einer Klasse),
+ *   { titel, testdatei: 'XTest.java' oder testdateien: ['TestA.java', 'TestB.java'] (je TODO eine; siehe unten), klassen: ['Kasse.java', …] (Dateien für die Strukturprüfung, Standard: alle mit einer Klasse),
  *     schritte: [{ nr: '1', titel, ziel, zusatz: true,
  *                  code:  [{ t: 'Text', ok: c => true|false }],      c = Kontext, siehe kontext()
  *                  tests: [['methodenname', 'Text', c => 'Hinweis' | ['Stufe 1', 'Stufe 2', { code: '…' }]]],
  *                  erledigt: c => bool,                              statt tests (z. B. „dreimal gestartet“)
  *                  hilfen: ['Stufe 1', 'Stufe 2', { code: '…' }] }], wenn nichts anderes zutrifft
  *     muster: [{ schritt: '3', wenn: c => false | true | { datei, zeile }, titel, hilfen: […] }],
- *     fehler: [{ muster: RegExp, text: (m, f, c) => … }],            vor den allgemeinen Übersetzungen
+ *     fehler: [{ muster: RegExp, text: (m, f, c) => …, titel: 'statt der Meldung', art: 'tipp',
+ *                nebenbei: ['1', '5'] }],                              bei diesen TODOs übergehen, solange dort noch Code fehlt
+ *                vor den allgemeinen Übersetzungen
+ *     absturz: [{ muster: RegExp, text: (m, a, c) => … }],           zu Laufzeitfehlern, a = { text, datei, zeile }
+ *     fehlerGewollt: ['Hauptprogramm.java'],                         Compilerfehler dort sperren die Testknöpfe nicht (z. B. Zugriffsrechte)
+ *     beiStillstand: c => {}, stillstand: ['Hinweis'],              wenn sekundenlang kein Thread mehr läuft (Verklemmung, vergessenes Wecken)
  *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist' }
  *
+ * testdateien: Die IDE führt Tests auch dann aus, wenn ANDERE Testdateien noch nicht übersetzen (gemessen 2026-12-10). Mit einer
+ * Testdatei je TODO dürfen Klassen und Methoden, die erst noch geschrieben werden, in den Tests schon vorkommen: Platzhalter sind
+ * nicht nötig. Eine Testdatei mit Fehlern gilt als „wartet auf deinen Code“, nicht als Fehler der Schülerin oder des Schülers.
+ *
+ * Figuren mit act() halten das Programm am Laufen: Tests, die welche erzeugen, enden mit World.clear(), sonst kommt nie ein Ergebnis.
+ *
  * Ereignisse: 'coach-schritt' (detail { id, nr }) je geschafftem TODO, 'coach-gruen' (detail = id), wenn alle Pflicht-TODOs fertig sind.
- * Alles läuft im Browser, nichts wird gespeichert oder übertragen.
+ * Alles läuft im Browser, nichts wird übertragen. Gemerkt wird nur c.gelaufen (localStorage 'coach2:<id>').
  */
 (function () {
     'use strict';
@@ -104,6 +115,8 @@
     // =====================================================================
     const NICHT = 'ist an dieser Stelle nicht definiert';
     const ALLGEMEIN = [
+        { muster: /Operator (\S+) ist für die Typen boolean und boolean nicht geeignet/, titel: 'Hier irrt sich die IDE', art: 'info', text: m => ['Zwei Wahrheitswerte darf man mit ' + m[1] + ' verknüpfen. Diese Meldung ist ein Fehler der Online-IDE, der manchmal nach einer Änderung auftaucht. Dein Code ist an dieser Stelle in Ordnung.', 'Lade die Seite neu. Dein Code bleibt gespeichert, und die Meldung verschwindet.'] },
+        { muster: /Gefunden wurde: ,$/, text: () => ['Steckt hier eine Kommazahl? In Java schreibt man sie mit Punkt, also 2.5 statt 2,5.'] },
         { muster: /Strichpunkt hier einfügen|Erwartet wird ein Strichpunkt/, text: (m, f) => ['Am Ende von Zeile ' + f.zeile + ' fehlt ein Semikolon ;', 'Jede Anweisung endet mit einem Semikolon. Ausnahme: Nach einem Methodenkopf oder nach if (…) folgt stattdessen {.'] },
         { muster: /nicht abstrakt, daher ist ein Strichpunkt/, text: () => ['Nach den runden Klammern im Methodenkopf steht ein Semikolon zu viel.', 'Auf den Methodenkopf folgt direkt der Rumpf in geschweiften Klammern.', { code: 'public void oeffnen() {      // kein ; vor der Klammer\n   offen = true;\n}' }] },
         { muster: /Erwartet wird ein Bezeichner.*Gefunden wurde: (\S+)/, text: m => ['An dieser Stelle müsste ein Name stehen, Java findet aber „' + m[1] + '“. Meist stimmt die Reihenfolge der Wörter nicht, oder davor ist etwas falsch geschrieben.'] },
@@ -119,9 +132,23 @@
         { muster: /Hier ist keine Methodendeklaration möglich/, text: () => ['Hier beginnt eine Methode, obwohl die vorige noch nicht geschlossen ist. Darüber fehlt vermutlich eine }.'] },
         { muster: /Mit dem Token \} kann der Compiler nichts anfangen|Gefunden wurde: program end/, text: () => ['Die geschweiften Klammern gehen nicht auf. Zähle: Jede { braucht genau eine }.'] },
         { muster: /weitere Methode mit der Signatur (.*) in Zeile (\d+)/, text: m => ['Diese Methode gibt es in der Klasse schon (Zeile ' + m[2] + '). Hast du den Platzhalter stehen lassen und darunter eine zweite geschrieben? Es darf nur eine geben.'] },
+        { muster: /kein passender Konstruktor/, text: () => ['Es gibt die Klasse, aber keinen Konstruktor, zu dem die Werte in den Klammern passen.', 'Vergleiche Anzahl, Reihenfolge und Datentypen: Was steht hinter new in den Klammern, was erwartet der Konstruktor? Ein Konstruktor heißt genau wie die Klasse und hat keinen Rückgabetyp, auch kein void.'] },
+        { muster: /Da die Oberklasse (\w+) keinen parameterlosen Konstruktor/, text: m => ['Der Konstruktor der Unterklasse muss zuerst den Konstruktor der Oberklasse ' + m[1] + ' aufrufen.', 'Das macht super(…) in der ersten Zeile. In die Klammern kommen die Werte, die der Konstruktor von ' + m[1] + ' erwartet.', { code: '// Beispiel: Fahrrad ist Unterklasse von Fahrzeug\nFahrrad(String farbeNeu) {\n   super(farbeNeu, 2);      // Farbe und Zahl der Räder\n}' }] },
+        { muster: /(?:Attribut|Methode) (\w+) hat die Sichtbarkeit private/, text: m => ['„' + m[1] + '“ ist private. Nur die eigene Klasse darf darauf zugreifen.', 'Gibt es in der Klasse eine öffentliche Methode (einen Getter), die dir liefert, was du brauchst?'] },
+        { muster: /kein Attribut mit dem Bezeichner (\w+)/, text: m => ['Das Objekt vor dem Punkt hat kein Attribut „' + m[1] + '“. Steht links vom Punkt wirklich ein Objekt (klein geschrieben) und nicht der Name der Klasse?', 'Prüfe auch die Schreibweise des Attributs in seiner Klasse.'] },
+        { muster: /weiteres Attribut mit dem Bezeichner (\w+) in Zeile (\d+)/, text: m => ['Das Attribut „' + m[1] + '“ hast du schon in Zeile ' + m[2] + ' deklariert. Einmal genügt.'] },
+        { muster: /Erwartet wird: \{ - Gefunden wurde: (\S+)/, text: m => /^ext/i.test(m[1]) ? ['Das Wort für „erbt von“ heißt extends, mit s am Ende.'] : ['Hier erwartet Java eine öffnende geschweifte Klammer {, findet aber „' + m[1] + '“.'] },
+        { muster: /new Klasse\(Parameter/, text: () => ['Hinter new fehlt etwas: Bei einem Objekt gehören runde Klammern dahinter, bei einem Feld die Größe in eckigen Klammern.', { code: 'Ball b = new Ball("rot");\nint[] noten = new int[30];' }] },
         { muster: /Es konnte keine passende Methode/, text: () => ['Eine Methode mit diesem Namen und diesen Parametern gibt es nicht.', 'Drei Dinge prüfen: Ist der Name genau gleich geschrieben? Stimmen Anzahl und Typ der Werte in den Klammern? Steht vor dem Punkt das richtige Objekt?'] },
         { muster: /hat den Datentyp void und kann daher/, text: () => ['Die Methode rechts gibt nichts zurück (void). Du kannst ihr Ergebnis also nicht speichern. Rufe sie einfach auf, ohne links etwas zuzuweisen.'] },
         { muster: /hat den Datentyp (\w+) und kann daher der Variablen auf der linken Seite \(Datentyp (\w+)\)/, text: m => ['Rechts steht ein Wert vom Typ ' + m[1] + ', links eine Variable vom Typ ' + m[2] + '. Das passt nicht zusammen.'] }
+    ];
+
+    // Laufzeitfehler
+    const ABSTURZ = [
+        { muster: /Der Index (-?\d+) liegt außerhalb.*0 \.\.\. (-?\d+)/, text: m => ['Du greifst auf die Zelle mit dem Index ' + m[1] + ' zu, es gibt aber nur die Indizes 0 bis ' + m[2] + '.', 'Das Feld hat ' + (+m[2] + 1) + ' Zellen. Weil die Zählung bei 0 beginnt, ist der letzte Index um 1 kleiner als die Zahl der Zellen. Prüfe die Bedingung der Schleife: < oder <=?'] },
+        { muster: /null-Array/, text: () => ['Das Feld ist deklariert, aber noch nicht erzeugt. Die Variable enthält null.', 'Erst new legt die Zellen an.', { code: '// Beispiel\nint[] noten;             // nur der Name\nnoten = new int[30];     // jetzt gibt es 30 Zellen' }] },
+        { muster: /von null/, text: () => ['Links vom Punkt steht eine Variable, die auf kein Objekt verweist (null).', 'Welche Variable ist es, und an welcher Stelle hätte sie mit new ein Objekt bekommen sollen? Bei Feldern: Steht in dieser Zelle schon ein Objekt?'] }
     ];
 
     // =====================================================================
@@ -130,16 +157,25 @@
     function Coach(box) {
         const id = box.dataset.coach2, R = (window.COACH_REGELN || {})[id];
         if (!R) { box.textContent = 'Zu diesem Projekt gibt es noch keine Regeln.'; return; }
-        let ide = null, ideDiv = null, dateien = {}, fehler = [], lauf = null, tests = null, testStand = null, gewaehlt = null, startZeit = null, lange = false, stufe = 0, hinweisKey = '';
-        const gelaufen = {}, gemeldet = {};
+        let ide = null, ideDiv = null, dateien = {}, fehler = [], lauf = null, tests = null, testStand = null, gewaehlt = null, startZeit = null, lange = false, still = false, ruheSeit = null, stufe = 0, hinweisKey = '', testsLaufen = false, erkennt = false;
+        // Beobachtetes („gestartet“, „Meldung gesehen“) übersteht das Neuladen der Seite, nur in diesem Browser
+        const merkName = 'coach2:' + id, gelaufen = { starts: 0 }, gemeldet = {};
+        try { Object.assign(gelaufen, JSON.parse(localStorage.getItem(merkName) || '{}')); } catch (e) { /* kein Speicher */ }
+        let gemerkt = JSON.stringify(gelaufen);
+        const mehrere = !!R.testdateien, testNamen = R.testdateien || (R.testdatei ? [R.testdatei] : []), istTest = n => testNamen.includes(n);
+        const eigene = () => mehrere ? fehler.filter(f => !istTest(f.datei)) : fehler;                                // Fehler im Code der Schüler:innen
+        const sperrt = () => eigene().filter(f => !(R.fehlerGewollt || []).includes(f.datei));
+        const wartend = () => mehrere ? testNamen.filter(n => fehler.some(f => f.datei === n)) : [];                  // Testdateien, denen noch etwas fehlt
+        const testOrt = name => testNamen.find(n => new RegExp('\\bvoid\\s+' + name + '\\s*\\(').test(dateien[n] || '')) || null;
 
         // ---------- Aufbau ----------
         const chip = h('span', { cls: 'c2-chip', text: 'warte auf die IDE …' }), chipT = h('span', { cls: 'c2-chip', text: 'Tests: noch nicht gestartet' });
         const bStart = knopf('▶ Programm starten', 'c2-knopf', () => loese('interpreter.start')), bTests = knopf('✓ Alle Tests starten', 'c2-knopf haupt', () => loese('interpreter.startTests'));
-        const reiter = h('div', { cls: 'c2-reiter', role: 'group', 'aria-label': 'TODOs' }), karte = h('div', { cls: 'c2-karte' }), rat = h('div', { cls: 'c2-rat', role: 'status' });
-        box.append(h('div', { cls: 'c2-kopf' }, [h('strong', { text: '🧭 Coach: ' + R.titel }), chip, chipT]), h('div', { cls: 'c2-knoepfe' }, [bStart, bTests]), reiter, karte, rat,
+        const reiter = h('div', { cls: 'c2-reiter', role: 'group', 'aria-label': 'TODOs' }), karte = h('div', { cls: 'c2-karte' }), rat = h('div', { cls: 'c2-rat', role: 'status' }), geduld = h('p', { cls: 'c2-geduld', text: 'Rote Testdateien in der IDE sind hier kein Fehler von dir: Sie warten auf Klassen oder Methoden, die du erst noch schreibst.' });
+        box.append(h('div', { cls: 'c2-kopf' }, [h('strong', { text: '🧭 Coach: ' + R.titel }), chip, chipT]), h('div', { cls: 'c2-knoepfe' }, [bStart, bTests]), geduld, reiter, karte, rat,
             h('p', { cls: 'c2-fuss', text: 'Der Coach liest deinen Code nur hier im Browser. Er kann sich irren. Im Zweifel gilt, was die IDE meldet.' }));
         const hatTests = R.schritte.some(s => s.tests);
+        geduld.hidden = true;
         if (!hatTests) { chipT.hidden = true; bTests.hidden = true; }
 
         // ---------- Verbindung zur IDE ----------
@@ -153,10 +189,37 @@
         }, 500);
         function verbinde(a) {
             ide = a;
+            // Testläufe erkennen: Die IDE hängt das letzte Testergebnis auch an jeden späteren Programmlauf
+            try {
+                const tr = intern().getTestRunner(), starte = tr.executeTests.bind(tr);
+                tr.executeTests = async k => { testsLaufen = true; intern().getInterpreter().exception = undefined; try { return await starte(k); } finally { testsLaufen = false; } };
+                intern().getActionManager().registerActionListener('interpreter.start', () => { testsLaufen = false; });
+                erkennt = true;
+            } catch (e) { /* andere Fassung der IDE */ }
             try { a.registerOnRunExitListener(nachLauf); } catch (e) { /* nicht freigegeben */ }
-            try { intern().getInterpreter().eventManager.on('start', () => { startZeit = Date.now(); lange = false; }); } catch (e) { /* andere Fassung */ }
+            try { intern().getInterpreter().eventManager.on('start', () => { if (!testsLaufen) gelaufen.starts++; startZeit = Date.now(); lange = false; still = false; ruheSeit = null; setTimeout(werte, 50); if (!testsLaufen) try { intern().getInterpreter().exception = undefined; } catch (e) { /* andere Fassung */ } }); } catch (e) { /* andere Fassung */ }
             lies();
-            setInterval(() => { lies(); if (startZeit && !lange && Date.now() - startZeit > 8000) { lange = true; werte(); } }, 900);
+            setInterval(pruefeRuhe, 300);
+            setInterval(() => { lies(); liesAusgabe(); if (startZeit && !lange && Date.now() - startZeit > 8000) { lange = true; werte(); } }, 900);
+        }
+        // Verklemmung: Das Programm läuft noch, aber seit Sekunden ist kein Thread mehr bereit (alle schlafen oder warten).
+        // Die IDE meldet das nicht. Ein langes sleep sieht genauso aus, deshalb erst nach 3,5 s und vorsichtig formuliert.
+        function pruefeRuhe() {
+            if (!startZeit || still) return;
+            try {
+                const sch = intern().getInterpreter().scheduler;
+                if (sch.state !== 1 || sch.runningThreads.length) { ruheSeit = null; return; }
+                ruheSeit = ruheSeit || Date.now();
+                if (Date.now() - ruheSeit > 3500) { still = true; if (R.beiStillstand) R.beiStillstand(kontext()); werte(); }
+            } catch (e) { /* andere Fassung der IDE */ }
+        }
+        // Programme mit Figuren enden nie von selbst: Ausgabe schon während des Laufs mitlesen
+        function liesAusgabe() {
+            if (!startZeit || testsLaufen || !erkennt) return;
+            try {
+                const t = intern().getInterpreter().printManager.getLog() || '';
+                if (t && (!lauf || lauf.testlauf || lauf.output !== t)) { lauf = { output: t, exception: null, testlauf: false }; werte(); }
+            } catch (e) { /* andere Fassung */ }
         }
         let erst = true, timer = null;
         function lies() {
@@ -180,13 +243,15 @@
             return liste;
         }
         function nachLauf(r) {
-            startZeit = null; lange = false;
-            lauf = { output: r.output || '', exception: null, testlauf: false };
+            startZeit = null; lange = false; still = false; ruheSeit = null;
+            lauf = { output: r.output || '', exception: null, testlauf: false, stand: JSON.stringify(dateien) };
             if (r.exception) lauf.exception = { text: r.exception.message || String(r.exception), datei: r.exception.file && r.exception.file.name, zeile: r.exception.range && r.exception.range.startLineNumber };
             const tp = r.testProgress;
-            if (tp && tp.passed + tp.failed > 0) {
+            if (tp && tp.passed + tp.failed > 0 && (testsLaufen || !erkennt)) {
                 tests = {}; lauf.testlauf = true; testStand = JSON.stringify(dateien);
-                (function gehe(k) { if (!k) return; if (k.methodIdentifier && k.passed + k.failed > 0) tests[k.methodIdentifier] = k.failed === 0; (k.children || []).forEach(gehe); })(tp);
+                const offen = wartend();
+                if (offen.length && lauf.exception && /is not a function/.test(lauf.exception.text)) lauf.exception = null;      // so meldet die IDE Testdateien mit Fehlern
+                (function gehe(k) { if (!k) return; if (k.methodIdentifier && k.passed + k.failed > 0 && !offen.includes(testOrt(k.methodIdentifier))) tests[k.methodIdentifier] = k.failed === 0; (k.children || []).forEach(gehe); })(tp);
             }
             if (R.nachLauf) R.nachLauf(kontext(), lauf);
             werte();
@@ -206,7 +271,7 @@
         // ---------- Kontext für die Regeln ----------
         function kontext() {
             return {
-                datei: n => dateien[n] || '', code: n => rein(dateien[n]), tests: tests || {}, lauf, gelaufen, lange,
+                datei: n => dateien[n] || '', code: n => rein(dateien[n]), tests: tests || {}, lauf, gelaufen, lange, still, fehler: eigene(), wartend: wartend(),
                 // Rumpf bzw. Kopf einer Methode, z. B. c.rumpf('Kasse.java', 'kassieren')
                 rumpf(n, name) {
                     const c = rein(dateien[n]), m = new RegExp('\\b' + name + '\\s*\\([^()]*\\)\\s*\\{').exec(c);
@@ -230,7 +295,8 @@
         function stand(s, c) {
             const alt = tests && testStand !== JSON.stringify(dateien);
             const teile = (s.code || []).map(x => ({ t: x.t, ok: !!pruefe(x.ok, c), art: 'code' }))
-                .concat((s.tests || []).map(x => ({ t: x[1], ok: tests && x[0] in tests ? tests[x[0]] : null, alt, art: 'test', name: x[0] })));
+                .concat((s.tests || []).map(x => ({ t: x[1], ok: tests && x[0] in tests ? tests[x[0]] : null, alt, art: 'test', name: x[0], wartet: mehrere && wartend().includes(testOrt(x[0])) })))
+                .map(x => x.wartet ? Object.assign(x, { ok: null }) : x);
             if (s.erledigt) teile.push({ t: typeof s.ziel2 === 'function' ? s.ziel2(c) : (s.ziel2 || 'erledigt'), ok: !!pruefe(s.erledigt, c), art: 'lauf' });
             return { teile, ok: teile.filter(x => x.ok === true).length, gesamt: teile.length, fertig: teile.length > 0 && teile.every(x => x.ok === true) };
         }
@@ -238,51 +304,94 @@
         // ---------- Der wichtigste Hinweis ----------
         function hinweise(s, st, c) {
             const liste = [];
-            Object.keys(dateien).filter(n => n !== R.testdatei && /\b(class|interface)\s+\w+/.test(rein(dateien[n]).slice(0, 4000))).forEach(n => {
+            const fehlt = testNamen.filter(n => !(n in dateien)), meine = eigene();
+            Object.keys(dateien).filter(n => !istTest(n) && /\b(class|interface)\s+\w+/.test(rein(dateien[n]).slice(0, 4000))).forEach(n => {
                 const f = struktur(dateien[n]);
-                if (f.length && fehler.length) liste.push(strukturHinweis(n, f[0]));
+                if (f.length && meine.length) liste.push(strukturHinweis(n, f[0]));
             });
-            fehler.forEach(f => {
-                if (f.datei === R.testdatei && fehler.some(x => x.datei !== R.testdatei)) return;
-                let stufen = null;
-                (R.fehler || []).concat(ALLGEMEIN).some(x => { const m = x.muster.exec(f.text); if (m) stufen = x.text(m, f, c); return !!stufen; });      // erste passende Regel, Projektregeln zuerst
+            // Schreibfehler zuerst, Folgefehler im Hauptprogramm zuletzt
+            const rang = f => (/Erwartet wird|Gefunden wurde|Strichpunkt/.test(f.text) ? 0 : 2) + (f.datei === 'Hauptprogramm.java' ? 1 : 0);
+            meine.slice().sort((a, b) => rang(a) - rang(b)).forEach(f => {
+                if (istTest(f.datei) && meine.some(x => !istTest(x.datei))) return;
+                let stufen = null, regel = null;
+                (R.fehler || []).concat(ALLGEMEIN).some(x => { const m = x.muster.exec(f.text); if (m) { stufen = x.text(m, f, c); regel = x; } return !!stufen; });      // erste passende Regel, Projektregeln zuerst
+                if (stufen && regel.nebenbei && regel.nebenbei.includes(s.nr) && st.teile.some(x => x.art === 'code' && !x.ok)) return;      // Baustelle eines anderen TODOs
+                if (stufen && regel.titel) { liste.push({ art: regel.art || 'tipp', datei: f.datei, zeile: f.zeile, titel: regel.titel, hilfen: stufen }); return; }
                 liste.push({ art: 'fehler', datei: f.datei, zeile: f.zeile, titel: f.datei + ', Zeile ' + f.zeile + ': ' + f.text,
                     hilfen: ['Fahre in der IDE mit der Maus über die rot unterringelte Stelle in Zeile ' + f.zeile + '. Dort steht die Meldung, manchmal mit einem Vorschlag zur Reparatur.'].concat(stufen || ['Lies Zeile ' + f.zeile + ' Zeichen für Zeichen und auch die Zeile darüber. Oft liegt der Fehler dort.']), folge: true });
             });
             if (liste.length) return liste;
-            if (lange) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
-            if (lauf && lauf.exception) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
+            if (still) (R.muster || []).forEach(m => { const t = pruefe(m.wenn, c); if (t) liste.push({ art: 'warnung', titel: 'Alles steht still. ' + m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile }); });
+            if (still) liste.push({ art: 'warnung', titel: 'Nichts geht mehr: Alle Threads stehen still', hilfen: (R.stillstand || []).concat(['Seit einigen Sekunden arbeitet kein Thread mehr. Wahrscheinlich warten alle aufeinander oder darauf, geweckt zu werden. Halte das Programm mit dem Quadrat ■ an.', 'Frage dich für jeden Thread: Worauf wartet er, und wer müsste ihn wecken oder etwas freigeben?']) });
+            else if (lange) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
+            if (lauf && lauf.exception && lauf.stand !== JSON.stringify(dateien)) lauf.exception = null;      // Code seitdem geändert
+            if (lauf && lauf.exception && !(lauf.testlauf && mehrere)) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: absturzText(lauf.exception, c) || [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
             (R.muster || []).filter(m => !m.schritt || m.schritt === s.nr).forEach(m => {
                 const t = pruefe(m.wenn, c);
                 if (t) liste.push({ art: m.art || 'tipp', titel: m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile });
             });
             if (liste.length) return liste;
             const rot = st.teile.find(x => x.art === 'test' && x.ok === false && !x.alt);
+            const wartet = st.teile.find(x => x.wartet), codeDa = st.teile.filter(x => x.art === 'code').every(x => x.ok);
+            const codeFehlt = st.teile.find(x => x.art === 'code' && !x.ok);
+            if (rot && !codeFehlt && mehrere && lauf && lauf.testlauf && lauf.exception) liste.push({ art: 'tipp', datei: istTest(lauf.exception.datei) ? null : lauf.exception.datei, zeile: istTest(lauf.exception.datei) ? 0 : lauf.exception.zeile,
+                titel: 'Beim Testen abgestürzt: ' + lauf.exception.text, hilfen: absturzText(lauf.exception, c) || ['Starte auch das Hauptprogramm und vergleiche: Tritt der Fehler dort ebenfalls auf?'] });
             if (rot) {
                 const t = s.tests.find(x => x[0] === rot.name), e = t[2] && t[2](c);
-                liste.push({ art: 'tipp', titel: 'Noch nicht erfüllt: ' + rot.t, hilfen: [].concat(e || s.hilfen || []) });
-            } else if (st.fertig) liste.push({ art: 'gut', titel: 'TODO ' + s.nr + ' ist fertig.', hilfen: [s.lob || 'Alles, was hier erwartet wird, klappt.'] });
-            else if (!s.code && st.teile.some(x => x.ok === null)) liste.push({ art: 'info', titel: 'Jetzt testen', hilfen: ['Klicke oben auf „Alle Tests starten“.'] });
-            else if (st.teile.filter(x => x.art === 'code').every(x => x.ok) && st.teile.some(x => x.art === 'test' && (x.ok === null || x.alt))) liste.push({ art: 'info', titel: 'Sieht gut aus. Jetzt testen!', hilfen: ['Im Code ist alles da, was man sehen kann. Ob es auch richtig rechnet, zeigen die Tests: „Alle Tests starten“.'] });
+                liste.push({ art: 'tipp', titel: 'Noch nicht erfüllt: ' + rot.t, hilfen: (codeFehlt ? ['Im Code fehlt noch: ' + codeFehlt.t.replace(/^\S* ?[①-⑨] /, '') + '.'] : []).concat(e || s.hilfen || []) });
+            } else if (wartet && schreibweise(testOrt(wartet.name), c)) {
+                const [soll, ist] = schreibweise(testOrt(wartet.name), c);
+                liste.push({ art: 'tipp', titel: 'Fast richtig geschrieben: „' + ist + '“', hilfen: ['Erwartet wird „' + soll + '“. Vergleiche Buchstabe für Buchstabe, auch Groß- und Kleinschreibung. Für Java sind das zwei verschiedene Namen.'] });
+            } else if (wartet && codeDa && s.code) {
+                const ort = testOrt(wartet.name), f = fehler.find(x => x.datei === ort), zeile = f ? (dateien[ort] || '').split('\n')[f.zeile - 1] || '' : '';
+                liste.push({ art: 'tipp', datei: ort, zeile: f && f.zeile, titel: 'Fast: Der Test findet deinen Code noch nicht', hilfen: ['Der Test in ' + ort + ' benutzt deine Klasse so: ' + zeile.trim(),
+                    'Vergleiche genau: Heißt bei dir alles gleich (Groß- und Kleinschreibung)? Passen Anzahl, Reihenfolge und Datentypen der Parameter? Passt der Rückgabetyp?', f ? 'Die IDE meldet dazu: ' + f.text : ''] });
+            } else if (st.fertig) liste.push({ art: 'gut', titel: 'Geschafft: ' + (s.kurz || 'TODO ' + s.nr), hilfen: [s.lob || 'Alles, was hier erwartet wird, klappt.'] });
+            else if (!s.code && !wartet && st.teile.some(x => x.ok === null)) liste.push({ art: 'info', titel: 'Jetzt testen', hilfen: ['Klicke oben auf „Alle Tests starten“.'] });
+            else if (codeDa && !wartet && st.teile.some(x => x.art === 'test' && (x.ok === null || x.alt))) liste.push({ art: 'info', titel: 'Sieht gut aus. Jetzt testen!', hilfen: ['Im Code ist alles da, was man sehen kann. Ob es auch richtig rechnet, zeigen die Tests: „Alle Tests starten“.'] });
+            else if (fehlt.length && codeDa && s.tests) liste.push({ art: 'info', titel: 'Du hast noch die ältere Fassung dieses Projekts', hilfen: ['In deiner IDE fehlen die Testdateien. Sie kommen, wenn du unter der IDE auf „Code Reset“ klickst. Achtung: Dabei geht dein bisheriger Code verloren. Speichere ihn vorher als Datei oder kopiere ihn heraus.'] });
             else liste.push({ art: 'info', titel: s.zusatz ? 'Zusatzaufgabe' : 'Als Nächstes: ' + s.titel, hilfen: s.hilfen || ['Lies den Kommentar beim TODO im Code.'] });
             return liste;
+        }
+
+        // Sucht zu einem Namen, den der Test nicht findet, einen fast gleichen im Code der Schüler:innen
+        function schreibweise(ort, c) {
+            const meine = Object.keys(dateien).filter(n => !istTest(n)), zeilen = rein(dateien[ort]).split('\n'), da = w => meine.some(n => new RegExp('\\b' + w + '\\b').test(rein(dateien[n])));
+            for (const f of fehler.filter(x => x.datei === ort)) for (const m of (zeilen[f.zeile - 1] || '').matchAll(/\.\s*(\w+)|\bnew\s+(\w+)/g)) {
+                const w = m[1] || m[2];
+                if (w.length < 4 || da(w)) continue;
+                for (const n of meine) { const x = c.aehnlich(w, n); if (x) return [w, x]; }
+            }
+            return null;
+        }
+        function absturzText(a, c) {
+            let t = null;
+            (R.absturz || []).concat(ABSTURZ).some(x => { const m = x.muster.exec(a.text); if (m) t = x.text(m, a, c); return !!t; });
+            return t;
         }
 
         // ---------- Anzeige ----------
         function werte() {
             const c = kontext(), alle = R.schritte.map(s => stand(s, c)), pflicht = R.schritte.map((s, i) => [s, alle[i]]).filter(x => !x[0].zusatz);
-            chip.textContent = fehler.length ? '✗ ' + fehler.length + (fehler.length === 1 ? ' Fehler' : ' Fehler') + ' im Code' : '✓ kompiliert';
-            chip.className = 'c2-chip ' + (fehler.length ? 'schlecht' : 'gut');
-            bTests.disabled = bStart.disabled = fehler.length > 0;
+            if (JSON.stringify(gelaufen) !== gemerkt) { gemerkt = JSON.stringify(gelaufen); try { localStorage.setItem(merkName, gemerkt); } catch (e) { /* kein Speicher */ } }
+            const nf = eigene().length;
+            chip.textContent = nf ? '✗ ' + nf + ' Fehler im Code' : '✓ dein Code kompiliert';
+            chip.className = 'c2-chip ' + (nf ? 'schlecht' : 'gut');
+            geduld.hidden = !wartend().length;
+            bTests.disabled = sperrt().length > 0; bStart.disabled = nf > 0;
             if (tests) {
-                const n = Object.keys(tests), ok = n.filter(k => tests[k]).length, alt = testStand !== JSON.stringify(dateien);
-                chipT.textContent = alt ? 'Code geändert: neu testen' : 'Tests: ' + ok + ' von ' + n.length + ' bestanden';
+                const n = Object.keys(tests), ok = n.filter(k => tests[k]).length, alt = testStand !== JSON.stringify(dateien), w = wartend().length;
+                chipT.textContent = alt ? 'Code geändert: neu testen' : 'Tests: ' + ok + ' von ' + n.length + ' bestanden' + (w ? ', weitere warten auf deinen Code' : '');
                 chipT.className = 'c2-chip ' + (alt ? '' : ok === n.length ? 'gut' : 'mittel');
             }
             R.schritte.forEach((s, i) => { if (alle[i].fertig && !gemeldet[s.nr]) { gemeldet[s.nr] = true; if (gewaehlt === s.nr) gewaehlt = null; window.dispatchEvent(new CustomEvent('coach-schritt', { detail: { id, nr: s.nr } })); } });
             if (pflicht.every(x => x[1].fertig) && !gemeldet.alle) { gemeldet.alle = true; window.dispatchEvent(new CustomEvent('coach-gruen', { detail: id })); }
 
-            const offen = alle.findIndex((x, i) => !x.fertig && !R.schritte[i].zusatz);
+            let offen = alle.findIndex((x, i) => !x.fertig && !R.schritte[i].zusatz);
+            if (sperrt().length) {      // Tests lassen sich gerade nicht starten: weiter zum ersten TODO, bei dem noch Code fehlt
+                const k = alle.findIndex((x, i) => !R.schritte[i].zusatz && x.teile.some(y => y.art === 'code' && !y.ok));
+                if (k >= 0) offen = k;
+            }
             let i = gewaehlt !== null ? R.schritte.findIndex(s => s.nr === gewaehlt) : offen >= 0 ? offen : R.schritte.length - 1;
             if (i < 0) i = 0;
             const s = R.schritte[i], st = alle[i];
@@ -300,7 +409,7 @@
             const ul = h('ul', { cls: 'c2-teile' });
             st.teile.forEach(t => ul.append(h('li', { cls: t.ok === true ? 'ok' : t.ok === false && !(t.art === 'code') && !t.alt ? 'rot' : '' }, [
                 h('span', { cls: 'c2-haken', text: t.ok === true ? '✓' : t.ok === false && t.art === 'test' ? '✗' : '○' }), h('span', { text: t.t }),
-                h('small', { text: t.art === 'code' ? 'im Code' : t.art === 'lauf' ? '' : t.ok === null ? 'Test, noch nicht gestartet' : t.alt ? 'Test, vor deiner letzten Änderung' : 'Test' })])));
+                h('small', { text: t.art === 'code' ? 'im Code' : t.art === 'lauf' ? '' : t.wartet ? 'Test, wartet auf deinen Code' : t.ok === null ? 'Test, noch nicht gestartet' : t.alt ? 'Test, vor deiner letzten Änderung' : 'Test' })])));
             karte.append(ul);
 
             const liste = hinweise(s, st, c), x = liste[0], key = s.nr + x.titel;
@@ -314,7 +423,7 @@
             if (stufe + 1 < hilfen.length) kn.append(knopf(typeof hilfen[stufe + 1] === 'string' ? 'Mehr Hilfe' : 'Ähnliches Beispiel zeigen', 'c2-link', () => { stufe++; werte(); }));
             rat.append(kn);
             if (liste.length > 1) rat.append(h('p', { cls: 'c2-weitere', text: x.art === 'fehler' ? 'Dazu ' + (liste.length - 1) + (liste.length === 2 ? ' weitere Meldung.' : ' weitere Meldungen.') + ' Behebe zuerst diesen Fehler, die anderen sind oft nur Folgen davon.' : '' }));
-            if (pflicht.every(y => y[1].fertig) && R.abschluss) rat.append(h('p', { cls: 'c2-fertig', text: '🎉 ' + R.abschluss }));
+            if ((x.art === 'gut' || x.art === 'info') && !(tests && testStand !== JSON.stringify(dateien)) && pflicht.every(y => y[1].fertig) && R.abschluss) rat.append(h('p', { cls: 'c2-fertig', text: '🎉 ' + R.abschluss }));
         }
         box.coach = { struktur, werte, stand: () => ({ dateien, fehler, tests }) };
     }

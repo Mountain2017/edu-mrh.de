@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+% Betriebsmittelzuteilungsgraph: Prozess = Kreis, Betriebsmittel = Rechteck
+\tikzset{prozess/.style={circle,draw,fill=blue!8,minimum size=11mm,inner sep=1pt,font=\small},mittel/.style={rectangle,draw,fill=orange!15,minimum width=16mm,minimum height=8mm,font=\small},belegt/.style={thick,-{Stealth[length=2.4mm]}},wartet/.style={thick,densely dashed,-{Stealth[length=2.4mm]}}}
+\begin{document}
+\abtitel{4.5}{Nichts geht mehr}
+
+Samstagabend, und plötzlich bewegt sich im Foodtruck niemand mehr. \web{Station 4.5}
+
+\begin{aufgabe}[Verklemmungs-Labor]{1}
+\begin{minipage}[c]{0.5\linewidth}
+Sepp braucht erst die Zange, dann die Pfanne. Max braucht erst die Pfanne, dann die Zange. Zeichne die Situation, in der nichts mehr geht, in den Graphen ein.\par\vspace{1mm}
+\begin{lueckentext}
+Das verhindert man, indem Max\lsgrest{auch zuerst}
+\lsgrest{nach der Zange greift.}
+\end{lueckentext}
+\end{minipage}\hfill\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tikzpicture}
+\node[prozess] (s) at (0,0) {Sepp}; \node[prozess] (m) at (4,0) {Max}; \node[mittel] (z) at (0,-2.4) {Zange}; \node[mittel] (p) at (4,-2.4) {Pfanne};
+\ifloesung\begin{scope}[red!75!black]\draw[belegt] (z) -- (s); \draw[wartet] (s) -- (p); \draw[belegt] (p) -- (m); \draw[wartet] (m) -- (z);\end{scope}\fi
+\end{tikzpicture}
+\end{minipage}
+\end{aufgabe}
+
+\begin{merke}[Merke: Verklemmung (Deadlock)]
+\begin{lueckentext}
+Prozesse sind \lsg[5.25cm]{verklemmt}, wenn jeder auf ein \lsg[5.25cm]{Betriebsmittel} wartet, das ein anderer von ihnen \lsg[5.25cm]{festhält}. Im \textbf{Betriebsmittelzuteilungsgraphen} sind Prozesse \lsg[3cm]{Kreise} und Betriebsmittel \lsg[3cm]{Rechtecke}.\par
+Pfeil Betriebsmittel → Prozess: \lsg[5.25cm]{belegt}\par
+Pfeil Prozess → Betriebsmittel: \lsg[6.75cm]{angefordert, der Prozess wartet}\par
+Gibt es jedes Betriebsmittel nur einmal, bedeutet ein \lsg[5.25cm]{geschlossener Kreis} aus Pfeilen: Verklemmung.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Einen Graphen zeichnen]{2}
+Sepp hat den Schlüssel zum Kühlraum und braucht noch den Mixer. Max benutzt den Ofen und will in den Kühlraum. Lea hat den Mixer und wartet auf den Ofen.\par\vspace{1mm}
+\noindent\begin{minipage}[c]{0.66\linewidth}
+\begin{tikzpicture}
+\draw[karo] (0,0) grid[step=5mm] (11,-5);
+\ifloesung\begin{scope}[red!75!black,every node/.append style={text=red!75!black}]
+\node[prozess] (s) at (2,-1) {Sepp}; \node[prozess] (m) at (5.75,-1) {Max}; \node[prozess] (l) at (9.5,-1) {Lea};
+\node[mittel] (k) at (2,-4) {Kühlraum}; \node[mittel] (o) at (5.75,-4) {Ofen}; \node[mittel] (x) at (9.5,-4) {Mixer};
+\draw[belegt] (k) -- (s); \draw[belegt] (o) -- (m); \draw[belegt] (x) -- (l); \draw[wartet] (s) -- (x); \draw[wartet] (m) -- (k); \draw[wartet] (l) -- (o);
+\end{scope}\fi
+\end{tikzpicture}
+\end{minipage}\hfill\begin{minipage}[c]{0.32\linewidth}
+\kreuz{1} verklemmt\par\vspace{1mm}\kreuz{0} nicht verklemmt, weil:\par
+\begin{lueckentext}
+\lsgrest{Sepp → Mixer → Lea →}
+\lsgrest{Ofen → Max → Kühlraum}
+\lsgrest{→ Sepp: ein Kreis}
+\end{lueckentext}
+\end{minipage}
+\end{aufgabe}
+
+\newpage
+\begin{aufgabe}[Die vier Coffman-Bedingungen]{3}
+Eine Verklemmung ist nur möglich, wenn \textbf{alle vier} Bedingungen erfüllt sind. Zeige an Sepp und Max, dass sie zutreffen.\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|p{5.2cm}|X|}\hline
+Bedingung & So zeigt sie sich in der Küche \\\hline
+\textbf{Wechselseitiger Ausschluss} & \schreibzeile\lsgtext{Zange und Pfanne kann immer nur einer benutzen.} \\\hline
+\textbf{Halten und Warten} & \schreibzeile\lsgtext{Sepp behält die Zange, während er auf die Pfanne wartet.} \\\hline
+\textbf{Ununterbrechbarkeit} & \schreibzeile\lsgtext{Keiner nimmt dem anderen etwas aus der Hand.} \\\hline
+\textbf{Zyklisches Warten} & \schreibzeile\lsgtext{Sepp wartet auf Max, Max wartet auf Sepp.} \\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\begin{aufgabe}[Vier Wege aus der Verklemmung]{4}
+Es genügt, \textbf{eine} Bedingung zu verhindern. Ordne zu und nenne je einen Nachteil.\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|p{5cm}|p{4.5cm}|X|}\hline
+Maßnahme & verhindert & Nachteil \\\hline
+zweite Zange kaufen & \schreibzeile\lsgtext{wechselseitigen Ausschluss} & \lsgtext{kostet Geld, geht nicht immer} \\\hline
+alles oder nichts nehmen & \schreibzeile\lsgtext{Halten und Warten} & \lsgtext{Werkzeug ist lange belegt} \\\hline
+wieder hergeben, neu anfangen & \schreibzeile\lsgtext{Ununterbrechbarkeit} & \lsgtext{angefangene Arbeit geht verloren} \\\hline
+feste Reihenfolge & \schreibzeile\lsgtext{zyklisches Warten} & \lsgtext{alle müssen sich daran halten} \\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\begin{aufgabe}[Das Philosophenproblem mit drei Philosophen]{5}
+\begin{minipage}[c]{0.45\linewidth}\centering
+\begin{tikzpicture}
+\foreach \n/\w in {Ada/90,Alan/330,Grace/210}{\node[prozess,minimum size=12mm] (\n) at (\w:2.5) {\n};}
+\foreach \n/\w/\t in {G0/150/Gabel 0,G1/30/Gabel 1,G2/270/Gabel 2}{\node[mittel] (\n) at (\w:2.5) {\t};}
+\ifloesung\begin{scope}[red!75!black]
+\draw[belegt] (G0) -- (Ada); \draw[wartet] (Ada) -- (G1); \draw[belegt] (G1) -- (Alan); \draw[wartet] (Alan) -- (G2); \draw[belegt] (G2) -- (Grace); \draw[wartet] (Grace) -- (G0);
+\end{scope}\fi
+\end{tikzpicture}
+\end{minipage}\hfill\begin{minipage}[c]{0.52\linewidth}
+\textbf{a)} Ada hat Gabel 0, Alan Gabel 1, Grace Gabel 2. Jeder wartet auf die nächste. Zeichne alle Pfeile ein.\par\vspace{1.5mm}
+\textbf{b)} Neue Regel: Alle greifen zuerst nach der Gabel mit der \textbf{kleineren} Nummer. Für wen ändert sich etwas, und warum hilft das?
+\lsglinien{4}{Nur für Grace: Sie braucht Gabel 2 und Gabel 0 und greift jetzt zuerst nach 0. Die hat Ada schon, also nimmt Grace auch Gabel 2 nicht. Alan kann essen, der Kreis schließt sich nicht.}
+\end{minipage}
+\end{aufgabe}
+\end{document}

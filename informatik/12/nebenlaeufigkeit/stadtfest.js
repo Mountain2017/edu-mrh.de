@@ -13,9 +13,9 @@
     'use strict';
     const S = window.Stadtfest, NP = window.NP, h = NP.h, NAMEN = ['Sepp', 'Max'], TASTEN = [['1', '2', '3', '4'], ['7', '8', '9', '0']];
     // Lage auf der Festkarte in % (Breite, Höhe)
-    const ORTE = { 1: [9, 80], 2: [21, 70], '4.1': [33, 79], 3: [44, 67], 4: [56, 75], 5: [68, 65], '4.2': [81, 74], 6: [90, 54], 7: [77, 43], '4.3': [63, 35], 8: [50, 43], 9: [36, 33], '4.4': [22, 25], '4.5': [9, 32] };
-    const WEG = [1, 2, '4.1', 3, 4, 5, '4.2', 6, 7, '4.3', 8, 9, '4.4', '4.5'];
-    const FAEHIG_BILD = { jongleur: '🤹', dreamteam: '🧑‍🍳', sortiert: '🍽️', scheduler: '👓', endstaende: '🧾', ruhig: '💰', abschnitt: '🚧', schluessel: '🔒', monitor: '⚡', meisterkasse: '💶' };
+    const ORTE = { 1: [8, 85], 2: [20, 76], '4.1': [32, 84], 3: [44, 75], 4: [56, 83], 5: [68, 74], '4.2': [80, 82], 6: [91, 66], 7: [80, 55], '4.3': [67, 59], 8: [54, 51], 9: [41, 58], '4.4': [28, 52], 10: [15, 59], 11: [7, 43], '4.5': [19, 33], 12: [33, 37], 13: [47, 30] };
+    const WEG = [1, 2, '4.1', 3, 4, 5, '4.2', 6, 7, '4.3', 8, 9, '4.4', 10, 11, '4.5', 12, 13];
+    const FAEHIG_BILD = { jongleur: '🤹', dreamteam: '🧑‍🍳', sortiert: '🍽️', scheduler: '👓', endstaende: '🧾', ruhig: '💰', abschnitt: '🚧', schluessel: '🔒', monitor: '⚡', meisterkasse: '💶', theke: '🍽️', wecker: '🔔', puffer: '📏', graph: '🕸️', knoten: '🪢', massnahme: '🥢', philosoph: '🧘' };
 
     // ---------- Spielstand ----------
     function stand() { const s = NP.lies('npStadtfest', null); return s && s.v === 2 ? s : { v: 2, muenzen: 0, gekauft: [], level: {}, ton: false }; }
@@ -89,7 +89,7 @@
         }
         function vorLevel(l) {
             const s = stand(), d = s.level[l.id] || {}, k = kann();
-            const miete = k.ruhig && k.dreamteam && l.koeche === 2 ? h('input', { type: 'checkbox' }) : null;
+            const miete = k.ruhig && !k.theke && k.dreamteam && l.koeche === 2 ? h('input', { type: 'checkbox' }) : null;
             if (miete) { miete.checked = zweite; miete.addEventListener('change', () => { zweite = miete.checked; }); } else zweite = false;
             oeffne(h('small', { cls: 'sf2-oben', text: l.ort + ' · Level ' + l.id }), h('h3', { text: l.name }), h('p', { text: l.text }),
                 h('p', { cls: 'sf2-ziel' }, ['Ziel: ', h('strong', { text: l.ziel + ' €' }), d.b ? ' · dein Bestes: ' + d.b + ' € ' + sternText(d.s || 0) : '']),
@@ -120,7 +120,7 @@
         //  Schicht
         // =====================================================================
         function spiele(l) {
-            schliesse(); level = l; z = S.neu(l, kann()); z.zweite = zweite && !!z.kann.ruhig && z.koch.length === 2; wahl = null;
+            schliesse(); level = l; z = S.neu(l, kann()); z.zweite = zweite && !!z.kann.ruhig && !z.theke && z.koch.length === 2; wahl = null;
             buehne.textContent = ''; buehne.className = 'sf2-buehne szene';
             const cv = h('canvas', { role: 'img', 'aria-label': 'Foodtruck mit Köchen, Gästen und Kasse. Steuerung mit den Tasten 1 bis 4' + (z.koch.length > 1 ? ' für Sepp und 7 bis 0 für Max' : '') });
             buehne.append(cv); bild = new window.StadtfestBild(cv); bild.start(z);
@@ -149,6 +149,8 @@
             z.ereignisse.forEach(e => {
                 if (e.art === 'bezahlt') T.muenze();
                 else if (e.art === 'weg') { T.weg(); sage(e.schlange ? 'Die Schlange ist zu lang, ein Gast geht.' : 'Das hat zu lange gedauert, ein Gast geht.', 'schlecht'); }
+                else if (e.art === 'verklemmt') { T.verlust(); sage('⛔ Verklemmt! Jeder hält, was der andere braucht. Klicke auf eines der roten Gerichte, um dort das Werkzeug zurückzulegen. Es beginnt dann von vorn.', 'schlecht', 7000); }
+                else if (e.art === 'thekevoll') sage('Die Theke ist voll. Der Koch wartet mit dem Teller in der Hand.', 'info');
                 else if (e.art === 'brand') { T.brand(); sage(S.G[e.typ].name + ' verbrannt! Noch einmal von vorn.', 'schlecht'); }
                 else if (e.art === 'verloren') { T.verlust(); sage(z.kann.scheduler ? '💸 ' + NAMEN[e.wer] + ' rechnete mit ' + e.alt + ' €, inzwischen waren es ' + e.stand + ' €. ' + e.betrag + ' € sind weg.' : '💸 Da stimmt etwas nicht: ' + e.betrag + ' € sind einfach verschwunden.', 'schlecht', 5000); }
             });
@@ -163,7 +165,7 @@
                 leiste.append(h('span', { cls: 'sf2-hud zeit' }, [h('i'), h('b')]), h('span', { cls: 'sf2-hud geld' }, [h('i'), h('b')]), h('span', { cls: 'sf2-weg' }), h('span', { cls: 'sf2-platz' }));
                 const r = h('span', { cls: 'sf2-tasten' }); leiste.append(r);
                 if (z.koch.length > 1) { const w = h('span', { cls: 'sf2-wahl', role: 'group', 'aria-label': 'Wer soll gehen?' }); [null, 0, 1].forEach(i => { const b = knopf(i === null ? 'Auto' : NAMEN[i], 'klein', () => { wahl = i; bild.gewaehlt = i; w.querySelectorAll('button').forEach((y, n) => y.setAttribute('aria-pressed', String([null, 0, 1][n] === i))); }); b.setAttribute('aria-pressed', String(wahl === i)); w.append(b); }); r.append(w); }
-                if (z.kann.abschnitt && !z.kann.schluessel && z.koch.length > 1) r.append(knopf('', 'klein band', band));
+                if (z.kann.abschnitt && !z.kann.schluessel && !z.theke && z.koch.length > 1) r.append(knopf('', 'klein band', band));
                 r.append(knopf('', 'klein pause', () => { laeuft ? halt() : weiter(); zeigeLeiste(); }));
                 const t = h('select', { 'aria-label': 'Tempo' }, [['850', '🐢'], ['600', '🚶'], ['420', '🏃']].map(o => h('option', { value: o[0], text: o[1] }))); t.value = String(tempo); t.addEventListener('change', () => { tempo = +t.value; t.blur(); }); r.append(t, tonKnopf(), vollKnopf(), knopf('✕', 'klein', karte));
             }
@@ -175,20 +177,22 @@
             const b = q('.band'); if (b) { b.textContent = z.band ? '🔓 freigeben' : '🚧 absperren'; b.setAttribute('aria-pressed', String(z.band)); }
         }
         function schickeKoch(k, i) {
-            if (!z || !laeuft) return;
+            if (!z || !laeuft || entwirre(i)) return;
             const g = S.schicke(z, k, i);
             if (g === 'klebt') sage(NAMEN[k] + ' bleibt, bis das Gericht fertig ist. Weitergehen kann er erst mit „Verzahnen“ (Station 4.1).', 'info');
             else if (g === 'kasse') sage(NAMEN[k] + ' ist gerade an der Kasse.', 'info');
         }
+        // Verklemmtes Gericht angeklickt: Werkzeug zurück (Entziehen), es beginnt von vorn
+        function entwirre(i) { if (!S.verklemmt(z).includes(i)) return false; S.raeume(z, i); sage('Werkzeug zurückgelegt. Der andere kommt jetzt weiter.', 'info'); return true; }
         // Klick auf einen Platz: der gewählte Koch, sonst der freie, der am nächsten steht
         function schickeAuto(i) {
-            if (!z || !z.plaetze[i]) return;
+            if (!z || !z.plaetze[i] || entwirre(i)) return;
             if (z.koch.some(c => c.wo === i)) return;
             if (wahl !== null && z.koch[wahl]) { schickeKoch(wahl, i); return; }
-            const wert = k => { const c = z.koch[k], o = c.wo === null ? null : z.plaetze[c.wo]; return (c.k ? 1000 : !o ? 0 : S.phase(o)[0] === 'W' ? 50 : 300) + Math.abs(bild.koch[k].x - window.StadtfestBild.PX[i]) / 20; };
+            const wert = k => { const c = z.koch[k], o = c.wo === null ? null : z.plaetze[c.wo]; return (c.k || c.v ? 1000 : !o ? 0 : S.phase(o)[0] === 'W' ? 50 : 300) + Math.abs(bild.koch[k].x - window.StadtfestBild.PX[i]) / 20; };
             schickeKoch(z.koch.map((c, k) => k).sort((a, b) => wert(a) - wert(b))[0], i);
         }
-        function band() { if (!z || !laeuft || !z.kann.abschnitt || z.kann.schluessel || z.koch.length < 2) return; S.bandUm(z); zeigeLeiste(); }
+        function band() { if (!z || !laeuft || !z.kann.abschnitt || z.kann.schluessel || z.theke || z.koch.length < 2) return; S.bandUm(z); zeigeLeiste(); }
 
         // =====================================================================
         //  Abrechnung
@@ -207,9 +211,9 @@
             let rat = null;
             if (braucht) {
                 const hat = s.gekauft.includes(braucht.nr), offenF = braucht.faehigkeiten.find(f => !k[f]);
-                rat = h('p', { cls: 'sf2-rat' }, [fehlt > 0 ? 'Niemand hat falsch kassiert, und trotzdem fehlt Geld. ' : 'Schneller klicken reicht hier nicht. ', hat ? h('span', {}, ['Lerne in deiner Station ' + braucht.nr + ' noch ', h('strong', { text: '„' + NP.faehigkeit(offenF).kann + '“' }), ': ' + NP.faehigkeit(offenF).weg + '.']) : h('span', {}, ['Was dir fehlt, lernst du in ', h('strong', { text: 'Station ' + braucht.nr }), s.muenzen >= braucht.preis ? '. Du hast genug Münzen!' : '. Dafür brauchst du noch ' + (braucht.preis - s.muenzen) + ' Münzen.'])]);
+                rat = h('p', { cls: 'sf2-rat' }, [fehlt > 0 ? 'Niemand hat falsch kassiert, und trotzdem fehlt Geld. ' : l.huerde === '4.4' ? 'Die Köche stehen zu oft an der Kasse statt am Herd. ' : l.huerde === '4.5' ? 'Zange und Pfanne sind der Engpass, und manchmal hält jeder genau das fest, was der andere braucht. ' : 'Schneller klicken reicht hier nicht. ', hat ? h('span', {}, ['Lerne in deiner Station ' + braucht.nr + ' noch ', h('strong', { text: '„' + NP.faehigkeit(offenF).kann + '“' }), ': ' + NP.faehigkeit(offenF).weg + '.']) : h('span', {}, ['Was dir fehlt, lernst du in ', h('strong', { text: 'Station ' + braucht.nr }), s.muenzen >= braucht.preis ? '. Du hast genug Münzen!' : '. Dafür brauchst du noch ' + (braucht.preis - s.muenzen) + ' Münzen.'])]);
             } else if (st && fehlt > 0) rat = h('p', { cls: 'sf2-rat', text: 'Ziel erreicht, aber es fehlen ' + fehlt + ' €, obwohl niemand falsch kassiert hat. Das wird in den nächsten Leveln schlimmer.' });
-            else if (st && !naechstes) rat = h('p', { cls: 'sf2-rat', text: '🎆 Das war das große Feuerwerk! Mit den Stationen 4.4 und 4.5 geht das Fest weiter.' });
+            else if (st && !naechstes) rat = h('p', { cls: 'sf2-rat', text: '🎆 Geschafft! Das ganze Stadtfest ist satt, und kein Thread musste für immer warten. Holst du noch alle Sterne?' });
             else if (st && st < 3) rat = h('p', { cls: 'sf2-klein', text: 'Drei Sterne: Ziel erreichen, kein Geld verlieren, höchstens ein Gast geht.' });
             else if (!st) rat = h('p', { cls: 'sf2-rat', text: 'Das ist mit deinen Fähigkeiten zu schaffen. Achte auf die Wartezeiten: Während etwas brät, ist woanders etwas zu tun.' });
             setTimeout(() => {
@@ -237,21 +241,23 @@
         karte();
     }
 
-    // Landschaft der Festkarte (Viewbox 960 × 560, Wegpunkte aus ORTE)
+    // Landschaft der Festkarte (Viewbox 960 × 660, Wegpunkte aus ORTE)
     function kartenbild() {
-        const p = WEG.map(id => [ORTE[id][0] * 9.6, ORTE[id][1] * 5.6]);
+        const p = WEG.map(id => [ORTE[id][0] * 9.6, ORTE[id][1] * 6.6]), R = WEG.indexOf(6), L = WEG.indexOf(11);
         let d = 'M' + p[0].join(' ');
-        for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], mx = (a[0] + b[0]) / 2; d += i === 7 ? ' C' + (a[0] + 75) + ' ' + a[1] + ' ' + (b[0] + 50) + ' ' + (b[1] + 40) + ' ' + b.join(' ') : ' C' + mx + ' ' + a[1] + ' ' + mx + ' ' + b[1] + ' ' + b.join(' '); }
+        for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], mx = (a[0] + b[0]) / 2; d += i === R ? ' C' + (a[0] + 70) + ' ' + a[1] + ' ' + (b[0] + 42) + ' ' + (b[1] + 45) + ' ' + b.join(' ') : i === L ? ' C' + (a[0] - 55) + ' ' + a[1] + ' ' + (b[0] - 38) + ' ' + (b[1] + 45) + ' ' + b.join(' ') : i === L + 1 ? ' C' + (a[0] + 25) + ' ' + (a[1] - 55) + ' ' + (b[0] - 60) + ' ' + b[1] + ' ' + b.join(' ') : ' C' + mx + ' ' + a[1] + ' ' + mx + ' ' + b[1] + ' ' + b.join(' '); }
         const baum = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><ellipse cx="0" cy="4" rx="20" ry="6" fill="rgba(0,0,0,.15)"/><rect x="-4" y="-14" width="8" height="18" rx="3" fill="#8a5a33"/><circle cx="0" cy="-30" r="19" fill="#3f9d4f"/><circle cx="-11" cy="-21" r="13" fill="#358a45"/><circle cx="11" cy="-22" r="13" fill="#4fb35f"/></g>`;
         const zelt = (x, y, b, f) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="3" rx="${b * .6}" ry="8" fill="rgba(0,0,0,.15)"/><rect x="${-b * .42}" y="${-b * .35}" width="${b * .84}" height="${b * .37}" fill="#fff7ed"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M0 ${-b * .85} L${-b / 2 + i * b / 6} ${-b * .33} L${-b / 2 + (i + 1) * b / 6} ${-b * .33} Z" fill="${i % 2 ? '#fff' : f}"/>`).join('')}<path d="M0 ${-b * .85} v-14 l14 5 l-14 5" fill="${f}" stroke="#78716c" stroke-width="1.5"/></g>`;
         const haus = (x, y, f) => `<g transform="translate(${x} ${y})"><rect x="-24" y="-34" width="48" height="36" fill="#fef3c7" stroke="#d6b98a"/><path d="M-30 -32 L0 -58 L30 -32 Z" fill="${f}"/><rect x="-6" y="-16" width="12" height="18" fill="#92400e"/><rect x="-19" y="-26" width="9" height="9" fill="#7dd3fc"/><rect x="10" y="-26" width="9" height="9" fill="#7dd3fc"/></g>`;
-        const rad = `<g transform="translate(432 108)"><path d="M-30 76 L0 0 L30 76" stroke="#64748b" stroke-width="6" fill="none"/><g class="sf2-rad"><circle r="58" fill="none" stroke="#ec4899" stroke-width="5"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const w = i * Math.PI / 4, x = Math.cos(w) * 58, y = Math.sin(w) * 58; return `<path d="M0 0 L${x} ${y}" stroke="#94a3b8" stroke-width="2"/><circle cx="${x}" cy="${y}" r="9" fill="${['#f59e0b', '#0ea5e9', '#22c55e', '#a855f7'][i % 4]}"/>`; }).join('')}<circle r="7" fill="#fde047"/></g></g>`;
-        return `<svg class="sf2-landschaft" viewBox="0 0 960 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset=".16" stop-color="#be5b8c"/><stop offset=".3" stop-color="#fdba74"/><stop offset=".31" stop-color="#8fce7a"/><stop offset="1" stop-color="#6ab45c"/></linearGradient></defs><rect width="960" height="560" fill="url(#sfw)"/>
-<path d="M0 178 Q120 128 260 168 T520 158 T760 172 T960 146 V210 H0 Z" fill="#5c9f58"/><ellipse cx="420" cy="430" rx="300" ry="74" fill="#d9c7a3" opacity=".75"/><ellipse cx="640" cy="236" rx="330" ry="66" fill="#86cf72" opacity=".9"/><ellipse cx="110" cy="452" rx="130" ry="56" fill="#b8bcc4" opacity=".8"/>
-<path d="${d}" fill="none" stroke="#b08a56" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#efdcb4" stroke-width="23" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c7a873" stroke-width="2.5" stroke-dasharray="3 13" stroke-linecap="round"/>
-${rad}${haus(60, 372, '#b91c1c')}${haus(128, 352, '#1d4ed8')}${haus(492, 352, '#7c2d12')}${haus(560, 340, '#b45309')}${zelt(700, 178, 92, '#e11d48')}${zelt(822, 200, 74, '#0ea5e9')}${zelt(560, 192, 60, '#f59e0b')}${zelt(905, 452, 66, '#8b5cf6')}
-<g transform="translate(610 478)"><ellipse rx="34" ry="13" fill="#94a3b8"/><ellipse rx="28" ry="9" fill="#7dd3fc"/><rect x="-4" y="-24" width="8" height="24" fill="#cbd5e1"/><path d="M0 -26 q-16 2 -18 20 M0 -26 q16 2 18 20" stroke="#bae6fd" stroke-width="3" fill="none"/></g>
-${baum(30, 520, 1.1)}${baum(165, 530)}${baum(300, 530, .9)}${baum(250, 330)}${baum(330, 322, .8)}${baum(725, 520, 1.1)}${baum(860, 540)}${baum(935, 350, .9)}${baum(40, 258, .8)}${baum(270, 232, .7)}${baum(650, 322, .8)}${baum(925, 235, .7)}</svg>`;
+        const rad = `<g transform="translate(690 150)"><path d="M-34 92 L0 0 L34 92" stroke="#64748b" stroke-width="7" fill="none"/><g class="sf2-rad"><circle r="70" fill="none" stroke="#ec4899" stroke-width="6"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const w = i * Math.PI / 4, x = Math.cos(w) * 70, y = Math.sin(w) * 70; return `<path d="M0 0 L${x} ${y}" stroke="#94a3b8" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="${['#f59e0b', '#0ea5e9', '#22c55e', '#a855f7'][i % 4]}"/>`; }).join('')}<circle r="8" fill="#fde047"/></g></g>`;
+        const buehne = `<g transform="translate(455 148)"><ellipse cx="0" cy="4" rx="62" ry="9" fill="rgba(0,0,0,.18)"/><rect x="-52" y="-14" width="104" height="18" fill="#78350f"/><path d="M-56 -14 V-58 Q0 -92 56 -58 V-14 H46 V-52 Q0 -78 -46 -52 V-14 Z" fill="#7c3aed"/><rect x="-46" y="-50" width="92" height="36" fill="#312e81"/><circle cx="-24" cy="-40" r="6" fill="#fde047" opacity=".85"/><circle cx="0" cy="-44" r="6" fill="#f472b6" opacity=".85"/><circle cx="24" cy="-40" r="6" fill="#7dd3fc" opacity=".85"/></g>`;
+        return `<svg class="sf2-landschaft" viewBox="0 0 960 660" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset=".11" stop-color="#be5b8c"/><stop offset=".2" stop-color="#fdba74"/><stop offset=".21" stop-color="#97d381"/><stop offset="1" stop-color="#63ad56"/></linearGradient></defs><rect width="960" height="660" fill="url(#sfw)"/>
+<path d="M0 142 Q120 92 260 132 T520 122 T760 136 T960 110 V176 H0 Z" fill="#5c9f58"/><path d="M0 196 Q60 168 170 176 Q300 186 250 208 Q160 236 60 232 Q10 230 0 226 Z" fill="#7dd3fc"/><path d="M20 204 q18 -6 36 0 M110 192 q18 -6 36 0 M70 218 q18 -6 36 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>
+<ellipse cx="430" cy="534" rx="310" ry="70" fill="#d9c7a3" opacity=".75"/><ellipse cx="600" cy="372" rx="350" ry="62" fill="#8fd67b" opacity=".9"/><ellipse cx="110" cy="552" rx="130" ry="56" fill="#b8bcc4" opacity=".8"/>
+<path d="${d}" fill="none" stroke="#b08a56" stroke-width="29" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#efdcb4" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c7a873" stroke-width="2.5" stroke-dasharray="3 13" stroke-linecap="round"/>
+${rad}${buehne}${haus(58, 478, '#b91c1c')}${haus(124, 462, '#1d4ed8')}${haus(500, 462, '#7c2d12')}${haus(330, 466, '#b45309')}${zelt(850, 236, 92, '#e11d48')}${zelt(800, 290, 66, '#0ea5e9')}${zelt(590, 250, 60, '#f59e0b')}${zelt(902, 560, 66, '#8b5cf6')}
+<g transform="translate(610 590)"><ellipse rx="34" ry="13" fill="#94a3b8"/><ellipse rx="28" ry="9" fill="#7dd3fc"/><rect x="-4" y="-24" width="8" height="24" fill="#cbd5e1"/><path d="M0 -26 q-16 2 -18 20 M0 -26 q16 2 18 20" stroke="#bae6fd" stroke-width="3" fill="none"/></g>
+${baum(26, 640, 1.1)}${baum(170, 628)}${baum(300, 640, .9)}${baum(232, 452, .8)}${baum(725, 634, 1.1)}${baum(850, 648)}${baum(690, 452, .8)}${baum(936, 340, .9)}${baum(205, 306, .8)}${baum(400, 300, .75)}${baum(520, 290, .7)}${baum(930, 190, .7)}${baum(20, 350, .8)}</svg>`;
     }
 
     NP.bereit({ '[data-stadtfest]': stadtfest });

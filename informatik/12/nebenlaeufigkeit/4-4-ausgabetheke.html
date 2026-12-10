@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4.4 Die Ausgabetheke: Erzeuger-Verbraucher-Problem | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Nebenläufige Prozesse, Informatik 12: Erzeuger-Verbraucher-Problem mit Duell, Regel-Werkstatt, wait und notifyAll in Java mit Tests und Coach.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rekursive-datenstrukturen/datenstrukturen.css">
+    <link rel="stylesheet" href="../binaerbaeume/baeume.css">
+    <link rel="stylesheet" href="../../uml/uml.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <link rel="stylesheet" href="nebenlaeufigkeit.css">
+    <script defer src="../rekursive-datenstrukturen/datenstrukturen.js"></script>
+    <script defer src="nebenlaeufigkeit.js"></script>
+    <script defer src="../../uml/uml.js"></script>
+    <script defer src="theke.js"></script>
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🚚</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="nebenlaeufigkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 4.4</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#duell">⌨️ Duell an der Theke</a></li>
+            <li><a href="#problem">📝 Erzeuger-Verbraucher</a></li>
+            <li><a href="#regeln">🛠️ Regel-Werkstatt</a></li>
+            <li><a href="#warten">📝 Warten und Wecken</a></li>
+            <li><a href="#diagramm">✏️ Sequenzdiagramm</a></li>
+            <li><a href="#java">💻 In Java mit Coach</a></li>
+            <li><a href="#ausblick">🚀 Wie geht es weiter?</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Nebenläufige Prozesse</div>
+            <ul class="sidebar-menu">
+                <li><a href="nebenlaeufigkeit.html">Übersicht und Fähigkeiten</a></li>
+                <li><a href="4-1-gleichzeitig.html">4.1 Gleichzeitig?</a></li>
+                <li><a href="4-2-wettlauf.html">4.2 Wettlauf um die Kasse</a></li>
+                <li><a href="4-3-monitor.html">4.3 Monitor</a></li>
+                <li><a href="4-4-ausgabetheke.html">4.4 Die Ausgabetheke</a></li>
+                <li><a href="4-5-verklemmung.html">4.5 Nichts geht mehr</a></li>
+                <li><a href="stadtfest.html">🎪 Stadtfest (Spiel)</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rd-hero">
+                <h1 class="hero-title">4.4 Die Ausgabetheke</h1>
+                <p class="hero-subtitle">Nebenläufige Prozesse · Informatik 12 · ca. 90 Minuten</p>
+                <span class="rd-kompetenz">Du kannst: das Erzeuger-Verbraucher-Problem erklären, passives Warten von ständigem Nachfragen unterscheiden und es in Java mit wait und notifyAll lösen.</span>
+                <div class="rd-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Arbeitsblatt 4.4 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-4-4-ausgabetheke.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div data-karriere="4.4"></div>
+
+            <div class="bb-ticket">
+                <h3>Bestellung #4.4 · Teller fallen herunter</h3>
+                <p>Der Truck bekommt eine Ausgabetheke mit drei Plätzen. Sepp stellt fertige Teller darauf ab, Lea gibt sie an die Gäste aus. So muss keiner mehr auf den anderen warten. Denkt der Chef.</p>
+                <p><strong>Dein Auftrag:</strong> Die Theke ist schon ein Monitor, also vor gleichzeitigem Zugriff geschützt. Finde heraus, warum trotzdem Teller zu Bruch gehen.</p>
+            </div>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#duell">⌨️ Einstieg</a><a class="p-note" href="#problem">📝 Festhalten</a><a class="p-investigate" href="#regeln">🛠️ Untersuchen</a><a class="p-note" href="#warten">📝 Festhalten</a><a class="p-modify" href="#diagramm">✏️ Üben</a><a class="p-make" href="#java">💻 In Java</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
+            </div>
+
+            <section id="duell" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">⌨️</span><h2>Einstieg<small>Aufgabe 1: Duell an der Theke</small></h2></div>
+                <div class="phase-body">
+                    <p>Spielt zu zweit an einer Tastatur, oder lass den Computer Lea spielen. Spielt beide Runden und vergleicht.</p>
+                    <div data-duell></div>
+                    <ol class="aufgaben">
+                        <li>Notiere auf dem Blatt, wie oft es in beiden Runden schiefging.</li>
+                        <li>Wann darf Sepp nicht ablegen? Wann kann Lea nicht holen?</li>
+                        <li>Wozu braucht man die Theke überhaupt, wenn Sepp die Teller auch direkt Lea geben könnte?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp zu c)"><p>Sepp ist manchmal schneller und manchmal langsamer als Lea. Was passiert ohne Theke, wenn Lea gerade beschäftigt ist?</p></template>
+                        <template data-stufe="Lösung" data-halten><p><strong>b)</strong> Sepp darf nicht ablegen, wenn die Theke voll ist. Lea kann nicht holen, wenn sie leer ist.</p><p><strong>c)</strong> Die Theke gleicht unterschiedliche Geschwindigkeiten aus: Ist Sepp kurz schneller, sammeln sich Teller. Ist er langsamer, lebt Lea vom Vorrat. Ohne Theke müssten beide bei jedem einzelnen Teller aufeinander warten.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="problem" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Das Erzeuger-Verbraucher-Problem</small></h2></div>
+                <div class="phase-body">
+                    <div class="konzept">
+                        <h4>Merke: Erzeuger-Verbraucher-Problem</h4>
+                        <ul>
+                            <li><strong>Erzeuger</strong> stellen etwas her und legen es in einem <strong>Puffer</strong> mit begrenztem Platz ab. <strong>Verbraucher</strong> holen es dort ab.</li>
+                            <li>Der Puffer ist ein <strong>gemeinsames Betriebsmittel</strong>. Der Zugriff muss geschützt sein (wechselseitiger Ausschluss, 4.3).</li>
+                            <li>Das reicht aber nicht. Zusätzlich gilt: Ist der Puffer <strong>voll</strong>, muss der <strong>Erzeuger warten</strong>. Ist er <strong>leer</strong>, muss der <strong>Verbraucher warten</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-scroll">
+                        <table class="rd-tab">
+                            <thead><tr><th>Beispiel</th><th>Erzeuger</th><th>Puffer</th><th>Verbraucher</th></tr></thead>
+                            <tbody>
+                                <tr><td>Foodtruck</td><td>Koch</td><td>Theke</td><td>Ausgabe</td></tr>
+                                <tr><td>Video-Stream</td><td>Download</td><td>geladene Sekunden (grauer Balken)</td><td>Wiedergabe</td></tr>
+                                <tr><td>Drucker</td><td>Programme</td><td>Warteschlange</td><td>Drucker</td></tr>
+                                <tr><td>Tastatur</td><td>du</td><td>Tastaturpuffer</td><td>Textverarbeitung</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Merkkasten Erzeuger-Verbraucher</a></p>
+                </div>
+            </section>
+
+            <section id="regeln" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🛠️</span><h2>Untersuchen<small>Aufgabe 2: Die Regel-Werkstatt</small></h2></div>
+                <div class="phase-body">
+                    <p>Welche Regeln braucht die Theke? Stelle sie ein und lass das Labor <em>alle</em> möglichen Abläufe durchspielen. Geht etwas schief, zeigt es dir den kürzesten Ablauf, bei dem es passiert.</p>
+                    <div data-regeln></div>
+                    <p>Halte zu jeder Mission auf dem Blatt fest, was schiefging und welche Regel es behebt.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Tipp zu Mission 2"><p>Lies den Beispielablauf genau: Wer war zwischen dem Wecken und dem Aufwachen schneller?</p></template>
+                        <template data-stufe="Tipp zu Mission 3"><p>Wer wird geweckt, und kann der überhaupt etwas tun?</p></template>
+                        <template data-stufe="Lösung" data-halten><p><strong>Mission 1:</strong> warten, wenn es nicht geht, und nach jeder Änderung wecken. <strong>Mission 2:</strong> „einmal prüfen“ reicht nicht, denn nach dem Aufwachen kann sich die Lage schon wieder geändert haben. Richtig ist „solange es nicht geht: warten“. <strong>Mission 3:</strong> Wird nur einer geweckt, kann es der Falsche sein. Dann schlafen am Ende alle. Richtig ist „alle wecken“.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="warten" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Warten und Wecken: wait und notifyAll</small></h2></div>
+                <div class="phase-body">
+                    <p>Wer nicht weiterkommt, könnte auch ständig nachfragen: „Ist jetzt Platz? Und jetzt? Und jetzt?“ Das nennt man <strong>aktives Warten</strong>. Es verbraucht Rechenzeit und Akku, ohne etwas zu leisten. Besser ist <strong>passives Warten</strong>: schlafen legen und geweckt werden.</p>
+                    <div class="konzept">
+                        <h4>Merke: Warten im Monitor</h4>
+                        <ul>
+                            <li><code>wait()</code> legt den Thread schlafen und gibt die <strong>Sperre frei</strong>. Sonst könnte nie jemand hinein und etwas ändern.</li>
+                            <li><code>notifyAll()</code> weckt alle Threads, die an diesem Objekt schlafen. Man ruft es auf, sobald sich etwas geändert hat.</li>
+                            <li>Nach dem Aufwachen wird <strong>noch einmal geprüft</strong>, deshalb <code>while</code> und nicht <code>if</code>.</li>
+                            <li>Beide Aufrufe gehen nur in einer <code>synchronized</code>-Methode desselben Objekts.</li>
+                        </ul>
+                    </div>
+                    <p>So sieht das Muster in einem anderen Zusammenhang aus, einem Parkhaus:</p>
+<pre class="jv"><span class="k">public synchronized void</span> einfahren() {
+   <span class="k">while</span> (frei == 0) {      <span class="c">// solange kein Platz da ist …</span>
+      wait();              <span class="c">// … schlafen und die Sperre abgeben</span>
+   }
+   frei--;
+}
+
+<span class="k">public synchronized void</span> ausfahren() {
+   frei++;
+   notifyAll();            <span class="c">// es hat sich etwas geändert: alle wecken</span>
+}</pre>
+                    <div class="stolper"><strong>wait ist nicht sleep:</strong> <code>Thread.sleep(…)</code> schläft eine feste Zeit und <em>behält</em> die Sperre. <code>wait()</code> schläft, bis jemand weckt, und <em>gibt sie ab</em>.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Merkkasten Warten und Wecken</a></p>
+                </div>
+            </section>
+
+            <section id="diagramm" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">✏️</span><h2>Üben<small>Aufgabe 3: Warten im Sequenzdiagramm</small></h2></div>
+                <div class="phase-body">
+                    <p>Lea will holen, aber die Theke ist leer. Verfolge, wann sie die Theke verlässt und wann sie wiederkommt:</p>
+                    <div data-uml="warten"></div>
+                    <p class="bb-fuss">Bei <code>wait()</code> endet der Balken der Theke, weil Lea die Sperre abgibt und dort gerade nichts mehr ausgeführt wird. Die Methode <code>holen()</code> ist aber noch nicht fertig: Nach dem Wecken geht es im nächsten Balken mit ihr weiter. Leas eigener Balken läuft durch, denn sie wartet auf die Antwort.</p>
+                    <p>Zeichne auf dem Blatt den umgekehrten Fall: Die Theke ist voll, Sepp will ablegen, und Lea holt einen Teller.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Tipp"><p>Beim wait() endet der Balken der Theke, obwohl Sepps Aufruf noch nicht beendet ist. Nur so kommt Lea hinein.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Sepp ruft <code>ablegen</code> auf, die Theke ist voll: <code>wait()</code>, der Balken endet. Lea ruft <code>holen()</code> auf, neuer Balken, sie nimmt einen Teller, <code>notifyAll()</code>, Rückgabe an Lea. Danach läuft Sepps Aufruf weiter: dritter Balken, er prüft erneut, legt ab, Rückgabe an Sepp.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">💻</span><h2>In Java<small>Aufgabe 4: Die Theke, die wartet</small></h2></div>
+                <div class="phase-body">
+                    <p>Starte das Programm zuerst einmal, bevor du etwas änderst. Wie viele Teller stehen am Ende auf der Theke, und wie viele Plätze hat sie? Der Coach führt dich dann durch die vier TODOs. Wie in 4.3 darfst du springen oder mehrere auf einmal lösen.</p>
+                    <ol class="aufgaben">
+                        <li><strong>TODO 1:</strong> <code>ablegen</code> wartet, solange die Theke voll ist.</li>
+                        <li><strong>TODO 2:</strong> <code>holen</code> wartet, solange sie leer ist.</li>
+                        <li><strong>TODO 3:</strong> Beide sagen nach jeder Änderung Bescheid.</li>
+                        <li><strong>TODO 4:</strong> Lea holt ihre Teller. Schreibe <code>run</code> in der Klasse <code>Ausgabe</code>.</li>
+                    </ol>
+                    <div class="ide-block">
+                        <div class="ide-kopf"><h3>Projekt: 12-4-4 Ausgabetheke</h3><a class="knopf-klein" href="Online-IDE/12-4-4%20Ausgabetheke.json" download>⬇️ Projekt als Datei</a></div>
+<!-- IDE-START p44 -->
+<div class="java-online" style="width:100%;height:660px" data-java-online="{ 'id': 'i12-44-theke', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '12-4-4 Ausgabetheke.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Station 4.4: Zwei Köche und Lea an der Ausgabe teilen sich eine kleine Theke.
+
+Theke theke = new Theke(3);
+
+Koch sepp = new Koch("Sepp", theke, 6);
+Koch max = new Koch("Max", theke, 6);
+Ausgabe lea = new Ausgabe("Lea", theke, 12);
+
+sepp.start();
+max.start();
+lea.start();
+
+sepp.join();
+max.join();
+lea.join();
+
+println("Feierabend. Auf der Theke stehen noch " + theke.getAnzahl() + " Teller.");
+</script>
+<script type="text/plain" title="Theke.java">
+/**
+ * Die Ausgabetheke hat nur wenige Plätze. Sie ist ein Monitor: ablegen und holen sind geschützt.
+ * Aber geschützt allein reicht nicht: Was tun, wenn die Theke voll oder leer ist?
+ */
+public class Theke {
+   private int plaetze;
+   private LinkedList<String> teller = new LinkedList<>();
+
+   public Theke(int plaetze) {
+      this.plaetze = plaetze;
+   }
+
+   public synchronized int getAnzahl() {
+      return teller.size();
+   }
+
+   public synchronized void ablegen(String gericht) {
+      // TODO 1: Solange die Theke voll ist, muss der Thread warten.
+
+      teller.add(gericht);
+      // TODO 3: Es hat sich etwas geändert. Sag allen Wartenden Bescheid.
+
+   }
+
+   public synchronized String holen() {
+      // TODO 2: Solange die Theke leer ist, muss der Thread warten.
+
+      String gericht = teller.removeFirst();
+      // TODO 3: Auch hier hat sich etwas geändert.
+
+      return gericht;
+   }
+}
+</script>
+<script type="text/plain" title="Koch.java">
+/**
+ * Erzeuger: kocht und stellt jeden Teller auf die Theke.
+ */
+public class Koch extends Thread {
+   private String koch;
+   private Theke theke;
+   private int anzahl;
+
+   public Koch(String koch, Theke theke, int anzahl) {
+      this.koch = koch;
+      this.theke = theke;
+      this.anzahl = anzahl;
+   }
+
+   public void run() {
+      for (int i = 1; i <= anzahl; i++) {
+         String gericht = "Teller " + i + " von " + koch;
+         theke.ablegen(gericht);
+         println(gericht + " steht auf der Theke");
+      }
+   }
+}
+</script>
+<script type="text/plain" title="Ausgabe.java">
+/**
+ * Verbraucher: holt Teller von der Theke und gibt sie den Gästen.
+ */
+public class Ausgabe extends Thread {
+   private String person;
+   private Theke theke;
+   private int anzahl;
+
+   public Ausgabe(String person, Theke theke, int anzahl) {
+      this.person = person;
+      this.theke = theke;
+      this.anzahl = anzahl;
+   }
+
+   public void run() {
+      // TODO 4: Hole so viele Teller, wie in anzahl steht, und gib jeden mit println aus.
+      //         Das Vorbild ist die Klasse Koch.
+
+   }
+}
+</script>
+<script type="text/plain" title="ThekeTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * join(300) wartet höchstens 300 Millisekunden: So bleiben die Tests nicht hängen, wenn ein Thread für immer wartet.
+ */
+public class ThekeTest {
+
+   // Deckt eine Theke mit Tellern. Das macht ein eigener Thread, damit der Test auch dann weiterläuft, wenn er hängen bleibt.
+   private Theke gedeckt(int plaetze, int teller) {
+      Theke t = new Theke(plaetze);
+      Ableger a = new Ableger(t, teller);
+      a.start();
+      a.join(300);
+      return t;
+   }
+
+   // ---------- TODO 1 ----------
+   @Test
+   public void ablegenMitPlatz() {
+      Theke t = gedeckt(3, 2);
+      Assertions.assertEquals(2, t.getAnzahl(), "Solange Platz ist, wird sofort abgelegt.");
+   }
+
+   @Test
+   public void ablegenWartetBeiVollerTheke() {
+      Theke t = gedeckt(2, 3);
+      Assertions.assertEquals(2, t.getAnzahl(), "Auf eine Theke mit 2 Plätzen passt kein dritter Teller. Der Thread muss warten.");
+   }
+
+   // ---------- TODO 2 ----------
+   @Test
+   public void holenInDerRichtigenReihenfolge() {
+      Theke t = gedeckt(3, 2);
+      Abholer a = new Abholer(t, 1);
+      a.start();
+      a.join(300);
+      Assertions.assertEquals("Teller 0", a.getZuletzt(), "Der zuerst abgelegte Teller wird zuerst geholt.");
+   }
+
+   @Test
+   public void holenWartetBeiLeererTheke() {
+      Theke t = new Theke(3);
+      Abholer a = new Abholer(t, 1);
+      a.start();
+      a.join(300);
+      Assertions.assertTrue(a.wartetNoch(), "Auf der leeren Theke ist nichts zu holen. Der Thread muss warten.");
+   }
+
+   // ---------- TODO 3 ----------
+   @Test
+   public void ablegenWeckt() {
+      Theke t = new Theke(3);
+      Abholer a = new Abholer(t, 1);
+      a.start();
+      Thread.sleep(50);
+      Ableger b = new Ableger(t, 1);
+      b.start();
+      a.join(500);
+      Assertions.assertEquals(1, a.getGeholt(), "Wer auf einen Teller wartet, muss geweckt werden, sobald einer da ist.");
+   }
+
+   @Test
+   public void holenWeckt() {
+      Theke t = new Theke(1);
+      Ableger a = new Ableger(t, 2);
+      a.start();
+      Thread.sleep(50);
+      Abholer b = new Abholer(t, 1);
+      b.start();
+      a.join(500);
+      Assertions.assertEquals(2, a.getAbgelegt(), "Wer auf einen freien Platz wartet, muss geweckt werden, sobald einer frei wird.");
+   }
+
+   @Test
+   public void vierThreadsEinPlatz() {
+      Theke t = new Theke(1);
+      Ableger a = new Ableger(t, 40);
+      Ableger b = new Ableger(t, 40);
+      Abholer c = new Abholer(t, 40);
+      Abholer d = new Abholer(t, 40);
+      c.start();
+      d.start();
+      a.start();
+      b.start();
+      a.join(1500);
+      b.join(1500);
+      c.join(1500);
+      d.join(1500);
+      Assertions.assertEquals(80, c.getGeholt() + d.getGeholt(), "80 Teller werden gekocht, alle 80 müssen ausgegeben werden.");
+      Assertions.assertEquals(0, t.getAnzahl(), "Am Ende ist die Theke leer.");
+   }
+
+   // ---------- TODO 4 ----------
+   @Test
+   public void ausgabeHoltAlle() {
+      Theke t = gedeckt(5, 3);
+      Ausgabe lea = new Ausgabe("Lea", t, 3);
+      lea.start();
+      lea.join(500);
+      Assertions.assertEquals(0, t.getAnzahl(), "Lea soll alle 3 Teller holen.");
+   }
+
+   @Test
+   public void ausgabeHoltNichtZuViele() {
+      Theke t = gedeckt(5, 3);
+      Ausgabe lea = new Ausgabe("Lea", t, 2);
+      lea.start();
+      lea.join(500);
+      Assertions.assertEquals(1, t.getAnzahl(), "Lea soll nur 2 von 3 Tellern holen.");
+   }
+}
+
+// Hilfsklassen für die Tests, unabhängig von Koch und Ausgabe
+class Ableger extends Thread {
+   private Theke theke;
+   private int anzahl;
+   private int abgelegt = 0;
+   private int nebenarbeit = 0;
+
+   public Ableger(Theke theke, int anzahl) {
+      this.theke = theke;
+      this.anzahl = anzahl;
+   }
+
+   public void run() {
+      for (int i = 0; i < anzahl; i++) {
+         theke.ablegen("Teller " + i);
+         abgelegt++;
+         for (int j = 0; j < i % 5; j++) {
+            nebenarbeit++;
+         }
+      }
+   }
+
+   public int getAbgelegt() {
+      return abgelegt;
+   }
+}
+
+class Abholer extends Thread {
+   private Theke theke;
+   private int anzahl;
+   private int geholt = 0;
+   private int nebenarbeit = 0;
+   private boolean abgestuerzt = false;
+   private String zuletzt = "";
+
+   public Abholer(Theke theke, int anzahl) {
+      this.theke = theke;
+      this.anzahl = anzahl;
+   }
+
+   public void run() {
+      try {
+         for (int i = 0; i < anzahl; i++) {
+            zuletzt = theke.holen();
+            geholt++;
+            for (int j = 0; j < i % 7; j++) {
+               nebenarbeit++;
+            }
+         }
+      } catch (RuntimeException e) {
+         abgestuerzt = true;      // leere Liste: Es wurde geholt, obwohl nichts da war
+      }
+   }
+
+   public int getGeholt() {
+      return geholt;
+   }
+
+   public String getZuletzt() {
+      return zuletzt;
+   }
+
+   public boolean wartetNoch() {
+      return geholt == 0 && !abgestuerzt;
+   }
+}
+</script>
+</div>
+<!-- IDE-ENDE p44 -->
+                        <div class="coach2" data-coach2="i12-44-theke"></div>
+                    </div>
+                    <p>Besprecht danach zu zweit (ohne Schreibplatz): Stelle die Theke im Hauptprogramm auf 1 Platz und dann auf 100 Plätze. Was ändert sich an der Ausgabe, und was bleibt gleich?</p>
+                    <div class="lw lw-kurz" data-loesungsweg="">
+                        <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Mit einem Platz wechseln sich Ablegen und Holen fast streng ab, alle warten ständig aufeinander. Mit 100 Plätzen müssen die Köche nie warten. Alle Teller werden in beiden Fällen ausgegeben: Die Größe ändert die Geschwindigkeit, nicht die Richtigkeit.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-4-ausgabetheke.pdf">📝 Blatt 4.4 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="ausblick" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Ausblick<small>Wie geht es weiter?</small></h2></div>
+                <div class="phase-body">
+                    <p>Deine Fähigkeiten aus dieser Station:</p>
+                    <div data-abzeichen-wand="4.4"></div>
+                    <div class="weiter-grid">
+                        <div class="weiter-karte">
+                            <h4>⛔ 4.5 Nichts geht mehr</h4>
+                            <p>Alle warten brav. Aber was, wenn Sepp auf Max wartet und Max auf Sepp? Dann weckt niemand mehr irgendwen.</p>
+                            <a class="btn btn-primary btn-sm" href="4-5-verklemmung.html">Zu Station 4.5</a>
+                        </div>
+                        <div class="weiter-karte">
+                            <h4>🎪 Zum Stadtfest</h4>
+                            <p>Mit Lea an der Ausgabe schaffen deine Köche viel mehr Gerichte.</p>
+                            <a class="btn btn-primary btn-sm" href="stadtfest.html">Zum Spiel</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="4-3-monitor.html">← 4.3 Monitor</a>
+                <a class="btn btn-primary" href="4-5-verklemmung.html">Weiter: 4.5 Nichts geht mehr →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-4-4-ausgabetheke-lsg.pdf">Lösung Blatt 4.4 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2012-4-4%20Ausgabetheke.json" download>Lösung Java-Projekt (JSON)</a></p>
+                    <p><strong>Ablauf (ca. 90 min):</strong> Duell (10 min) → Merkkasten (10 min) → Regel-Werkstatt (15 min) → Warten und Wecken (10 min) → Sequenzdiagramm (10 min) → Java mit Coach (35 min). TODO 4 oder Aufgabe 3 eignen sich als Hausaufgabe.</p>
+                    <p><strong>Regel-Werkstatt:</strong> Jede Mission hat genau einen neuen Gedanken. Mission 1: warten und wecken gehören zusammen. Mission 2 (zwei an der Ausgabe): <code>if</code> versagt, <code>while</code> nicht. Mission 3 (vier Personen, ein Platz): „einen wecken“ führt in manchen Abläufen zum Stillstand, „alle wecken“ nie. Das Labor prüft alle erreichbaren Zustände, nicht nur Stichproben.</p>
+                    <p><strong>Java:</strong> Am Anfang stapeln sich 12 Teller auf einer Theke mit 3 Plätzen, denn niemand wartet und Lea tut noch nichts. Wer zuerst TODO 4 löst, erlebt stattdessen einen Absturz beim Holen von der leeren Liste. Die Tests benutzen <code>join(300)</code> mit Zeitgrenze und hängen deshalb auch bei vergessenem Wecken nicht. Bleibt das Hauptprogramm stehen, meldet der Coach nach etwa vier Sekunden, dass kein Thread mehr arbeitet. In echtem Java muss <code>wait()</code> in <code>try</code>/<code>catch</code> stehen (<code>InterruptedException</code>).</p>
+                    <p><strong>Semaphore</strong> sind im grundlegenden Niveau nicht verlangt. Zum Vergleich: Eine Theke mit drei Plätzen ließe sich auch mit zwei zählenden Semaphoren (freie und belegte Plätze) lösen.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>
