@@ -14,7 +14,7 @@
  *   { karte: 'id' }  Wahrheitskarte · { notiz: 'id' } · { kann: 'read' } · { buch: ['id'] } Bibliothek öffnet Einträge
  *   { titel, sub }  Titelkarte · { ende: 'a1' }  Aktende
  *   still: { do } · { wenn: 'flag' | '!flag' | fn, dann, sonst } · { zu: 'szene' } · { ort } · { leute: [ … ] } · { bild: { … } } · { ton }
- * do: { d: Pennys, crown, crowd, company, will (je 0–20), flag: 'x' | [ … ] }.   Textmarken: *kursiv*, [[Wort|Erklärung]], {name}
+ * do: { d: Pennys, crown, crowd, company, will (je 0–20), flag: 'x' | [ … ] }.   Textmarken: *kursiv*, [[Wort|Erklärung]], {name}, {pennies}
  *
  * Gespeichert wird am Anfang jeder Szene (snap). Eigene Texte und Notizen bleiben auch dann erhalten, wenn man eine Szene neu beginnt.
  */
@@ -40,7 +40,7 @@
             if (this.beiWert && Object.keys(aus).length) this.beiWert(aus);
         }
         gilt(w) { if (w === undefined) return true; if (typeof w === 'function') return !!w(this.s, this.m); return String(w).split('&').every(x => x[0] === '!' ? !this.s.flags[x.slice(1)] : !!this.s.flags[x]); }
-        text(t) { const x = typeof t === 'object' ? (t[this.s.herkunft] || t.any) : t; return String(x || '').replace(/\{name\}/g, this.s.name); }
+        text(t) { const x = typeof t === 'object' ? (t[this.s.herkunft] || t.any) : t; return String(x || '').replace(/\{name\}/g, this.s.name).replace(/\{pennies\}/g, this.s.d === 1 ? 'one penny' : this.s.d ? this.s.d + ' pennies' : 'no money'); }
         rein(liste) { if (liste && liste.length) this.q = liste.concat(this.q); }
         // nächster Schritt, den die Oberfläche zeigen muss
         weiter() {

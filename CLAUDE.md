@@ -610,12 +610,12 @@ auf `w-seminar-time.html#materials`)
 
 **Englisch 13 Shakespeare** (gA, 8–10 Std., Lektüre *A Midsummer Night's Dream*; Plan und Stand in `material/planung-shakespeare.md`):
 `englisch/13/shakespeare/shakespeare.html` (Übersicht, Leseweg durch den *Dream*, Lehrkräfte-Bereich) und `the-wooden-o.html` (Spiel im Stil
-eines Papiertheaters: Man kommt 1592 nach London, arbeitet am Rose und begleitet Will Shakespeare; fertig: Prolog, Akt 1 und Akt 3, Rest als
+eines Papiertheaters: Man kommt 1592 nach London, arbeitet am Rose und begleitet Will Shakespeare; fertig: Prolog und Akt 1 bis 3, Rest als
 „coming soon“ in `WO.AKTE`). Dateien: `wo-kern.js` (Erzähler, Spielstand, Schritt-Format im Kopf, in Node testbar), `wo-bild.js` (Canvas,
 Figuren `LEUTE`, Orte `ORTE`), `wo-spiele.js` (kleine Spiele, `WO.SPIELE`), `wo-app.js` (Oberfläche, Heft „My Tables“, Bibliothek, Druck
 „Quarto“), je Akt `akte/akt-<n>.js` (Handlung als Daten), `akte/texte-<n>.js` (Notizen, Wahrheitskarten, Bibliothek),
 `akte/orte-<n>.js` (neue Figuren und Orte, nutzt `WO.malen`) und `akte/spiele-<n>.js`; neue Dateien in `the-wooden-o.html` **und** in
-`pruefe-geschichte.mjs` eintragen. „Wortbühne“ (Akt 3): `WO.MALEN` ordnet Textstellen gemalte Teile zu (`{Wort|Teile|Kommentar}`). Speicher `localStorage
+`pruefe-geschichte.mjs` eintragen. „Wortbühne“ (Akt 3): `WO.MALEN` ordnet Textstellen gemalte Teile zu (`{Wort|Teile|Kommentar}`), `leinwand` (Akt 2) macht dasselbe mit einem Porträt (`WO.PORTRAET`). Speicher `localStorage
 'wo:…'`, `?open` öffnet alles. Regeln: erfundene Dialoge nie wie Originalzitate setzen (Originale nur über `q` mit Quelle, am Text geprüft);
 nach jedem Ereignis eine Karte documented/disputed/our invention; Bibliothek höchstens 120 Wörter je Eintrag und nie Pflicht; Fähigkeiten
 sind Fachwissen und echte Hürden. Nach Änderungen `node englisch/13/shakespeare/material/generator/pruefe-geschichte.mjs` (nur lokal:

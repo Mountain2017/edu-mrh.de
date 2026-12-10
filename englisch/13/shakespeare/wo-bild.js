@@ -79,6 +79,7 @@
             oval(c, s * 45 * bau, -115, 8.5, 9.5, haut, 2.2);
         });
         if (f.speer) { strich(c, [[53, -320], [53, 0]], TINTE, 8); strich(c, [[53, -318], [53, -2]], '#8a5a33', 4); pfad(c, [[53, -350], [44, -318], [62, -318]], '#c9d1d5'); }
+        if (f.stab) { strich(c, [[53, -262], [53, 0]], TINTE, 8); strich(c, [[53, -260], [53, -2]], '#fffdf5', 4.5); }
         if (f.schwert) { pfad(c, [[-47, -112], [-76, -232], [-70, -236], [-40, -116]], '#d7dee2', 2.2); strich(c, [[-58, -118], [-34, -126]], TINTE, 6); }
         // Wams
         pfad(c, [[-31 * bau, -206], [-34 * bau, -160, -25 * bau, -130], [0, -114, 25 * bau, -130], [34 * bau, -160, 31 * bau, -206], [0, -214, -31 * bau, -206]], f.wams);
@@ -341,7 +342,7 @@
         }
         mass() { const m = this.o && this.o.minB || 660; this.z = Math.min(1, this.vw / m); this.bw = this.vw / this.z; }
         ort(name) {
-            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = this.fahne = null; this.wort = this.wortAn = this.weg = null; this.buehne = []; this.blitz = 0;
+            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = this.fahne = null; this.wort = this.wortAn = this.weg = this.gesicht = null; this.buehne = []; this.blitz = 0;
             const m = Math.min(1.5, Math.max(1, this.f)); this.bilder = this.o.ebenen.map(e => [e.p, backe(e, this.o.breit, m)]); this.vorn = this.o.vorn ? backe(this.o.vorn, this.o.breit, m) : null;
             this.leute = []; this.mass(); this.cam = this.ziel = this.o.breit / 2; this.ein = 1; this.klemme(true);
         }
