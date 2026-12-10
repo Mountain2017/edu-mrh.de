@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4.2 Wettlauf um die Kasse: Race Condition und kritischer Abschnitt | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Nebenläufige Prozesse, Informatik 12: Race Condition, verlorene Änderung, Sequenzdiagramm und kritischer Abschnitt. Spiele selbst den Scheduler.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rekursive-datenstrukturen/datenstrukturen.css">
+    <link rel="stylesheet" href="../binaerbaeume/baeume.css">
+    <link rel="stylesheet" href="../../uml/uml.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <link rel="stylesheet" href="nebenlaeufigkeit.css">
+    <script defer src="../rekursive-datenstrukturen/datenstrukturen.js"></script>
+    <script defer src="nebenlaeufigkeit.js"></script>
+    <script defer src="../../uml/uml.js"></script>
+    <script defer src="ablauf.js"></script>
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🚚</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="nebenlaeufigkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 4.2</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#scheduler">🎛️ Du bist der Scheduler</a></li>
+            <li><a href="#race">📝 Race Condition</a></li>
+            <li><a href="#alle">🔬 Alle Abläufe</a></li>
+            <li><a href="#uml">📝 Sequenzdiagramme mit Threads</a></li>
+            <li><a href="#diagramm">✏️ Selbst zeichnen</a></li>
+            <li><a href="#kritisch">🚧 Kritischer Abschnitt</a></li>
+            <li><a href="#java">💻 In Java</a></li>
+            <li><a href="#klassen">🏛️ Klassendiagramm</a></li>
+            <li><a href="#ausblick">🚀 Wie geht es weiter?</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Nebenläufige Prozesse</div>
+            <ul class="sidebar-menu">
+                <li><a href="nebenlaeufigkeit.html">Übersicht und Fähigkeiten</a></li>
+                <li><a href="4-1-gleichzeitig.html">4.1 Gleichzeitig?</a></li>
+                <li><a href="4-2-wettlauf.html">4.2 Wettlauf um die Kasse</a></li>
+                <li><a href="4-3-monitor.html">4.3 Monitor</a></li>
+                <li><a href="stadtfest.html">🎪 Stadtfest (Spiel)</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rd-hero">
+                <h1 class="hero-title">4.2 Wettlauf um die Kasse</h1>
+                <p class="hero-subtitle">Nebenläufige Prozesse · Informatik 12 · 90 bis 120 Minuten</p>
+                <span class="rd-kompetenz">Du kannst: erklären, wie eine Race Condition entsteht, sie im Sequenzdiagramm zeigen und den kritischen Abschnitt eines Programms finden.</span>
+                <div class="rd-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Arbeitsblatt 4.2 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-4-2-wettlauf.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div data-karriere="4.2"></div>
+
+            <div class="bb-ticket">
+                <h3>Bestellung #4.2 · Wo ist das Geld?</h3>
+                <p>Seit Max mitarbeitet, geht im Foodtruck alles schneller. Aber abends stimmt die Kasse nicht: Es fehlt Geld. Sepp hat alles richtig eingetippt, Max auch, und das Programm der Kasse hat keinen Rechenfehler.</p>
+                <p><strong>Dein Auftrag:</strong> Finde heraus, wie Geld verschwinden kann, obwohl jeder alles richtig macht.</p>
+            </div>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#scheduler">🔍 Einstieg</a><a class="p-note" href="#race">📝 Festhalten</a><a class="p-investigate" href="#alle">🔬 Untersuchen</a><a class="p-note" href="#uml">📝 Festhalten</a><a class="p-modify" href="#diagramm">✏️ Üben</a><a class="p-note" href="#kritisch">🚧 Festhalten</a><a class="p-make" href="#java">💻 In Java</a><a class="p-idee" href="#klassen">🏛️ Wiederholen</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
+            </div>
+
+            <section id="scheduler" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🔍</span><h2>Einstieg<small>Aufgabe 1: Du bist der Scheduler</small></h2></div>
+                <div class="phase-body">
+                    <p>Kassieren besteht aus drei Schritten: ① Kassenstand lesen, ② Betrag dazurechnen, ③ neuen Stand schreiben. Den gelesenen und den neuen Wert merkt sich jeder Koch auf seinem eigenen Notizzettel (<code>alt</code> und <code>neu</code>). Nur die Kasse benutzen beide.</p>
+                    <p>Du bestimmst, wer den nächsten Schritt machen darf. Innerhalb eines Kochs bleibt die Reihenfolge ①②③ immer gleich.</p>
+                    <div data-scheduler></div>
+                    <p>Schaffst du Mission 1 bis 3, bearbeite Aufgabe 1 auf dem Blatt. Mission 4 und 5 kannst du auch später spielen.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp"><p>Gehe Zeile für Zeile durch. ② benutzt nur den eigenen Notizzettel: Max rechnet mit seinem <code>alt</code>, egal was inzwischen in der Kasse steht.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Beide lesen 20. Max schreibt 29, danach schreibt Sepp 26. Endstand <strong>26 €</strong> statt 35 €: Max’ 9 € sind verloren, weil Sepp mit dem veralteten Wert 20 gerechnet und Max’ Ergebnis überschrieben hat.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="race" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Race Condition</small></h2></div>
+                <div class="phase-body">
+                    <div class="konzept">
+                        <h4>Merke: Race Condition (Wettlaufsituation)</h4>
+                        <ul>
+                            <li>Mehrere Threads benutzen <strong>gemeinsame Daten</strong>, und mindestens einer <strong>verändert</strong> sie.</li>
+                            <li>Hängt das Ergebnis davon ab, <strong>in welcher Reihenfolge</strong> die Schritte der Threads ablaufen, heißt das <strong>Race Condition</strong>.</li>
+                            <li>Im Beispiel überschreibt ein Koch das Ergebnis des anderen. Das nennt man eine <strong>verlorene Änderung</strong> (engl. <em>lost update</em>).</li>
+                            <li>Jeder Thread für sich ist korrekt. Der Fehler steckt im <strong>Zusammenspiel</strong>.</li>
+                        </ul>
+                    </div>
+                    <p>So sieht eine verlorene Änderung im Sequenzdiagramm aus. Die Zeit läuft von oben nach unten. Achte darauf, dass beide denselben Wert 20 bekommen:</p>
+                    <div data-sequenz="SMMMSS"></div>
+                    <p class="bb-fuss">Warum die Pfeile verschiedene Spitzen haben, steht weiter unten bei <a href="#uml">Sequenzdiagramme mit Threads</a>.</p>
+                    <div class="stolper"><strong>Typischer Irrtum:</strong> „Dann schreibe ich alles in eine Zeile: <code>stand = stand + 6;</code>“ Das hilft nicht. Auch diese eine Zeile besteht für den Computer aus Lesen, Rechnen und Schreiben, und dazwischen kann ein anderer Thread drankommen.</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Merkkasten Race Condition</a></p>
+                </div>
+            </section>
+
+            <section id="alle" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🔬</span><h2>Untersuchen<small>Aufgabe 2: Wie oft geht es gut?</small></h2></div>
+                <div class="phase-body">
+                    <div data-alle></div>
+                    <ol class="aufgaben">
+                        <li>Welche beiden Reihenfolgen sind die richtigen? Was haben sie gemeinsam?</li>
+                        <li>In echten Programmen ist der Wechsel zwischen den drei Schritten viel seltener als in diesem Spiel. Warum macht das den Fehler nicht harmloser, sondern gemeiner?</li>
+                    </ol>
+                    <details class="denk"><summary>Zusatz für Mission 4: Warum ist der Endstand nie 1 €?</summary>
+                        <p>Jeder kassiert zweimal 1 €. Schau auf den allerletzten Schreibvorgang. Der Koch, der ihn macht, hat vorher schon einmal selbst geschrieben. Welchen Wert kann er beim zweiten Lesen also mindestens sehen?</p>
+                    </details>
+                    <div class="lw" data-loesungsweg="Aufgabe 2">
+                        <template data-stufe="Lösung" data-halten><p><strong>a)</strong> Sepp ①②③, dann Max ①②③, oder umgekehrt. In beiden Fällen ist einer ganz fertig, bevor der andere liest.</p><p><strong>b)</strong> Das Programm läuft beim Testen fast immer richtig. Der Fehler zeigt sich erst irgendwann im Betrieb und lässt sich dann kaum wiederholen. Tests allein können nicht beweisen, dass es keine Race Condition gibt.</p><p><strong>Zusatz:</strong> Nach seinem ersten Schreiben steht mindestens 1 € in der Kasse, und kein Koch schreibt je weniger als 1 €. Beim zweiten Lesen sieht er also mindestens 1 und schreibt mindestens 2.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="uml" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Sequenzdiagramme mit Threads: synchron und asynchron</small></h2></div>
+                <div class="phase-body">
+                    <p>Sequenzdiagramme kennst du aus <a href="../rekursive-datenstrukturen/1-3-listen.html#rekursion">Station 1.3</a>. Dort war jeder Aufruf synchron: Die Liste wartet auf den ersten Knoten, der erste auf den zweiten. Mit Threads kommt eine zweite Pfeilart dazu.</p>
+                    <div data-uml="threads"></div>
+                    <div class="konzept">
+                        <h4>Merke: Synchron und asynchron</h4>
+                        <ul>
+                            <li><strong>Synchroner Aufruf</strong> (durchgezogen, <strong>gefüllte</strong> Spitze): Der Aufrufer <strong>wartet</strong>, bis die Methode fertig ist. Jeder normale Methodenaufruf ist synchron, hier <code>getStand()</code>. Die <strong>Rückgabe</strong> ist gestrichelt.</li>
+                            <li><strong>Asynchroner Aufruf</strong> (durchgezogen, <strong>offene</strong> Spitze): Der Aufrufer arbeitet <strong>sofort weiter</strong>. In Java startet <code>start()</code> einen Thread, der nebenher <code>run()</code> ausführt. Eine Rückgabe gibt es nicht.</li>
+                            <li>Nebenläufigkeit erkennst du daran, dass <strong>mehrere Aktivierungsbalken nebeneinander</strong> laufen, ohne dass einer auf den anderen wartet.</li>
+                        </ul>
+                    </div>
+                    <div class="stolper"><strong>start() ist nicht run():</strong> Schreibst du <code>sepp.run()</code>, führt das Hauptprogramm die Methode selbst aus und wartet. Dann kassiert erst Sepp, danach Max, und nichts läuft nebenläufig.</div>
+                    <div class="bb-quiz">
+                        <div class="bb-frage" data-richtig="2">
+                            <p>Das Hauptprogramm ruft <code>sepp.start();</code> und danach <code>max.start();</code> auf. Wann wird <code>max</code> gestartet?</p>
+                            <div class="bb-optionen"><button>wenn sepp alle Gäste bedient hat</button><button>sofort, sepp arbeitet noch</button><button>wenn sepp auf die Kasse wartet</button></div>
+                            <p class="bb-erkl"><code>start()</code> ist asynchron: Das Hauptprogramm wartet nicht, bis <code>run()</code> fertig ist.</p>
+                        </div>
+                        <div class="bb-frage" data-richtig="1">
+                            <p>Welcher Pfeil gehört zu <code>int alt = kasse.getStand();</code>?</p>
+                            <div class="bb-optionen"><button>durchgezogen mit gefüllter Spitze</button><button>durchgezogen mit offener Spitze</button><button>gestrichelt mit offener Spitze</button></div>
+                            <p class="bb-erkl">Sepp braucht den Wert zum Weiterrechnen, er wartet also: synchron. Danach folgt die gestrichelte Rückgabe mit dem Wert.</p>
+                        </div>
+                    </div>
+                    <p>Alle Elemente zum Nachschlagen und einen Baukasten zum Üben findest du auf der Seite <a href="../../uml/uml.html#sequenz">UML und andere Diagramme</a>.</p>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Merkkasten Sequenzdiagramm</a></p>
+                </div>
+            </section>
+
+            <section id="diagramm" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">✏️</span><h2>Üben<small>Aufgabe 3: Ein Sequenzdiagramm zeichnen</small></h2></div>
+                <div class="phase-body">
+                    <p>Auf dem Blatt zeichnest du selbst: Diesmal kassiert Sepp 5 € und Max 7 €, in der Kasse sind am Anfang 40 €. <strong>Sepps 5 € sollen verloren gehen.</strong></p>
+                    <ul class="bb-schritte">
+                        <li><span class="nr">1</span><span>Das Hauptprogramm startet beide Köche mit <code>start()</code>. Welche Pfeilspitze brauchst du?</span></li>
+                        <li><span class="nr">2</span><span>Lege die Reihenfolge der sechs Schritte fest. Wer muss zuletzt schreiben?</span></li>
+                        <li><span class="nr">3</span><span>Zeichne <code>getStand()</code> und <code>setStand(…)</code> als synchrone Aufrufe, die Rückgaben gestrichelt. <code>setStand</code> liefert nichts zurück, dort darfst du die Rückgabe weglassen.</span></li>
+                        <li><span class="nr">4</span><span>Schreibe die Rechnung ② als Notiz neben den Balken. Sie ist kein Aufruf.</span></li>
+                    </ul>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Tipp"><p>Max muss zuletzt schreiben und schon gelesen haben, bevor Sepp schreibt.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Eine mögliche Lösung (Endstand 47 € statt 52 €). Andere Reihenfolgen sind auch richtig, solange beide 40 lesen und Max zuletzt schreibt.</p><div data-sequenz="MSSSMM" data-start="40" data-sepp="5" data-max="7"></div></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="kritisch" class="phase note">
+                <div class="phase-head"><span class="phase-icon">🚧</span><h2>Festhalten<small>Aufgabe 4: Der kritische Abschnitt</small></h2></div>
+                <div class="phase-body">
+                    <p>Wie verhindert man den Wettlauf? Man darf nicht alles verbieten, sonst arbeitet wieder nur einer. Finde heraus, welcher Teil wirklich geschützt werden muss.</p>
+                    <div data-abschnitt></div>
+                    <div class="konzept">
+                        <h4>Merke: Kritischer Abschnitt</h4>
+                        <ul>
+                            <li>Ein <strong>kritischer Abschnitt</strong> ist ein Programmteil, der gemeinsame Daten benutzt und nicht von einem anderen Thread gestört werden darf.</li>
+                            <li><strong>Wechselseitiger Ausschluss</strong> (engl. <em>mutual exclusion</em>): In einem kritischen Abschnitt darf immer nur <strong>ein</strong> Thread gleichzeitig sein. Alle anderen warten.</li>
+                            <li>Threads so aufeinander abzustimmen, heißt <strong>Synchronisation</strong>.</li>
+                            <li>Der Abschnitt soll <strong>so klein wie möglich</strong> sein. Ist er zu klein, bleibt der Fehler. Ist er zu groß, wartet jeder auf jeden.</li>
+                        </ul>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe 4">
+                        <template data-stufe="Lösung" data-halten><p>Geschützt werden müssen die Schritte ② bis ④, vom Lesen bis zum Schreiben. Auch das Rechnen in ③ gehört dazu: Es benutzt zwar nur den Notizzettel, aber während gerechnet wird, darf niemand den Kassenstand ändern. Begrüßen, Einpacken und Verabschieden brauchen die Kasse nicht.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Merkkasten und Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">💻</span><h2>In Java<small>Aufgabe 5: Passiert das wirklich?</small></h2></div>
+                <div class="phase-body">
+                    <p>Bisher hast du die Reihenfolge bestimmt. Jetzt übernimmt der Scheduler der Online-IDE. Beide Köche bedienen je 5000 Gäste, jeder Gast zahlt 1 €. Du musst nichts programmieren, nur ausführen und beobachten.</p>
+                    <ol class="aufgaben">
+                        <li>Suche in der Klasse <code>Koch</code> die Schritte ①②③. Sage voraus: Wie viel Geld ist am Ende in der Kasse?</li>
+                        <li>Starte das Programm dreimal und notiere die Ergebnisse.</li>
+                        <li>Ändere <code>gaeste</code> auf 10 und starte mehrmals. Was fällt dir auf? Ist der Fehler weg?</li>
+                        <li>Zusatz: Starte im Coach alle Tests. Warum bleibt genau einer rot?</li>
+                    </ol>
+                    <div class="ide-block">
+                        <div class="ide-kopf"><h3>Projekt: 12-4-2 Kasse</h3><a class="knopf-klein" href="Online-IDE/12-4-2%20Kasse.json" download>⬇️ Projekt als Datei</a></div>
+<!-- IDE-START p42 -->
+<div class="java-online" style="width:100%;height:560px" data-java-online="{ 'id': 'i12-42-kasse', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '12-4-2 Kasse.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Station 4.2: Passiert das wirklich? Zwei Köche, eine Kasse.
+
+int gaeste = 5000;        // so viele Gäste bedient jeder Koch, jeder Gast zahlt 1 €
+
+Kasse kasse = new Kasse();
+Koch sepp = new Koch(kasse, gaeste);
+Koch max = new Koch(kasse, gaeste);
+
+sepp.start();             // ab hier arbeiten beide nebenläufig
+max.start();
+
+sepp.join();              // warten, bis beide fertig sind
+max.join();
+
+int soll = 2 * gaeste;
+println("Soll:         " + soll + " €");
+println("In der Kasse: " + kasse.getStand() + " €");
+println("Es fehlen:    " + (soll - kasse.getStand()) + " €");
+</script>
+<script type="text/plain" title="Koch.java">
+/**
+ * Ein Koch ist ein eigener Thread: start() ruft run() auf und wartet nicht, bis run() fertig ist.
+ */
+public class Koch extends Thread {
+   private Kasse kasse;      // beide Köche haben einen Verweis auf dieselbe Kasse
+   private int gaeste;
+
+   public Koch(Kasse kasse, int gaeste) {
+      this.kasse = kasse;
+      this.gaeste = gaeste;
+   }
+
+   public void run() {
+      for (int i = 0; i < gaeste; i++) {
+         int alt = kasse.getStand();     // ① Kassenstand lesen
+         int neu = alt + 1;              // ② 1 € dazurechnen
+         kasse.setStand(neu);            // ③ neuen Stand schreiben
+      }
+   }
+}
+</script>
+<script type="text/plain" title="Kasse.java">
+/**
+ * Die gemeinsame Kasse des Foodtrucks.
+ */
+public class Kasse {
+   private int stand = 0;
+
+   public int getStand() {
+      return stand;
+   }
+
+   public void setStand(int stand) {
+      this.stand = stand;
+   }
+}
+</script>
+<script type="text/plain" title="KasseTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zur Kasse. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class KasseTest {
+
+   // lässt zwei Köche gleichzeitig kassieren und liefert den Kassenstand am Ende
+   private int zweiKoeche(int gaesteJeKoch) {
+      Kasse kasse = new Kasse();
+      Koch a = new Koch(kasse, gaesteJeKoch);
+      Koch b = new Koch(kasse, gaesteJeKoch);
+      a.start();
+      b.start();
+      a.join();
+      b.join();
+      return kasse.getStand();
+   }
+
+   @Test
+   public void einKoch() {
+      Kasse kasse = new Kasse();
+      Koch k = new Koch(kasse, 5000);
+      k.start();
+      k.join();
+      Assertions.assertEquals(5000, kasse.getStand(), "Ein Koch allein muss 5000 Euro einnehmen.");
+   }
+
+   @Test
+   public void zweiKoecheWenigeGaeste() {
+      Assertions.assertEquals(20, zweiKoeche(10), "2 mal 10 Gäste ergeben 20 Euro.");
+   }
+
+   @Test
+   public void zweiKoecheVieleGaeste() {
+      Assertions.assertEquals(10000, zweiKoeche(5000), "2 mal 5000 Gäste ergeben 10000 Euro.");
+   }
+}
+</script>
+</div>
+<!-- IDE-ENDE p42 -->
+                        <div class="coach2" data-coach2="i12-42-kasse"></div>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe 5">
+                        <template data-stufe="Lösung" data-halten><p><strong>b)</strong> Es fehlen meist mehrere Tausend Euro, und bei jedem Start ist es ein anderer Betrag.</p><p><strong>c)</strong> Mit 10 Gästen stimmt die Kasse praktisch immer. Der Fehler ist trotzdem noch da: Der erste Koch ist nur fertig, bevor der Scheduler überhaupt wechselt. Wer nur mit kleinen Zahlen testet, findet ihn nicht.</p><p><strong>d)</strong> Rot bleibt nur der Test mit zwei Köchen und vielen Gästen. Die beiden anderen lassen den Fehler nie auftreten. Grüne Tests beweisen also nicht, dass ein nebenläufiges Programm richtig ist. In 4.3 wird auch dieser Test grün.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Aufgabe 5</a></p>
+                </div>
+            </section>
+
+            <section id="klassen" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">🏛️</span><h2>Wiederholen<small>Aufgabe 6: Klassendiagramm mit Multiplizitäten</small></h2></div>
+                <div class="phase-body">
+                    <p>Den Fehler kann man dem Projekt schon im <strong>Klassendiagramm</strong> ansehen, wenn man die <strong>Multiplizitäten</strong> dazuschreibt. Sie geben an, wie viele Objekte zusammengehören können:</p>
+                    <div class="tab-scroll">
+                        <table class="rd-tab">
+                            <thead><tr><th>Angabe</th><th>Bedeutung</th><th>Beispiel</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>1</code></td><td>genau eines</td><td><code>daten</code> im Knoten</td></tr>
+                                <tr><td><code>0..1</code></td><td>keines oder eines (<code>null</code> möglich)</td><td><code>nachfolger</code> in 1.1</td></tr>
+                                <tr><td><code>*</code></td><td>beliebig viele, auch keines</td><td>Songs einer Playlist</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Die Angabe steht immer bei der Klasse, deren Objekte gezählt werden.</p>
+                    <ol class="aufgaben">
+                        <li>Vervollständige auf dem Blatt das Klassendiagramm zu <code>Thread</code>, <code>Koch</code> und <code>Kasse</code>: Beziehungen, Rollenname und Multiplizitäten an <strong>beiden</strong> Enden.</li>
+                        <li>An welcher Angabe erkennst du, dass eine Race Condition droht?</li>
+                    </ol>
+                    <div class="lw" data-loesungsweg="Aufgabe 6">
+                        <template data-stufe="Tipp"><p>Wie viele Kassen kennt ein Koch? Und wie viele Köche könnten im Hauptprogramm dieselbe Kasse bekommen?</p></template>
+                        <template data-stufe="Lösung" data-halten><div data-uml="projekt"></div><p>Der Stern beim Koch: Beliebig viele Köche benutzen <strong>dieselbe</strong> Kasse. Weil Köche Threads sind und den Stand verändern, sind das gemeinsame Daten mehrerer Threads. Bei zwei getrennten Kassen (Mission 5) stünde dort eine 1.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-2-wettlauf.pdf">📝 Blatt 4.2 · Aufgabe 6</a> Mehr dazu: <a href="../../uml/uml.html#multiplizitaet">Multiplizitäten</a></p>
+                </div>
+            </section>
+
+            <section id="ausblick" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Ausblick<small>Wie geht es weiter?</small></h2></div>
+                <div class="phase-body">
+                    <p>Deine Fähigkeiten aus dieser Station. Im <a href="stadtfest.html">Stadtfest</a> kannst du sie gleich ausprobieren:</p>
+                    <div data-abzeichen-wand="4.2"></div>
+                    <div class="weiter-grid">
+                        <div class="weiter-karte">
+                            <h4>🔒 4.3 Monitor</h4>
+                            <p>Du weißt jetzt, <em>welcher</em> Teil geschützt werden muss. In der nächsten Station baust du die Sperre, erst im Labor, dann in Java.</p>
+                            <a class="btn btn-primary btn-sm" href="4-3-monitor.html">Zu Station 4.3</a>
+                        </div>
+                        <div class="weiter-karte">
+                            <h4>🔁 Zum Wiederholen</h4>
+                            <p>Zwei Freunde bearbeiten dieselbe Datei auf einem USB-Stick, jeder mit einer eigenen Kopie. Erkläre daran die verlorene Änderung.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="4-1-gleichzeitig.html">← 4.1 Gleichzeitig?</a>
+                <a class="btn btn-primary" href="4-3-monitor.html">Weiter: 4.3 Monitor →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-4-2-wettlauf-lsg.pdf">Lösung Blatt 4.2 (PDF)</a></p>
+                    <p><strong>Ablauf (90 bis 120 min):</strong> Scheduler Mission 1 bis 3 und Aufgabe 1 (20 min) → Merkkasten (5 min) → alle Abläufe (10 min) → synchron und asynchron (10 min) → Diagramm zeichnen (15 min) → kritischer Abschnitt (15 min) → Java (15 min) → Klassendiagramm (10 min). Bei nur 90 Minuten eignen sich Aufgabe 3 oder Aufgabe 6 als Hausaufgabe. Mission 4 und 5 sind für Schnellere.</p><p><strong>Notation:</strong> wie in 1.3 (UML 2). <code>start()</code> ist in Java genau genommen ein kurzer synchroner Aufruf, der einen Thread anlegt. Wir zeichnen ihn asynchron, weil <code>run()</code> nebenher läuft. Das Rechnen in Schritt ② steht als Notiz, denn es ist kein Methodenaufruf.</p>
+                    <p><strong>Ohne Geräte als Einstieg:</strong> Zwei Freiwillige spielen Sepp und Max mit je einem Notizzettel, der Kassenstand steht an der Tafel. Die Klasse ruft, wer den nächsten Schritt machen darf.</p>
+                    <p><strong>Zahlen:</strong> 20 € + 6 € + 9 €: Von 20 Reihenfolgen liefern 2 den Wert 35, je 9 die Werte 29 und 26. Das sind Anzahlen, keine Wahrscheinlichkeiten. Mission 4: Endstände 2, 3 und 4. Markierung ②–④: 0 Fehler, 9 Takte; alles markiert: 12 Takte, also sequenziell.</p>
+                    <p><strong>Online-IDE:</strong> Anders als in echtem Java geht bei <code>stand++</code> dort nie etwas verloren, weil die IDE diese Anweisung am Stück ausführt. Deshalb stehen Lesen, Rechnen und Schreiben in drei Zeilen. Außerdem verlangt echtes Java um <code>join()</code> ein <code>try</code>/<code>catch</code>.</p>
+                    <p><strong>Java-Projekt:</strong> Hier gibt es nichts zu programmieren, deshalb keine Lösungsdatei. Der Test <code>zweiKoecheVieleGaeste</code> bleibt absichtlich rot, in 4.3 wird er grün.</p>
+                    <p><strong>Nächster Schritt:</strong> <code>getStand()</code> und <code>setStand()</code> einzeln zu schützen, würde nicht reichen. Das ist der Aufhänger für Station 4.3.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>

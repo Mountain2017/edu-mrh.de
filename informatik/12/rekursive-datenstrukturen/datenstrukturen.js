@@ -34,6 +34,13 @@
         return e;
     }
 
+    // Objekt mit Kopf und Rumpf, abgerundete Ecken (Klassen wären eckig)
+    function objekt(svg, x, y, b, hk, hr, kopf, rumpf) {
+        var r = 7;
+        el('path', { d: 'M' + x + ' ' + (y + hk) + ' V' + (y + r) + ' q0 ' + -r + ' ' + r + ' ' + -r + ' H' + (x + b - r) + ' q' + r + ' 0 ' + r + ' ' + r + ' V' + (y + hk) + ' z', 'class': kopf }, svg);
+        el('path', { d: 'M' + x + ' ' + (y + hk) + ' V' + (y + hk + hr - r) + ' q0 ' + r + ' ' + r + ' ' + r + ' H' + (x + b - r) + ' q' + r + ' 0 ' + r + ' ' + -r + ' V' + (y + hk) + ' z', 'class': rumpf }, svg);
+    }
+
     function name(z, id) { return id === null ? 'null' : z.knoten[id].name; }
 
     function neuerKnoten(z) {
@@ -213,9 +220,8 @@
         }
 
         // Warteschlangen-Objekt
-        el('rect', { x: 12, y: Y1 - 4, width: 118, height: 18, 'class': 'ws-kopf' }, svg);
+        objekt(svg, 12, Y1 - 4, 118, 18, 42, 'ws-kopf', 'ws-rumpf');
         el('text', { x: 71, y: Y1 + 5, 'class': 'klein' }, svg, 'ws : Warteschlange');
-        el('rect', { x: 12, y: Y1 + 14, width: 118, height: 42, 'class': 'ws-rumpf' }, svg);
         el('text', { x: 20, y: Y1 + 26, 'class': 'klein links mono' }, svg, 'anfang');
         el('text', { x: 20, y: Y1 + 45, 'class': 'klein links mono' }, svg, 'ende');
 
@@ -241,9 +247,8 @@
         Object.keys(z.knoten).map(Number).forEach(function (id) {
             var k = z.knoten[id], p = pos[id];
             var g = el('g', { 'class': (grau.indexOf(id) >= 0 ? 'verwaist' : '') + (k.next === id ? ' kaputt' : '') }, svg);
-            el('rect', { x: p.x, y: p.y, width: B, height: H_KOPF, 'class': 'kopf' }, g);
+            objekt(g, p.x, p.y, B, H_KOPF, H_RUMPF, 'kopf', 'rumpf');
             el('text', { x: p.x + B / 2, y: p.y + 9, 'class': 'klein' }, g, 'Knoten');
-            el('rect', { x: p.x, y: p.y + H_KOPF, width: B, height: H_RUMPF, 'class': 'rumpf' }, g);
             el('text', { x: p.x + B / 2, y: p.y + yMitte }, g, k.name);
             if (grau.indexOf(id) >= 0) el('text', { x: p.x + B / 2, y: p.y - 20, 'class': 'gc' }, svg, 'kein Verweis');
         });
@@ -1662,7 +1667,7 @@
                     return;
                 }
                 var y0 = id === 'k5' ? start + k5Zeile * zeilenH - 12 : kopfY;
-                el('rect', { x: xm - 43, y: y0, width: 86, height: 24, 'class': 'rw-kopf' + (id === 'ab' ? ' rw-kopf-ab' : '') + (id === 'null' ? ' rw-kopf-null' : '') }, seq);
+                el('rect', { x: xm - 43, y: y0, width: 86, height: 24, rx: 7, 'class': 'rw-kopf' + (id === 'ab' ? ' rw-kopf-ab' : '') + (id === 'null' ? ' rw-kopf-null' : '') }, seq);
                 el('text', { x: xm, y: y0 + 13, 'class': 'rw-klein' }, seq, titel(id));
                 el('line', { x1: xm, y1: y0 + 24, x2: xm, y2: hoehe - 4, 'class': 'rw-leben' }, seq);
             });

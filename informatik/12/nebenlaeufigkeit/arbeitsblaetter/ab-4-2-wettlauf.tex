@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+\begin{document}
+\abtitel{4.2}{Wettlauf um die Kasse}
+
+Seit Max mitarbeitet, fehlt abends Geld in der Kasse des Foodtrucks, obwohl beide richtig kassieren. \web{Station 4.2}
+
+\begin{aufgabe}[Du bist der Scheduler]{1}
+Kasse: 20\,€. Sepp kassiert 6\,€, Max 9\,€. Jeder führt diese drei Schritte aus:\par\vspace{0.5mm}
+\nr{1} \code{alt = kasse.getStand();}\hfill\nr{2} \code{neu = alt + betrag;}\hfill\nr{3} \code{kasse.setStand(neu);}\hspace*{1cm}\par\vspace{0.5mm}
+Trage nach jedem Schritt die geänderten Werte und den Kassenstand ein.\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|l|X|X|X|X|X|}\hline
+Schritt & \multicolumn{2}{c|}{Sepps Notizzettel} & \multicolumn{2}{c|}{Max' Notizzettel} & Kasse \\
+ & \code{alt} & \code{neu} & \code{alt} & \code{neu} & \code{stand} \\\hline
+Anfang & -- & -- & -- & -- & 20 \\\hline
+\schreibzeile Sepp \nr{1} & \lsgtext{20} & & & & \lsgtext{20} \\\hline
+\schreibzeile Max \nr{1} & & & \lsgtext{20} & & \lsgtext{20} \\\hline
+\schreibzeile Max \nr{2} & & & & \lsgtext{29} & \lsgtext{20} \\\hline
+\schreibzeile Max \nr{3} & & & & & \lsgtext{29} \\\hline
+\schreibzeile Sepp \nr{2} & & \lsgtext{26} & & & \lsgtext{29} \\\hline
+\schreibzeile Sepp \nr{3} & & & & & \lsgtext{26} \\\hline
+\end{tabularx}}\par\vspace{1mm}
+\begin{lueckentext}
+Richtig wären \lsg[2.25cm]{35\,€}. Verloren ist das Geld von \lsg[2.25cm]{Max}, weil\lsgrest{Sepp noch mit dem}
+\lsgrest{alten Stand 20 gerechnet und Max' Ergebnis 29 überschrieben hat.}
+\end{lueckentext}
+\end{aufgabe}
+
+\begin{merke}[Merke: Race Condition]
+\begin{lueckentext}
+Mehrere Threads benutzen \lsg[5.25cm]{gemeinsame Daten} und mindestens einer \lsg[5.25cm]{verändert} sie. Hängt das Ergebnis von der \lsg[5.25cm]{Reihenfolge} der Schritte ab, heißt das \textbf{Race Condition}. Überschreibt ein Thread das Ergebnis eines anderen, ist das eine \lsg[5.25cm]{verlorene Änderung}. Jeder Thread für sich ist korrekt, der Fehler steckt im \lsg[5.25cm]{Zusammenspiel}.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Wie oft geht es gut?]{2}
+\begin{lueckentext}
+\textbf{a)} Für die sechs Schritte gibt es \lsg[2.25cm]{20} Reihenfolgen, richtig sind \lsg[2.25cm]{2}. Das sind die, bei denen\lsgrest{einer ganz fertig ist, bevor der andere liest.}
+\end{lueckentext}
+\textbf{b)} In echten Programmen wird viel seltener mitten im Kassieren gewechselt. Warum ist der Fehler dadurch gemeiner?
+\lsglinien{2}{Beim Testen läuft fast immer alles richtig. Der Fehler tritt erst später auf und lässt sich kaum wiederholen.}
+\end{aufgabe}
+
+\begin{merke}[Merke: Sequenzdiagramme mit Threads]
+\begin{lueckentext}
+\tikz[baseline=-0.6ex]\draw[aufruf] (0,0) -- (1.5,0);\ \ \lsg[3.6cm]{synchron}: Der Aufrufer \lsg[5.25cm]{wartet auf die Antwort}, hier \code{getStand()}.\par
+\tikz[baseline=-0.6ex]\draw[asynchron] (0,0) -- (1.5,0);\ \ \lsg[3.6cm]{asynchron}: Der Aufrufer \lsg[5.25cm]{arbeitet sofort weiter}, hier \code{start()}.
+\end{lueckentext}
+\end{merke}
+
+\newpage
+\begin{aufgabe}[Sequenzdiagramm]{3}
+Kasse: 40\,€. Sepp kassiert 5\,€, Max 7\,€. Das Hauptprogramm startet beide. Zeichne einen Ablauf, bei dem \textbf{Sepps 5\,€ verloren gehen}. Achte auf die Pfeilspitzen. Endstand: \lsg[2.25cm]{47\,€}\par\vspace{1mm}
+\noindent\makebox[\linewidth]{\begin{tikzpicture}
+\draw[karo] (0,0) grid[step=5mm] (17,-7.5);
+\foreach \x/\t in {2/Hauptprogramm,6.5/sepp : Koch,11/kasse : Kasse,15/max : Koch}{\draw[fill=white,line width=0.6pt,rounded corners=3pt] (\x-1.35,-0.1) rectangle (\x+1.35,-0.7); \node[font=\small] at (\x,-0.4) {\t}; \draw[densely dashed,line width=0.6pt] (\x,-0.7) -- (\x,-7.4);}
+\draw[fill=gray!15] (1.9,-0.9) rectangle (2.1,-7.25);
+\ifloesung
+\begin{scope}[red!75!black,font=\footnotesize,every node/.style={text=red!75!black,inner sep=1.2pt,fill=white}]
+  \draw[fill=white] (6.4,-1.2) rectangle (6.6,-5.6);
+  \draw[fill=white] (14.9,-1.8) rectangle (15.1,-7.15);
+  \foreach \a/\b in {2.35/3.15,3.35/4.15,5.35/5.65,6.75/7.05}{\draw[fill=white] (10.9,-\a) rectangle (11.1,-\b);}
+  \draw[asynchron] (2.1,-1.3) -- node[above] {start()} (6.4,-1.3);
+  \draw[asynchron] (2.1,-1.9) -- node[above,pos=0.17] {start()} (14.9,-1.9);
+  \draw[aufruf] (14.9,-2.5) -- node[above] {\nr{1} getStand()} (11.1,-2.5);
+  \draw[rueckgabe] (11.1,-3.05) -- node[above] {40} (14.9,-3.05);
+  \draw[aufruf] (6.6,-3.5) -- node[above] {\nr{1} getStand()} (10.9,-3.5);
+  \draw[rueckgabe] (10.9,-4.05) -- node[above] {40} (6.6,-4.05);
+  \node[draw,anchor=west,inner sep=2pt] at (6.8,-4.65) {\nr{2} neu = 40 + 5 = 45};
+  \draw[aufruf] (6.6,-5.5) -- node[above] {\nr{3} setStand(45)} (10.9,-5.5);
+  \node[draw,anchor=east,inner sep=2pt] at (14.7,-6.05) {\nr{2} neu = 40 + 7 = 47};
+  \draw[aufruf] (14.9,-6.9) -- node[above] {\nr{3} setStand(47)} (11.1,-6.9);
+\end{scope}
+\fi
+\end{tikzpicture}}
+\end{aufgabe}
+
+\begin{merke}[Merke: Kritischer Abschnitt]
+\begin{lueckentext}
+Ein \lsg[5.25cm]{kritischer Abschnitt} ist ein Programmteil, der gemeinsame Daten benutzt und nicht \lsg[5.25cm]{gestört} werden darf. \textbf{Wechselseitiger Ausschluss}: Dort darf immer nur \lsg[5.25cm]{ein Thread} sein, alle anderen \lsg[5.25cm]{warten}. Threads so abzustimmen, heißt \lsg[5.25cm]{Synchronisation}.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Wo darf niemand dazwischenkommen?]{4}
+\begin{minipage}[t]{0.43\linewidth}
+\vspace{0pt}Rahme den kritischen Abschnitt ein.\par\vspace{1mm}
+\begin{tikzpicture}[every node/.style={anchor=west,font=\small\ttfamily,inner sep=0pt}]
+\foreach \t [count=\i] in {begruesse(gast);,alt = kasse.getStand();,neu = alt + betrag;,kasse.setStand(neu);,packeEin(burger);,verabschiede(gast);}{\node at (0.2,-0.5*\i) {\nr{\i}\ \ \t};}
+\path (0,-0.15) rectangle (6.4,-3.3);
+\ifloesung\draw[red!75!black,very thick,rounded corners=2pt] (0,-0.75) rectangle (6.2,-2.27);\fi
+\end{tikzpicture}
+\end{minipage}\hfill\begin{minipage}[t]{0.55\linewidth}
+\vspace{0pt}\begin{lueckentext}
+Abschnitt zu klein:\lsgrest{Der Fehler bleibt.}
+Abschnitt zu groß:\lsgrest{Der andere wartet unnötig,}
+\lsgrest{im Extremfall läuft alles sequenziell.}
+\end{lueckentext}
+\end{minipage}
+\end{aufgabe}
+
+\begin{aufgabe}[Passiert das wirklich? Je Koch 5000 Gäste zu 1\,€, Soll: 10\,000\,€]{5}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|l|X|X|X|X|}\hline
+ & Vorhersage & 1. Start & 2. Start & 3. Start \\\hline
+\schreibzeile in der Kasse & \lsgtext{?} & \lsgtext{z.\,B. 7200\,€} & \lsgtext{z.\,B. 7957\,€} & \lsgtext{z.\,B. 7866\,€} \\\hline
+\end{tabularx}}\par\vspace{1mm}
+\begin{lueckentext}
+Mit nur 10 Gästen:\lsgrest{stimmt die Kasse (20\,€), der Fehler ist aber noch da.}
+\end{lueckentext}
+\end{aufgabe}
+
+\begin{aufgabe}[Klassendiagramm: Ergänze Beziehungen, Rollenname und beide Multiplizitäten.]{6}
+\begin{minipage}[c]{0.66\linewidth}
+\begin{tikzpicture}[font=\scriptsize]
+\node[klasse,rectangle split parts=2,anchor=north west,text width=1.5cm] (T) at (0,0) {\centering\textbf{Thread}\nodepart{second}+ start()\\+ run()};
+\node[klasse,anchor=north west,text width=2.1cm] (K) at (2.9,0) {\centering\textbf{Koch}\nodepart{second}- kasse: Kasse\\- gaeste: int\nodepart{third}+ run()};
+\node[klasse,anchor=north west,text width=3.1cm] (S) at (7.6,0) {\centering\textbf{Kasse}\nodepart{second}- stand: int\nodepart{third}+ getStand(): int\\+ setStand(stand: int)};
+\begin{scope}[lsgbild]
+  \draw[erbt] (K.west |- 0,-0.65) -- (T.east |- 0,-0.65);
+  \draw[assoziation] (K.east |- 0,-0.65) -- node[above,pos=0.15] {*} node[above,pos=0.5] {kasse} node[above,pos=0.87] {1} (S.west |- 0,-0.65);
+\end{scope}
+\end{tikzpicture}
+\end{minipage}\hfill\begin{minipage}[c]{0.32\linewidth}
+\begin{lueckentext}
+Gefahr, weil\lsgrest{beliebig viele (*)}
+\lsgrest{Threads an einer Kasse.}
+\end{lueckentext}
+\end{minipage}
+\end{aufgabe}
+\end{document}

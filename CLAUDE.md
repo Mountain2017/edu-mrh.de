@@ -115,7 +115,17 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   der IDE. In der Einbettung `'jsonFilename': '<jg>-<kap>-<nr> <Name>.json'`
   setzen, damit „Workspace in Datei speichern“ denselben Namen liefert. Wird
   Code in der Seite geändert, auch die JSON-Dateien anpassen.
-- **Coach** (dynamische Hinweise aus Fehlerliste und Testergebnissen):
+- **Jedes Java-Projekt** (Vorgabe der Lehrkraft) hat: (1) **Tests** (`@Test`-Klasse, `readOnly`, je TODO eigene Testmethoden, die
+  möglichst ohne die anderen TODOs funktionieren, damit man vorspringen und mehrere TODOs auf einmal lösen kann), (2) Ausgangsstand
+  **und** Lösung als JSON-Datei, beide zum **Download** auf der Seite (Ausgangsstand bei der IDE, Lösung im Lehrkräfte-Bereich und
+  auf der Übersicht), (3) einen **Coach**, der TODO für TODO führt. Ausnahme Lösung: Projekte, in denen nichts zu programmieren ist.
+- **Coach, Fassung 2** (für alle neuen Projekte; gemeinsam in `informatik/coach/ide-coach.js` + `coach.css`, Doku im Kopf; Regeln je
+  Thema in einer eigenen Datei `window.COACH_REGELN[id]`, Vorbild `12/nebenlaeufigkeit/coach-regeln.js`): Reiter je TODO, erwartete
+  Teile „im Code“ (live) und „Test“, ein wichtigster Hinweis in Stufen (Klammerstruktur → Compilerfehler → typischer Denkfehler →
+  Test → nächster Schritt), „Zeile zeigen“. Für jedes TODO typische Fehlvorstellungen als `muster` anlegen; Codebeispiele in Hilfen
+  nur aus anderen Zusammenhängen, nie die Lösung. Vor dem Veröffentlichen Ausgangsstand, Lösung und typische Fehler in der echten
+  IDE durchspielen. Die älteren Kopien (`*/ide-coach.js`) bleiben für ihre Projekte in Betrieb.
+- **Coach, ältere Fassung** (dynamische Hinweise aus Fehlerliste und Testergebnissen):
   Einbettung mit `'enableFileAccess': true, 'enableRunExitStatusAccess': true`,
   darunter `<div class="coach" data-coach="<IDE-id>"></div>` und
   `ide-coach.js` im Themenordner; Regeln je IDE-id in `REGELN`. Tests als
@@ -131,7 +141,11 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   meldet „Interner Fehler … null“. **Endlose Rekursion** wirft keinen `StackOverflowError`, sondern
   läuft weiter, bis der Tab abstürzt (~3 GB nach 30 s): Projekte mit Rekursions-Experimenten bekommen
   in den Coach-Regeln `stapelGrenze` (Wächter in `12/rekursive-datenstrukturen/ide-coach.js`, liest die
-  Aufruftiefe aus internen IDE-Feldern und stoppt mit roter Meldung).
+  Aufruftiefe aus internen IDE-Feldern und stoppt mit roter Meldung). **Threads**: `wert++` ist unteilbar und verliert nie
+  etwas (Race Conditions brauchen Lesen, Rechnen, Schreiben als drei Anweisungen und viele Durchläufe); ein Deadlock hängt
+  ohne Meldung; `getState()` zeigt an `synchronized` Wartende als `runnable`. Die IDE wechselt Threads im **festen Takt**:
+  Laufen zwei gleichförmige Schleifen, kann eine Race Condition nie auftreten. Test-Threads deshalb mit ungleich langer Nebenarbeit
+  (`i % 7`) versehen und nachmessen, dass der Test ohne Schutz wirklich rot ist.
 
 ## Arbeitsblätter
 
@@ -182,6 +196,12 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
     `\lsgtext{…}` für Tabellenzellen, `\lsgkarte`/`\lsgobjekt` für Klassen-
     und Objektkarten). Schrittnummern ①②③ mit `\nr{1}` (auch im Listing über
     `escapeinside`).
+  - **UML-Notation** (überall gleich, Nachschlageseite `informatik/uml/uml.html`): Assoziation offene Spitze (Stil
+    `assoziation`, nicht `zeiger`) mit Rollenname und **Multiplizität** am Ziel (`1`, `0..1`, `*`; im Lehrplan „Kardinalität“);
+    erbt/implementiert leeres Dreieck, implementiert gestrichelt; synchroner Aufruf gefüllte Spitze (`aufruf`), asynchroner
+    offene Spitze (`asynchron`, z. B. `start()`), Rückgabe und «create» gestrichelt; Rechnungen als Notiz, nicht als Pfeil.
+    **Objekte haben abgerundete Ecken** (Objektdiagramm und Köpfe im Sequenzdiagramm), **Klassen eckige**. Struktogramm-Wiederholungen:
+    „wiederhole 5 mal“, „für i = 1 bis 5“, „solange …“.
   - **Syntaxdiagramme**: Terminale rund, Nichtterminale **eckig** (Stil `nt`
     mit `sharp corners`, sonst erben Knoten auf einer `\draw[…,rounded corners]`-
     Linie die runden Ecken).
@@ -371,6 +391,10 @@ gemeinsamen Designs ist also die Root-Datei; `cache-regeln.yml` ergänzt in den 
 Dateien, damit Design-Änderungen sofort ankommen).
 
 **Informatik** (`informatik/informatik.html`)
+- Alle Jahrgangsstufen: `uml/uml.html` (UML und andere Diagramme zum Nachschlagen: Klassendiagramm, Multiplizitäten,
+  Objekt-, Sequenz-, Zustandsdiagramm, Struktogramm; Sequenz-Baukasten, Multiplizitäten-Trainer, Spickzettel
+  `uml/arbeitsblaetter/uml-spickzettel.pdf`). **Neue UML-Diagramme auf Webseiten mit `uml/uml.js`** zeichnen
+  (`UML.sequenz`, `UML.klassen`, fertige Bilder `data-uml`, Doku im Kopf) statt eigener SVGs, dazu `uml/uml.css`
 - 9: `9/online-ide-intro.html`
 - 10 Datenbanken: `10/datenbanken/` (redundanzen_datenmodellierung, join,
   mehrere_tabellen, uebung)
@@ -427,7 +451,20 @@ Dateien, damit Design-Änderungen sofort ankommen).
   `?offen` öffnet alle Räume. Lösungswörter nur als Zeichencodes im Code, nie im Klartext auf die Seite; Höhlen im
   Finale umnummeriert, damit die Buchstaben nach Nummer das Wort nicht verraten. Alte `index.html` und
   `Protocol_DFS_MicroSteps.html` leiten weiter
-- 12 sonst: `12/nebenlaeufigkeit/`
+- 12 Nebenläufige Prozesse (neues Format, → AB, Kapitel 4, gA ca. 9 Std., **im Aufbau**: 4.1 bis 4.3 fertig,
+  4.4 Erzeuger-Verbraucher, 4.5 Verklemmung folgen; Stand und Plan in `12/nebenlaeufigkeit/material/planung-nebenlaeufigkeit.md`):
+  `12/nebenlaeufigkeit/nebenlaeufigkeit.html` (Übersicht, Abzeichen) mit 4.1 Gleichzeitig? (Spiel Rushhour, Zeitstreifen,
+  Task/Thread; Bestzeiten 41/25/16 s), 4.2 Wettlauf um die Kasse (Scheduler-Missionen, alle Abläufe, synchrone/asynchrone Aufrufe im
+  Sequenzdiagramm, kritischer Abschnitt, Klassendiagramm mit Multiplizitäten; Projekt
+  `12-4-2 Kasse` nur zum Ausführen), 4.3 Monitor (Labor „Sperre setzen“, Fassungen A–D, Projekt `12-4-3 Monitor`).
+  **Spielrahmen:** Jede Station vergibt Fähigkeiten (`npAbzeichen`, Liste `ABZEICHEN` in `nebenlaeufigkeit.js`), die im Spiel
+  `stadtfest.html`/`stadtfest.js` genau das passende Problem lösen (Level-Leiste `data-karriere` auf jeder Seite). Neue Station =
+  neue Fähigkeiten + neuer Festtag; Ziele mit `Stadtfest.bot()` so abstimmen, dass der Tag erst mit ihnen schaffbar ist. Kontext durchgehend Foodtruck mit Sepp und Max, eine gemeinsame Kasse (Task = Truck, Thread = Koch).
+  `nebenlaeufigkeit.js` (Basis `window.NP`, Spiele 4.1, Abzeichen `localStorage 'npAbzeichen'`), `ablauf.js` (Ablauf-Labor:
+  `window.Ablauf` zählt alle Reihenfolgen eines Modells, Sperren über `nimmt`/`gibt`; Sequenzdiagramme über `uml/uml.js`), Stil
+  `nebenlaeufigkeit.css` auf `datenstrukturen.css` + `../binaerbaeume/baeume.css`. **IDE-Code nur im Generator ändern:**
+  `12/nebenlaeufigkeit/material/generator/gen_ide.py` (nur lokal, im Repo-Root aufrufen). `index.html`, `index1/2.html` und die
+  MultiKara-Dateien sind der Altbestand und werden abgelöst, wenn 4.3–4.5 stehen
 - 13 Formale Sprachen (neues Format, → AB): `13/formale-sprachen/`
   (1.1 Syntax und Semantik, 1.2 Formale Sprachen, 1.3 Syntaxdiagramme, 1.4 EBNF,
   1.5 Endliche Automaten mit Java-Projekt `Online-IDE/13-1-5 Automat.json` + Coach (Übergangstabelle),

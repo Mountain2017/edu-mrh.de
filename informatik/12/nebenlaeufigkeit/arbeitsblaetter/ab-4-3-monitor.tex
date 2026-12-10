@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+\input{ab-vorlage}
+\begin{document}
+\abtitel{4.3}{Der Monitor}
+
+Die Kasse bekommt ein Schloss. Sperren heißt: den Schlüssel nehmen. Wer keinen bekommt, muss warten. \web{Station 4.3}
+
+\begin{aufgabe}[Labor: Sperre setzen]{1}
+\begin{minipage}[t]{0.4\linewidth}
+\vspace{0pt}\textbf{a)} Markiere, wo gesperrt (S) und wo freigegeben (F) werden muss.\par\vspace{1mm}
+\begin{tikzpicture}[every node/.style={anchor=west,font=\small\ttfamily,inner sep=0pt}]
+\foreach \t [count=\i] in {begruesse(gast);,alt = kasse.getStand();,neu = alt + betrag;,kasse.setStand(neu);,packeEin(burger);,verabschiede(gast);}{\node at (0.2,-0.55*\i) {\nr{\i}\ \ \t};}
+\path (0,-0.15) rectangle (6.6,-3.6);
+\ifloesung\draw[red!75!black,very thick] (0,-0.83) -- (6.1,-0.83) (0,-2.47) -- (6.1,-2.47);
+\node[red!75!black,font=\bfseries] at (6.2,-0.83) {S}; \node[red!75!black,font=\bfseries] at (6.2,-2.47) {F};\fi
+\end{tikzpicture}
+\end{minipage}\hfill\begin{minipage}[t]{0.57\linewidth}
+\vspace{0pt}\textbf{b)} Was passiert bei diesen Fehlern?\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|p{2.6cm}|X|}\hline
+Fehler & Folge \\\hline
+Nur einer sperrt. & \schreibzeile\lsgtext{Der andere geht trotzdem hinein,}\newline\schreibzeile\lsgtext{es verschwindet Geld.} \\\hline
+Jeder hat einen eigenen Schlüssel. & \schreibzeile\lsgtext{Keiner wartet auf den anderen,}\newline\schreibzeile\lsgtext{es verschwindet Geld.} \\\hline
+Nicht freigegeben. & \schreibzeile\lsgtext{Der andere wartet für immer.} \\\hline
+\end{tabularx}}
+\end{minipage}
+\end{aufgabe}
+
+\begin{merke}[Merke: Monitor]
+\begin{lueckentext}
+Ein \textbf{Monitor} ist ein Objekt, das seine gemeinsamen Daten selbst schützt: In seinen geschützten Methoden kann immer nur \lsg[5.25cm]{ein Thread} gleichzeitig sein. Zu jedem Objekt gehört genau \lsg[5.25cm]{eine Sperre}. Wer die Methode betritt, nimmt sie. Am Ende der Methode wird sie \lsg[5.25cm]{automatisch} freigegeben. Alle anderen \lsg[5.25cm]{warten} so lange. In Java schützt man eine Methode mit dem Wort \lsg[5.25cm]{synchronized}. Die Attribute sind \lsg[5.25cm]{private}, damit niemand am Monitor vorbei an die Daten kommt.
+\end{lueckentext}
+\end{merke}
+
+\begin{aufgabe}[Welche Fassung schützt die Kasse wirklich?]{2}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|p{6.1cm}|c|c|X|}\hline
+\code{synchronized} steht \dots & schützt & nicht & weil \dots \\\hline
+A: bei \code{getStand} und \code{setStand} in \code{Kasse} & \kreuz{0} & \kreuz{1} & \schreibzeile\lsgtext{dazwischen ist die Kasse frei} \\\hline
+B: bei \code{kassieren} in \code{Kasse} & \kreuz{1} & \kreuz{0} & \schreibzeile\lsgtext{alle drei Schritte, ein Schlüssel} \\\hline
+C: bei \code{run} in \code{Koch} & \kreuz{0} & \kreuz{1} & \schreibzeile\lsgtext{jeder Koch sperrt nur sich selbst} \\\hline
+D: \code{synchronized (kasse) \{\dots\}} in \code{Koch} & \kreuz{1} & \kreuz{0} & \schreibzeile\lsgtext{gesperrt wird die gemeinsame Kasse} \\\hline
+\end{tabularx}}
+\end{aufgabe}
+
+\newpage
+\begin{aufgabe}[Warten im Sequenzdiagramm]{3}
+Max ruft \code{kassieren(7)} auf. Kurz danach ruft Sepp \code{kassieren(5)} auf, während Max noch in der Methode ist. Ergänze Aufrufe, Rückgaben und die Balken der Kasse.\par\vspace{1mm}
+\noindent\makebox[\linewidth]{\begin{tikzpicture}
+\draw[karo] (0,0) grid[step=5mm] (17,-5.5);
+\foreach \x/\t in {3/sepp : Koch,8.5/kasse : Kasse,14/max : Koch}{\draw[fill=white,line width=0.6pt,rounded corners=3pt] (\x-1.4,-0.1) rectangle (\x+1.4,-0.7); \node[font=\small] at (\x,-0.4) {\t}; \draw[densely dashed,line width=0.6pt] (\x,-0.7) -- (\x,-5.4);}
+\draw[fill=gray!15] (2.9,-0.9) rectangle (3.1,-5.2); \draw[fill=gray!15] (13.9,-0.9) rectangle (14.1,-5.2);
+\ifloesung
+\begin{scope}[red!75!black,font=\footnotesize,every node/.style={text=red!75!black,inner sep=1.2pt,fill=white}]
+  \draw[fill=white] (8.4,-1.25) rectangle (8.6,-3.1); \draw[fill=white] (8.4,-3.55) rectangle (8.6,-4.7);
+  \draw[aufruf] (13.9,-1.35) -- node[above] {kassieren(7)} (8.6,-1.35);
+  \node[draw,anchor=west,inner sep=2pt] at (8.8,-1.85) {\nr{1} \nr{2} \nr{3}};
+  \draw[aufruf] (3.1,-2.3) -- node[above] {kassieren(5)} (8.4,-2.3);
+  \node[draw,anchor=west,inner sep=2pt] at (3.3,-2.75) {Sepp wartet};
+  \draw[rueckgabe] (8.6,-3.0) -- (13.9,-3.0);
+  \node[draw,anchor=east,inner sep=2pt] at (8.2,-3.9) {\nr{1} \nr{2} \nr{3}};
+  \draw[rueckgabe] (8.4,-4.6) -- (3.1,-4.6);
+\end{scope}
+\fi
+\end{tikzpicture}}\par\vspace{1mm}
+\begin{lueckentext}
+Den wechselseitigen Ausschluss erkennt man daran, dass die Kasse nie\lsgrest{zwei Balken gleichzeitig hat.}
+\end{lueckentext}
+\end{aufgabe}
+
+\begin{aufgabe}[Die sichere Kasse in Java, TODO 1 und 3]{4}
+\textbf{a)} Ergänze erst im Projekt, dann hier. Das Attribut heißt \code{stand}.
+\begin{javaluecke}
+public §\lsg[3.9cm]{synchronized}§ void kassieren(int betrag) {
+   §\lsg[6.75cm]{int alt = stand;}§       // §\nr{1}§ lesen
+   §\lsg[6.75cm]{int neu = alt + betrag;}§       // §\nr{2}§ rechnen
+   §\lsg[6.75cm]{stand = neu;}§       // §\nr{3}§ schreiben
+}
+\end{javaluecke}
+\textbf{b)} Warum gibt es in \code{Kasse} kein \code{setStand} mehr?
+\lsglinien{1}{Sonst könnte jeder am Schutz vorbei den Stand überschreiben.}
+\end{aufgabe}
+
+\begin{aufgabe}[Erst prüfen, dann handeln, TODO 4]{5}
+In der Kasse sind 50\,€. Sepp und Max wollen gleichzeitig je 40\,€ auszahlen, \code{auszahlen} ist noch \textbf{nicht} geschützt.\par\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{|l|X|X|}\hline
+Schritt & Sepp & Max \\\hline
+1. prüfen: sind 40\,€ da? & \schreibzeile\lsgtext{ja, 50 € sind da} & \lsgtext{ja, 50 € sind da} \\\hline
+2. Was passiert danach? & \schreibzeile\lsgtext{zahlt 40 € aus} & \lsgtext{zahlt auch 40 € aus} \\\hline
+\end{tabularx}}\par\vspace{1mm}
+\begin{lueckentext}
+Ausgezahlt werden \lsg[2.25cm]{80\,€}, obwohl nur \lsg[2.25cm]{50\,€} da waren. Deshalb\lsgrest{müssen Prüfen}
+\lsgrest{und Abziehen zusammen in einem geschützten Abschnitt liegen.}
+\end{lueckentext}
+\end{aufgabe}
+\end{document}

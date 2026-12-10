@@ -1,0 +1,325 @@
+/*
+ * IDE-Coach, Fassung 2 – führt TODO für TODO durch ein eingebettetes Online-IDE-Projekt
+ *
+ *   <div class="coach2" data-coach2="i12-43-monitor"></div>
+ *   Skripte: zuerst die Regeln des Themas (window.COACH_REGELN[id] = {…}), dann diese Datei; Stil coach.css.
+ *   Einbettung der IDE mit 'enableFileAccess': true, 'enableRunExitStatusAccess': true.
+ *
+ * Was er tut
+ *   - zeigt je TODO die erwarteten Teile: „im Code“ (sofort beim Tippen) und „Tests“ (nach dem Testlauf)
+ *   - springt von selbst zum ersten offenen TODO; über die Reiter kann man jederzeit vor- und zurückspringen
+ *     (alle Tests laufen immer zusammen, auch mehrere TODOs auf einmal werden also erkannt)
+ *   - gibt EINEN wichtigsten Hinweis in Stufen, nach Vorrang: Klammerstruktur, Compilerfehler, typische
+ *     Denkfehler (muster), fehlgeschlagener Test, nächster Schritt; „Zeile zeigen“ springt im Editor dorthin
+ *   - verrät keine Lösung zu den Aufgaben; Codebeispiele stammen aus einem anderen Zusammenhang
+ *
+ * Regeln je Projekt
+ *   { titel, testdatei, klassen: ['Kasse.java', …] (Dateien für die Strukturprüfung, Standard: alle mit einer Klasse),
+ *     schritte: [{ nr: '1', titel, ziel, zusatz: true,
+ *                  code:  [{ t: 'Text', ok: c => true|false }],      c = Kontext, siehe kontext()
+ *                  tests: [['methodenname', 'Text', c => 'Hinweis' | ['Stufe 1', 'Stufe 2', { code: '…' }]]],
+ *                  erledigt: c => bool,                              statt tests (z. B. „dreimal gestartet“)
+ *                  hilfen: ['Stufe 1', 'Stufe 2', { code: '…' }] }], wenn nichts anderes zutrifft
+ *     muster: [{ schritt: '3', wenn: c => false | true | { datei, zeile }, titel, hilfen: […] }],
+ *     fehler: [{ muster: RegExp, text: (m, f, c) => … }],            vor den allgemeinen Übersetzungen
+ *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist' }
+ *
+ * Ereignisse: 'coach-schritt' (detail { id, nr }) je geschafftem TODO, 'coach-gruen' (detail = id), wenn alle Pflicht-TODOs fertig sind.
+ * Alles läuft im Browser, nichts wird gespeichert oder übertragen.
+ */
+(function () {
+    'use strict';
+
+    // ---------- Helfer ----------
+    function h(tag, attrs, kinder) {
+        const e = document.createElement(tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'text') e.textContent = v; else if (k === 'cls') e.className = v; else e.setAttribute(k, v); });
+        (kinder || []).forEach(k => { if (k) e.append(k); });
+        return e;
+    }
+    function knopf(text, cls, tun) { const b = h('button', { type: 'button', cls, text }); b.addEventListener('click', tun); return b; }
+
+    // Kommentare und Texte durch Leerzeichen ersetzen, Zeilen bleiben erhalten
+    function rein(code) {
+        return (code || '').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'/g, m => m.replace(/[^\n]/g, ' '));
+    }
+    const zeileVon = (code, pos) => code.slice(0, pos).split('\n').length;
+
+    // =====================================================================
+    //  Strukturprüfung: Klammern, Methoden außerhalb der Klasse oder ineinander
+    // =====================================================================
+    function struktur(code) {
+        const c = rein(code), funde = [], stapel = [], zeilen = c.split('\n');
+        const einzug = n => (/^ */.exec(zeilen[n - 1].replace(/\t/g, '   ')) || [''])[0].length;
+        let anfang = 0, klasse = null, verdacht = null;      // verdacht: Block, dessen } weniger eingerückt ist als er selbst
+        const art = kopf => {
+            let m;
+            if ((m = /\b(?:class|interface|enum)\s+(\w+)/.exec(kopf))) return { art: 'klasse', name: m[1] };
+            if (/\bnew\s+\w+\s*\([^)]*\)\s*$/.test(kopf)) return { art: 'klasse', name: '' };
+            if ((m = /(?:^|\s)(\w+)\s*\([^()]*\)\s*$/.exec(kopf)) && !/^(if|for|while|switch|catch|synchronized)$/.test(m[1]) && !/->\s*$/.test(kopf)) return { art: 'methode', name: m[1] };
+            return { art: 'block', name: '' };
+        };
+        for (let i = 0; i < c.length; i++) {
+            const z = c[i];
+            if (z === ';') anfang = i + 1;
+            else if (z === '{') {
+                const b = Object.assign(art(c.slice(anfang, i)), { zeile: zeileVon(c, i) }), oben = stapel[stapel.length - 1];
+                if (b.art === 'klasse' && !stapel.length) klasse = klasse || b;
+                if (b.art === 'methode') {
+                    if (!oben && klasse && klasse.ende) funde.push({ typ: 'ausserhalb', methode: b.name, zeile: b.zeile, klasse: klasse.name, ende: klasse.ende });
+                    else if (oben && oben.art !== 'klasse') {
+                        const aussen = stapel.slice().reverse().find(x => x.art === 'methode');
+                        if (aussen) funde.push({ typ: 'verschachtelt', methode: b.name, zeile: b.zeile, aussen: aussen.name, aussenZeile: aussen.zeile });
+                    }
+                }
+                stapel.push(b); anfang = i + 1;
+            } else if (z === '}') {
+                const b = stapel.pop();
+                if (!b) funde.push({ typ: 'zuviel', zeile: zeileVon(c, i) });
+                else {
+                    const n = zeileVon(c, i);
+                    if (b === klasse) klasse.ende = n;
+                    if (!verdacht && /^\s*}/.test(zeilen[n - 1]) && einzug(n) < einzug(b.zeile)) verdacht = b;
+                }
+                anfang = i + 1;
+            }
+        }
+        if (stapel.length) { const b = verdacht || stapel[stapel.length - 1]; funde.push({ typ: 'offen', zeile: b.zeile, was: b.art === 'klasse' ? 'die Klasse ' + b.name : b.art === 'methode' ? 'die Methode ' + b.name : 'der Block' }); }
+        return funde;
+    }
+    function strukturHinweis(datei, f) {
+        const klammer = ['Tipp: Setze den Cursor in der IDE direkt hinter eine Klammer. Das Gegenstück wird dann hervorgehoben.', 'Jede geöffnete Klammer { braucht genau eine schließende }. In einer Klasse ist die Reihenfolge immer: Klasse auf, Methode auf, Methode zu, nächste Methode auf, Methode zu, Klasse zu.'];
+        if (f.typ === 'ausserhalb') return { art: 'fehler', datei, zeile: f.ende, titel: 'Die Methode ' + f.methode + ' steht außerhalb der Klasse ' + f.klasse,
+            hilfen: ['Die geschweifte Klammer in Zeile ' + f.ende + ' schließt die Klasse ' + f.klasse + ' schon. Die Methode ' + f.methode + ' beginnt aber erst in Zeile ' + f.zeile + '. Sie gehört davor.',
+                'Darum kennt die Methode auch die Attribute nicht: Meldungen wie „Der Bezeichner … ist nicht definiert“ sind hier nur Folgefehler. Entferne die Klammer in Zeile ' + f.ende + ', wenn sie zu viel ist, oder schiebe sie ganz ans Ende der Datei.', klammer[0]] };
+        if (f.typ === 'verschachtelt') return { art: 'fehler', datei, zeile: f.zeile, titel: 'Die Methode ' + f.methode + ' steckt in der Methode ' + f.aussen,
+            hilfen: ['In Zeile ' + f.zeile + ' beginnt ' + f.methode + ', aber ' + f.aussen + ' (ab Zeile ' + f.aussenZeile + ') ist noch nicht zu Ende. Vor Zeile ' + f.zeile + ' fehlt eine schließende Klammer }.',
+                'In Java darf eine Methode nicht in einer anderen stehen. Prüfe in ' + f.aussen + ', ob jedes if, jede Schleife und die Methode selbst wieder geschlossen werden.', klammer[0]] };
+        if (f.typ === 'zuviel') return { art: 'fehler', datei, zeile: f.zeile, titel: 'Eine schließende Klammer } zu viel', hilfen: ['Zu der Klammer in Zeile ' + f.zeile + ' gibt es keine öffnende. Vielleicht wurde weiter oben schon eine zu viel gesetzt.'].concat(klammer) };
+        return { art: 'fehler', datei, zeile: f.zeile, titel: 'Es fehlt eine schließende Klammer }', hilfen: ['In Zeile ' + f.zeile + ' wird ' + f.was + ' geöffnet, aber nie geschlossen.'].concat(klammer) };
+    }
+
+    // =====================================================================
+    //  Übersetzung der Compilermeldungen (Wortlaut der Online-IDE, geprüft 2026-12-10)
+    // =====================================================================
+    const NICHT = 'ist an dieser Stelle nicht definiert';
+    const ALLGEMEIN = [
+        { muster: /Strichpunkt hier einfügen|Erwartet wird ein Strichpunkt/, text: (m, f) => ['Am Ende von Zeile ' + f.zeile + ' fehlt ein Semikolon ;', 'Jede Anweisung endet mit einem Semikolon. Ausnahme: Nach einem Methodenkopf oder nach if (…) folgt stattdessen {.'] },
+        { muster: /nicht abstrakt, daher ist ein Strichpunkt/, text: () => ['Nach den runden Klammern im Methodenkopf steht ein Semikolon zu viel.', 'Auf den Methodenkopf folgt direkt der Rumpf in geschweiften Klammern.', { code: 'public void oeffnen() {      // kein ; vor der Klammer\n   offen = true;\n}' }] },
+        { muster: /Erwartet wird ein Bezeichner.*Gefunden wurde: (\S+)/, text: m => ['An dieser Stelle müsste ein Name stehen, Java findet aber „' + m[1] + '“. Meist stimmt die Reihenfolge der Wörter nicht, oder davor ist etwas falsch geschrieben.'] },
+        { muster: /fehlt der Rückgabedatentyp/, text: () => ['Im Methodenkopf fehlt der Rückgabetyp, oder die Reihenfolge der Wörter stimmt nicht.', 'Die Reihenfolge ist: public, dann (falls nötig) synchronized, dann der Rückgabetyp, dann der Name.', { code: 'public synchronized void klingeln() {\n   …\n}' }] },
+        { muster: /Der Datentyp (\w+) ist hier nicht definiert/, text: m => /^synchr/i.test(m[1]) ? ['„' + m[1] + '“ ist kein Java-Wort. Vergleiche die Schreibweise genau: synchronized, mit z und am Ende -ed.'] : /^(Int|Boolean|Double|string)$/.test(m[1]) ? ['Groß- und Kleinschreibung! Einfache Datentypen schreibt man klein (int, boolean, double), String groß.'] : ['Eine Klasse „' + m[1] + '“ gibt es hier nicht. Tippfehler? Groß- und Kleinschreibung zählen.'] },
+        { muster: new RegExp('Der Bezeichner (\\w+) ' + NICHT), text: (m, f, c) => {
+            const aehnlich = c.aehnlich(m[1], f.datei);
+            return [aehnlich ? '„' + m[1] + '“ kennt Java hier nicht. Meintest du „' + aehnlich + '“?' : '„' + m[1] + '“ ist hier unbekannt.', 'Eine Variable gilt nur in dem Block { }, in dem sie deklariert ist. Parameter stehen in den runden Klammern des Methodenkopfs, Attribute ganz oben in der Klasse.']; } },
+        { muster: /muss einen Wert vom Typ (\w+) zurückliefern/, text: m => ['Die Methode verspricht im Kopf einen Wert vom Typ ' + m[1] + ', aber auf mindestens einem Weg kommt sie ohne return ans Ende.', 'Gehe alle Wege durch: Was passiert, wenn die Bedingung im if nicht stimmt? Auch dort muss ein return stehen.', { code: 'public boolean istVoll() {\n   if (anzahl == 10) {\n      return true;\n   }\n   return false;      // der Weg, wenn das if nicht zutrifft\n}' }] },
+        { muster: /erwartet keinen Rückgabewert/, text: () => ['Im Kopf steht void, die Methode gibt also nichts zurück. Entferne den Wert hinter return oder ändere den Rückgabetyp, wenn die Aufgabe einen Wert verlangt.'] },
+        { muster: /Vergleichsoperator == benutzen/, text: () => ['Ein einfaches = speichert einen Wert. Zum Vergleichen brauchst du == (gleich), >= (mindestens) oder < (kleiner).'] },
+        { muster: /boolescher Wert erwartet/, text: () => ['In den runden Klammern von if und while muss etwas stehen, das wahr oder falsch ist, zum Beispiel ein Vergleich mit >= oder ==.'] },
+        { muster: /Hier ist keine Methodendeklaration möglich/, text: () => ['Hier beginnt eine Methode, obwohl die vorige noch nicht geschlossen ist. Darüber fehlt vermutlich eine }.'] },
+        { muster: /Mit dem Token \} kann der Compiler nichts anfangen|Gefunden wurde: program end/, text: () => ['Die geschweiften Klammern gehen nicht auf. Zähle: Jede { braucht genau eine }.'] },
+        { muster: /weitere Methode mit der Signatur (.*) in Zeile (\d+)/, text: m => ['Diese Methode gibt es in der Klasse schon (Zeile ' + m[2] + '). Hast du den Platzhalter stehen lassen und darunter eine zweite geschrieben? Es darf nur eine geben.'] },
+        { muster: /Es konnte keine passende Methode/, text: () => ['Eine Methode mit diesem Namen und diesen Parametern gibt es nicht.', 'Drei Dinge prüfen: Ist der Name genau gleich geschrieben? Stimmen Anzahl und Typ der Werte in den Klammern? Steht vor dem Punkt das richtige Objekt?'] },
+        { muster: /hat den Datentyp void und kann daher/, text: () => ['Die Methode rechts gibt nichts zurück (void). Du kannst ihr Ergebnis also nicht speichern. Rufe sie einfach auf, ohne links etwas zuzuweisen.'] },
+        { muster: /hat den Datentyp (\w+) und kann daher der Variablen auf der linken Seite \(Datentyp (\w+)\)/, text: m => ['Rechts steht ein Wert vom Typ ' + m[1] + ', links eine Variable vom Typ ' + m[2] + '. Das passt nicht zusammen.'] }
+    ];
+
+    // =====================================================================
+    //  Coach
+    // =====================================================================
+    function Coach(box) {
+        const id = box.dataset.coach2, R = (window.COACH_REGELN || {})[id];
+        if (!R) { box.textContent = 'Zu diesem Projekt gibt es noch keine Regeln.'; return; }
+        let ide = null, ideDiv = null, dateien = {}, fehler = [], lauf = null, tests = null, testStand = null, gewaehlt = null, startZeit = null, lange = false, stufe = 0, hinweisKey = '';
+        const gelaufen = {}, gemeldet = {};
+
+        // ---------- Aufbau ----------
+        const chip = h('span', { cls: 'c2-chip', text: 'warte auf die IDE …' }), chipT = h('span', { cls: 'c2-chip', text: 'Tests: noch nicht gestartet' });
+        const bStart = knopf('▶ Programm starten', 'c2-knopf', () => loese('interpreter.start')), bTests = knopf('✓ Alle Tests starten', 'c2-knopf haupt', () => loese('interpreter.startTests'));
+        const reiter = h('div', { cls: 'c2-reiter', role: 'group', 'aria-label': 'TODOs' }), karte = h('div', { cls: 'c2-karte' }), rat = h('div', { cls: 'c2-rat', role: 'status' });
+        box.append(h('div', { cls: 'c2-kopf' }, [h('strong', { text: '🧭 Coach: ' + R.titel }), chip, chipT]), h('div', { cls: 'c2-knoepfe' }, [bStart, bTests]), reiter, karte, rat,
+            h('p', { cls: 'c2-fuss', text: 'Der Coach liest deinen Code nur hier im Browser. Er kann sich irren. Im Zweifel gilt, was die IDE meldet.' }));
+        const hatTests = R.schritte.some(s => s.tests);
+        if (!hatTests) { chipT.hidden = true; bTests.hidden = true; }
+
+        // ---------- Verbindung zur IDE ----------
+        const intern = () => { try { return ide.ide; } catch (e) { return null; } };
+        function loese(a) { try { const am = intern().getActionManager(); if (a === 'interpreter.start' && !am.isActive(a)) return; am.trigger(a); } catch (e) { /* IDE noch nicht bereit */ } }
+        document.querySelectorAll('.java-online').forEach(d => { if (new RegExp("'id'\\s*:\\s*'" + id + "'").test(d.dataset.javaOnline || '')) ideDiv = d; });
+        let versuche = 0;
+        const warte = setInterval(() => {
+            const a = window.online_ide_access && window.online_ide_access.getIDE(id);
+            if (a) { clearInterval(warte); verbinde(a); } else if (++versuche > 240) { clearInterval(warte); chip.textContent = 'IDE nicht erreichbar'; }
+        }, 500);
+        function verbinde(a) {
+            ide = a;
+            try { a.registerOnRunExitListener(nachLauf); } catch (e) { /* nicht freigegeben */ }
+            try { intern().getInterpreter().eventManager.on('start', () => { startZeit = Date.now(); lange = false; }); } catch (e) { /* andere Fassung */ }
+            lies();
+            setInterval(() => { lies(); if (startZeit && !lange && Date.now() - startZeit > 8000) { lange = true; werte(); } }, 900);
+        }
+        let erst = true, timer = null;
+        function lies() {
+            const neu = {};
+            try { ide.getFiles().forEach(f => { neu[f.getName()] = f.getText(); }); } catch (e) { return; }
+            const anders = JSON.stringify(neu) !== JSON.stringify(dateien);
+            dateien = neu;
+            if (anders || erst) { erst = false; clearTimeout(timer); timer = setTimeout(() => { fehler = liesFehler(); werte(); }, 900); return; }   // Compiler arbeitet verzögert
+            const f = liesFehler();
+            if (JSON.stringify(f) !== JSON.stringify(fehler)) { fehler = f; werte(); }
+        }
+        function liesFehler() {
+            const tab = ideDiv && ideDiv.querySelector('.jo_errorsTab'), liste = [];
+            let datei = '';
+            if (tab) tab.querySelectorAll('.jo_error-filename, .jo_error-line').forEach(e => {
+                if (e.classList.contains('jo_error-filename')) { datei = e.textContent.replace(/ /g, ' ').trim(); return; }
+                const t = e.querySelector('.jo_error-text'), text = (t || e).textContent.trim(), zc = e.querySelectorAll('.jo_linecolumn');
+                if (!/^Fehler/.test(text)) return;
+                liste.push({ datei, zeile: zc[0] ? +zc[0].textContent : 0, text: text.replace(/^Fehler:\s*/, '') });
+            });
+            return liste;
+        }
+        function nachLauf(r) {
+            startZeit = null; lange = false;
+            lauf = { output: r.output || '', exception: null, testlauf: false };
+            if (r.exception) lauf.exception = { text: r.exception.message || String(r.exception), datei: r.exception.file && r.exception.file.name, zeile: r.exception.range && r.exception.range.startLineNumber };
+            const tp = r.testProgress;
+            if (tp && tp.passed + tp.failed > 0) {
+                tests = {}; lauf.testlauf = true; testStand = JSON.stringify(dateien);
+                (function gehe(k) { if (!k) return; if (k.methodIdentifier && k.passed + k.failed > 0) tests[k.methodIdentifier] = k.failed === 0; (k.children || []).forEach(gehe); })(tp);
+            }
+            if (R.nachLauf) R.nachLauf(kontext(), lauf);
+            werte();
+        }
+        function zeige(datei, zeile) {
+            try {
+                const w = intern(), f = ide.getFiles().find(x => x.getName() === datei);
+                if (f && w.setFileActive) w.setFileActive(f.file);
+                setTimeout(() => {
+                    const ed = w.getMonacoEditor(), n = ed.getModel().getLineContent(zeile).length + 1;
+                    ed.revealLineInCenter(zeile); ed.setSelection({ startLineNumber: zeile, startColumn: 1, endLineNumber: zeile, endColumn: n }); ed.focus();
+                }, 120);
+                ideDiv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            } catch (e) { /* andere Fassung der IDE */ }
+        }
+
+        // ---------- Kontext für die Regeln ----------
+        function kontext() {
+            return {
+                datei: n => dateien[n] || '', code: n => rein(dateien[n]), tests: tests || {}, lauf, gelaufen, lange,
+                // Rumpf bzw. Kopf einer Methode, z. B. c.rumpf('Kasse.java', 'kassieren')
+                rumpf(n, name) {
+                    const c = rein(dateien[n]), m = new RegExp('\\b' + name + '\\s*\\([^()]*\\)\\s*\\{').exec(c);
+                    if (!m) return '';
+                    let t = 1, j = m.index + m[0].length;
+                    const a = j;
+                    for (; j < c.length && t; j++) { if (c[j] === '{') t++; else if (c[j] === '}') t--; }
+                    return c.slice(a, j - 1);
+                },
+                kopf(n, name) { const m = new RegExp('[^;{}]*\\b' + name + '\\s*\\([^()]*\\)\\s*\\{').exec(rein(dateien[n])); return m ? m[0] : ''; },
+                zeile(n, re) { const c = rein(dateien[n]), m = re.exec(c); return m ? zeileVon(c, m.index + (m[0].match(/^\s*/) || [''])[0].length) : 0; },
+                aehnlich(w, n) {
+                    const alle = [...new Set(rein(dateien[n]).match(/[A-Za-z_]\w*/g) || [])].filter(x => x !== w && Math.abs(x.length - w.length) <= 2 && w.length > 2);
+                    const abstand = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let v = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, v + (a[i - 1].toLowerCase() === b[j - 1].toLowerCase() ? 0 : 1)); v = t; } } return d[b.length]; };
+                    return alle.map(x => [abstand(w, x), x]).filter(x => x[0] <= (w.length > 5 ? 2 : 1)).sort((a, b) => a[0] - b[0]).map(x => x[1])[0] || null;
+                }
+            };
+        }
+        const pruefe = (f, c) => { try { return f(c); } catch (e) { return false; } };
+        // Stand eines TODOs: { fertig, ok, gesamt, teile: [{ t, ok: true|false|null, alt }] }
+        function stand(s, c) {
+            const alt = tests && testStand !== JSON.stringify(dateien);
+            const teile = (s.code || []).map(x => ({ t: x.t, ok: !!pruefe(x.ok, c), art: 'code' }))
+                .concat((s.tests || []).map(x => ({ t: x[1], ok: tests && x[0] in tests ? tests[x[0]] : null, alt, art: 'test', name: x[0] })));
+            if (s.erledigt) teile.push({ t: typeof s.ziel2 === 'function' ? s.ziel2(c) : (s.ziel2 || 'erledigt'), ok: !!pruefe(s.erledigt, c), art: 'lauf' });
+            return { teile, ok: teile.filter(x => x.ok === true).length, gesamt: teile.length, fertig: teile.length > 0 && teile.every(x => x.ok === true) };
+        }
+
+        // ---------- Der wichtigste Hinweis ----------
+        function hinweise(s, st, c) {
+            const liste = [];
+            Object.keys(dateien).filter(n => n !== R.testdatei && /\b(class|interface)\s+\w+/.test(rein(dateien[n]).slice(0, 4000))).forEach(n => {
+                const f = struktur(dateien[n]);
+                if (f.length && fehler.length) liste.push(strukturHinweis(n, f[0]));
+            });
+            fehler.forEach(f => {
+                if (f.datei === R.testdatei && fehler.some(x => x.datei !== R.testdatei)) return;
+                let stufen = null;
+                (R.fehler || []).concat(ALLGEMEIN).some(x => { const m = x.muster.exec(f.text); if (m) stufen = x.text(m, f, c); return !!stufen; });      // erste passende Regel, Projektregeln zuerst
+                liste.push({ art: 'fehler', datei: f.datei, zeile: f.zeile, titel: f.datei + ', Zeile ' + f.zeile + ': ' + f.text,
+                    hilfen: ['Fahre in der IDE mit der Maus über die rot unterringelte Stelle in Zeile ' + f.zeile + '. Dort steht die Meldung, manchmal mit einem Vorschlag zur Reparatur.'].concat(stufen || ['Lies Zeile ' + f.zeile + ' Zeichen für Zeichen und auch die Zeile darüber. Oft liegt der Fehler dort.']), folge: true });
+            });
+            if (liste.length) return liste;
+            if (lange) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
+            if (lauf && lauf.exception) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
+            (R.muster || []).filter(m => !m.schritt || m.schritt === s.nr).forEach(m => {
+                const t = pruefe(m.wenn, c);
+                if (t) liste.push({ art: m.art || 'tipp', titel: m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile });
+            });
+            if (liste.length) return liste;
+            const rot = st.teile.find(x => x.art === 'test' && x.ok === false && !x.alt);
+            if (rot) {
+                const t = s.tests.find(x => x[0] === rot.name), e = t[2] && t[2](c);
+                liste.push({ art: 'tipp', titel: 'Noch nicht erfüllt: ' + rot.t, hilfen: [].concat(e || s.hilfen || []) });
+            } else if (st.fertig) liste.push({ art: 'gut', titel: 'TODO ' + s.nr + ' ist fertig.', hilfen: [s.lob || 'Alles, was hier erwartet wird, klappt.'] });
+            else if (!s.code && st.teile.some(x => x.ok === null)) liste.push({ art: 'info', titel: 'Jetzt testen', hilfen: ['Klicke oben auf „Alle Tests starten“.'] });
+            else if (st.teile.filter(x => x.art === 'code').every(x => x.ok) && st.teile.some(x => x.art === 'test' && (x.ok === null || x.alt))) liste.push({ art: 'info', titel: 'Sieht gut aus. Jetzt testen!', hilfen: ['Im Code ist alles da, was man sehen kann. Ob es auch richtig rechnet, zeigen die Tests: „Alle Tests starten“.'] });
+            else liste.push({ art: 'info', titel: s.zusatz ? 'Zusatzaufgabe' : 'Als Nächstes: ' + s.titel, hilfen: s.hilfen || ['Lies den Kommentar beim TODO im Code.'] });
+            return liste;
+        }
+
+        // ---------- Anzeige ----------
+        function werte() {
+            const c = kontext(), alle = R.schritte.map(s => stand(s, c)), pflicht = R.schritte.map((s, i) => [s, alle[i]]).filter(x => !x[0].zusatz);
+            chip.textContent = fehler.length ? '✗ ' + fehler.length + (fehler.length === 1 ? ' Fehler' : ' Fehler') + ' im Code' : '✓ kompiliert';
+            chip.className = 'c2-chip ' + (fehler.length ? 'schlecht' : 'gut');
+            bTests.disabled = bStart.disabled = fehler.length > 0;
+            if (tests) {
+                const n = Object.keys(tests), ok = n.filter(k => tests[k]).length, alt = testStand !== JSON.stringify(dateien);
+                chipT.textContent = alt ? 'Code geändert: neu testen' : 'Tests: ' + ok + ' von ' + n.length + ' bestanden';
+                chipT.className = 'c2-chip ' + (alt ? '' : ok === n.length ? 'gut' : 'mittel');
+            }
+            R.schritte.forEach((s, i) => { if (alle[i].fertig && !gemeldet[s.nr]) { gemeldet[s.nr] = true; if (gewaehlt === s.nr) gewaehlt = null; window.dispatchEvent(new CustomEvent('coach-schritt', { detail: { id, nr: s.nr } })); } });
+            if (pflicht.every(x => x[1].fertig) && !gemeldet.alle) { gemeldet.alle = true; window.dispatchEvent(new CustomEvent('coach-gruen', { detail: id })); }
+
+            const offen = alle.findIndex((x, i) => !x.fertig && !R.schritte[i].zusatz);
+            let i = gewaehlt !== null ? R.schritte.findIndex(s => s.nr === gewaehlt) : offen >= 0 ? offen : R.schritte.length - 1;
+            if (i < 0) i = 0;
+            const s = R.schritte[i], st = alle[i];
+            reiter.textContent = '';
+            R.schritte.forEach((x, k) => {
+                const a = alle[k], b = knopf((a.fertig ? '✓ ' : '') + (x.kurz || 'TODO ' + x.nr) + (x.zusatz ? ' ⭐' : ''), 'c2-tab' + (a.fertig ? ' fertig' : a.ok ? ' teils' : ''), () => { gewaehlt = x.nr; werte(); });
+                b.setAttribute('aria-pressed', String(k === i));
+                b.append(h('small', { text: a.ok + '/' + a.gesamt }));
+                reiter.append(b);
+            });
+            if (gewaehlt !== null && offen >= 0 && offen !== i) reiter.append(knopf('↩ zum ersten offenen TODO', 'c2-link', () => { gewaehlt = null; werte(); }));
+
+            karte.textContent = '';
+            karte.append(h('h4', { text: (s.kurz || 'TODO ' + s.nr) + ': ' + s.titel }), s.ziel ? h('p', { text: s.ziel }) : '');
+            const ul = h('ul', { cls: 'c2-teile' });
+            st.teile.forEach(t => ul.append(h('li', { cls: t.ok === true ? 'ok' : t.ok === false && !(t.art === 'code') && !t.alt ? 'rot' : '' }, [
+                h('span', { cls: 'c2-haken', text: t.ok === true ? '✓' : t.ok === false && t.art === 'test' ? '✗' : '○' }), h('span', { text: t.t }),
+                h('small', { text: t.art === 'code' ? 'im Code' : t.art === 'lauf' ? '' : t.ok === null ? 'Test, noch nicht gestartet' : t.alt ? 'Test, vor deiner letzten Änderung' : 'Test' })])));
+            karte.append(ul);
+
+            const liste = hinweise(s, st, c), x = liste[0], key = s.nr + x.titel;
+            if (key !== hinweisKey) { hinweisKey = key; stufe = 0; }
+            rat.textContent = ''; rat.className = 'c2-rat ' + x.art;
+            rat.append(h('strong', { text: x.titel }));
+            const hilfen = (x.hilfen || []).filter(Boolean);
+            hilfen.slice(0, stufe + 1).forEach(t => rat.append(typeof t === 'string' ? h('p', { text: t }) : h('pre', { text: t.code })));
+            const kn = h('div', { cls: 'c2-knoepfe' });
+            if (x.zeile) kn.append(knopf('👁 Zeile ' + x.zeile + ' zeigen', 'c2-link', () => zeige(x.datei, x.zeile)));
+            if (stufe + 1 < hilfen.length) kn.append(knopf(typeof hilfen[stufe + 1] === 'string' ? 'Mehr Hilfe' : 'Ähnliches Beispiel zeigen', 'c2-link', () => { stufe++; werte(); }));
+            rat.append(kn);
+            if (liste.length > 1) rat.append(h('p', { cls: 'c2-weitere', text: x.art === 'fehler' ? 'Dazu ' + (liste.length - 1) + (liste.length === 2 ? ' weitere Meldung.' : ' weitere Meldungen.') + ' Behebe zuerst diesen Fehler, die anderen sind oft nur Folgen davon.' : '' }));
+            if (pflicht.every(y => y[1].fertig) && R.abschluss) rat.append(h('p', { cls: 'c2-fertig', text: '🎉 ' + R.abschluss }));
+        }
+        box.coach = { struktur, werte, stand: () => ({ dateien, fehler, tests }) };
+    }
+
+    window.IDE_COACH = { struktur };
+    const los = () => document.querySelectorAll('[data-coach2]').forEach(b => new Coach(b));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+})();

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4.3 Der Monitor: Sperren und synchronized | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Nebenläufige Prozesse, Informatik 12: Sperren im Labor, Monitorkonzept, synchronized in Java mit Tests und Coach.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+    <link rel="stylesheet" href="../rekursive-datenstrukturen/datenstrukturen.css">
+    <link rel="stylesheet" href="../binaerbaeume/baeume.css">
+    <link rel="stylesheet" href="../../uml/uml.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <link rel="stylesheet" href="nebenlaeufigkeit.css">
+    <script defer src="../rekursive-datenstrukturen/datenstrukturen.js"></script>
+    <script defer src="nebenlaeufigkeit.js"></script>
+    <script defer src="../../uml/uml.js"></script>
+    <script defer src="ablauf.js"></script>
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">🚚</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="nebenlaeufigkeit.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Station 4.3</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#labor">🔒 Sperre setzen</a></li>
+            <li><a href="#monitor">📝 Monitorkonzept</a></li>
+            <li><a href="#fassungen">🕵️ Welche Fassung schützt?</a></li>
+            <li><a href="#diagramm">✏️ Warten im Diagramm</a></li>
+            <li><a href="#java">💻 In Java mit Coach</a></li>
+            <li><a href="#nachdenken">💡 Nachdenken</a></li>
+            <li><a href="#ausblick">🚀 Wie geht es weiter?</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Nebenläufige Prozesse</div>
+            <ul class="sidebar-menu">
+                <li><a href="nebenlaeufigkeit.html">Übersicht und Fähigkeiten</a></li>
+                <li><a href="4-1-gleichzeitig.html">4.1 Gleichzeitig?</a></li>
+                <li><a href="4-2-wettlauf.html">4.2 Wettlauf um die Kasse</a></li>
+                <li><a href="4-3-monitor.html">4.3 Monitor</a></li>
+                <li><a href="stadtfest.html">🎪 Stadtfest (Spiel)</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero rd-hero">
+                <h1 class="hero-title">4.3 Der Monitor</h1>
+                <p class="hero-subtitle">Nebenläufige Prozesse · Informatik 12 · ca. 90 Minuten</p>
+                <span class="rd-kompetenz">Du kannst: einen kritischen Abschnitt mit einer Sperre schützen, das Monitorkonzept erklären und in Java mit synchronized umsetzen.</span>
+                <div class="rd-actions">
+                    <a class="btn btn-ab" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Arbeitsblatt 4.3 (PDF)</a>
+                    <a class="btn btn-tex" href="arbeitsblaetter/ab-4-3-monitor.tex">LaTeX-Quelle</a>
+                </div>
+            </section>
+
+            <div data-karriere="4.3"></div>
+
+            <div class="bb-ticket">
+                <h3>Bestellung #4.3 · Ein Schloss für die Kasse</h3>
+                <p>Du weißt aus 4.2, welcher Teil beim Kassieren geschützt werden muss. Der Chef kauft ein Schloss. Aber ein Schloss allein hilft nicht: Man muss es auch richtig benutzen.</p>
+                <p><strong>Dein Auftrag:</strong> Finde heraus, was man mit einer Sperre alles falsch machen kann, und baue dann eine Kasse, bei der nichts mehr schiefgeht.</p>
+            </div>
+
+            <div class="phase-bar">
+                <a class="p-predict" href="#labor">🔍 Einstieg</a><a class="p-note" href="#monitor">📝 Festhalten</a><a class="p-investigate" href="#fassungen">🕵️ Untersuchen</a><a class="p-modify" href="#diagramm">✏️ Üben</a><a class="p-make" href="#java">💻 In Java</a><a class="p-idee" href="#nachdenken">💡 Nachdenken</a><a class="p-ausblick" href="#ausblick">🚀 Ausblick</a>
+            </div>
+
+            <section id="labor" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">🔍</span><h2>Einstieg<small>Aufgabe 1: Sperre setzen</small></h2></div>
+                <div class="phase-body">
+                    <p>An der Kasse hängt jetzt ein Schlüssel. <strong>Sperren</strong> heißt: den Schlüssel nehmen. Ist er weg, muss man warten. <strong>Freigeben</strong> heißt: ihn zurückhängen. Lege für beide Köche fest, wann sie das tun. Das Labor spielt dann alle möglichen Reihenfolgen durch.</p>
+                    <div data-sperre></div>
+                    <p>Halte auf dem Blatt fest, welche drei Fehler man mit einer Sperre machen kann und was dann passiert.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 1">
+                        <template data-stufe="Tipp zu Mission 2"><p>Es gibt zwei Schlüssel, einen roten und einen blauen. Was passiert, wenn nicht beide denselben nehmen?</p></template>
+                        <template data-stufe="Tipp zu Mission 3"><p>Was wäre, wenn jemand den Schlüssel in die Hosentasche steckt und nach Hause geht?</p></template>
+                        <template data-stufe="Lösung" data-halten><p><strong>Richtig:</strong> Beide sperren vor ② und geben nach ④ frei, mit demselben Schlüssel (9 Takte).</p><p><strong>Nur einer sperrt:</strong> Der andere geht ohne Schlüssel hinein, es verschwindet Geld. <strong>Verschiedene Schlüssel:</strong> Keiner wartet auf den anderen, es verschwindet Geld. <strong>Nicht freigegeben:</strong> Der andere wartet für immer.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Blatt 4.3 · Aufgabe 1</a></p>
+                </div>
+            </section>
+
+            <section id="monitor" class="phase note">
+                <div class="phase-head"><span class="phase-icon">📝</span><h2>Festhalten<small>Das Monitorkonzept</small></h2></div>
+                <div class="phase-body">
+                    <p>Die drei Fehler aus dem Labor passieren auch Profis. Deshalb überlässt man das Sperren nicht den Köchen, sondern baut es in die Kasse ein: Das ist die Idee des <strong>Monitors</strong>.</p>
+                    <div class="konzept">
+                        <h4>Merke: Monitor</h4>
+                        <ul>
+                            <li>Ein <strong>Monitor</strong> ist ein Objekt, das seine gemeinsamen Daten selbst schützt: In seinen geschützten Methoden kann immer nur <strong>ein Thread gleichzeitig</strong> sein.</li>
+                            <li>Dazu gehört zu jedem Objekt <strong>genau eine Sperre</strong> (der Schlüssel).</li>
+                            <li>Betritt ein Thread eine geschützte Methode, <strong>nimmt</strong> er die Sperre. Am Ende der Methode gibt er sie <strong>automatisch</strong> zurück.</li>
+                            <li>Wer zu spät kommt, <strong>wartet</strong>, bis die Sperre frei ist. Das gilt für <strong>alle</strong> geschützten Methoden desselben Objekts.</li>
+                        </ul>
+                    </div>
+                    <div class="code-paar">
+                        <div class="konzept">
+                            <h4>In Java: synchronized</h4>
+<pre class="jv"><span class="k">public synchronized void</span> oeffne() {
+   …   <span class="c">// immer nur ein Thread</span>
+}</pre>
+                            <p>Das Wort steht zwischen <code>public</code> und dem Rückgabetyp. Gesperrt wird das Objekt, dem die Methode gehört.</p>
+                        </div>
+                        <div class="konzept">
+                            <h4>Attribute sind private</h4>
+                            <p>Ein Monitor funktioniert nur, wenn niemand an ihm vorbei an die Daten kommt. Deshalb sind die Attribute <code>private</code> und es gibt kein <code>setStand</code> mehr. Datenkapselung schützt hier also wirklich etwas.</p>
+                        </div>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Blatt 4.3 · Merkkasten Monitor</a></p>
+                </div>
+            </section>
+
+            <section id="fassungen" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🕵️</span><h2>Untersuchen<small>Aufgabe 2: Welche Fassung schützt wirklich?</small></h2></div>
+                <div class="phase-body">
+                    <p>Vier Teams haben <code>synchronized</code> eingebaut, jedes an einer anderen Stelle. Überlege erst, dann lass das Labor prüfen.</p>
+                    <div data-fassungen></div>
+                    <div class="stolper"><strong>Die wichtigste Frage bei synchronized:</strong> Nicht „Steht es da?“, sondern „<em>Welches Objekt</em> wird gesperrt, und benutzen alle dasselbe?“</div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Blatt 4.3 · Aufgabe 2</a></p>
+                </div>
+            </section>
+
+            <section id="diagramm" class="phase modify">
+                <div class="phase-head"><span class="phase-icon">✏️</span><h2>Üben<small>Aufgabe 3: Warten im Sequenzdiagramm</small></h2></div>
+                <div class="phase-body">
+                    <p>So sieht ein Monitor im Sequenzdiagramm aus. Max ruft <code>kassieren(9)</code> auf, während Sepp noch in der Methode ist. Sein Aufruf kommt an, aber der zweite Balken der Kasse beginnt erst, wenn Sepps Aufruf beendet ist:</p>
+                    <div data-uml="monitor"></div>
+                    <p>Zeichne auf dem Blatt den umgekehrten Fall: Max ist zuerst in der Kasse, und Sepp muss warten.</p>
+                    <div class="lw" data-loesungsweg="Aufgabe 3">
+                        <template data-stufe="Tipp"><p>Die Kasse hat nie zwei Balken gleichzeitig. Daran erkennst du den wechselseitigen Ausschluss.</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Max ruft <code>kassieren(7)</code> auf, der Balken der Kasse beginnt. Danach kommt Sepps Pfeil <code>kassieren(5)</code> an, ohne neuen Balken. Erst nach der Rückgabe an Max beginnt der zweite Balken, danach folgt die Rückgabe an Sepp. Sepps eigener Balken läuft die ganze Zeit weiter, weil er wartet.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Blatt 4.3 · Aufgabe 3</a></p>
+                </div>
+            </section>
+
+            <section id="java" class="phase make">
+                <div class="phase-head"><span class="phase-icon">💻</span><h2>In Java<small>Aufgabe 4: Die sichere Kasse</small></h2></div>
+                <div class="phase-body">
+                    <p>Jetzt programmierst du. Der <strong>Coach</strong> unter der IDE zeigt zu jedem TODO, was erwartet wird und was schon klappt. Du musst dich nicht an die Reihenfolge halten: Klicke oben auf ein anderes TODO, oder löse mehrere auf einmal. Die Tests prüfen immer alles.</p>
+                    <ol class="aufgaben">
+                        <li><strong>TODO 1:</strong> <code>kassieren</code> in der Klasse <code>Kasse</code>, noch ohne Schutz.</li>
+                        <li><strong>TODO 2:</strong> Der <code>Koch</code> benutzt die neue Methode.</li>
+                        <li><strong>TODO 3:</strong> Schütze <code>kassieren</code>. Starte die Tests vorher <em>und</em> nachher.</li>
+                        <li><strong>TODO 4:</strong> <code>auszahlen</code>: Erst prüfen, dann handeln. Überlege vorher auf dem Blatt, was ohne Schutz passieren kann.</li>
+                    </ol>
+                    <div class="ide-block">
+                        <div class="ide-kopf"><h3>Projekt: 12-4-3 Monitor</h3><a class="knopf-klein" href="Online-IDE/12-4-3%20Monitor.json" download>⬇️ Projekt als Datei</a></div>
+<!-- IDE-START p43 -->
+<div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'i12-43-monitor', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '12-4-3 Monitor.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Station 4.3: Die Kasse bekommt ein Schloss.
+// Der Coach unter der IDE führt dich durch die TODOs. Du kannst sie auch in anderer Reihenfolge bearbeiten.
+
+int gaeste = 5000;        // je Koch, jeder Gast zahlt 1 €
+
+Kasse kasse = new Kasse(0);
+Koch sepp = new Koch(kasse, gaeste);
+Koch max = new Koch(kasse, gaeste);
+
+sepp.start();
+max.start();
+sepp.join();
+max.join();
+
+println("Soll:         " + 2 * gaeste + " €");
+println("In der Kasse: " + kasse.getStand() + " €");
+
+// TODO 4: Nachschub kaufen, aber nur, wenn genug Geld da ist
+println("Einkauf für 3000 €:  " + kasse.auszahlen(3000));
+println("Einkauf für 99999 €: " + kasse.auszahlen(99999));
+println("In der Kasse: " + kasse.getStand() + " €");
+</script>
+<script type="text/plain" title="Kasse.java">
+/**
+ * Die gemeinsame Kasse. Neu: Sie rechnet selbst. Niemand schreibt mehr von außen
+ * einen neuen Stand hinein, deshalb gibt es kein setStand mehr.
+ */
+public class Kasse {
+   private int stand;
+
+   public Kasse(int stand) {
+      this.stand = stand;
+   }
+
+   public int getStand() {
+      return stand;
+   }
+
+   // TODO 1: Schreibe die drei Schritte aus Station 4.2 in diese Methode:
+   //         ① Stand lesen (alt)   ② betrag dazurechnen (neu)   ③ neuen Stand speichern
+   // TODO 3: Sorge dafür, dass immer nur ein Thread gleichzeitig in der Methode sein kann.
+   public void kassieren(int betrag) {
+   }
+
+   // TODO 4: Zahlt betrag aus, aber nur, wenn mindestens so viel in der Kasse ist.
+   //         Rückgabe: true, wenn ausgezahlt wurde, sonst false.
+   //         Auch hier darf niemand dazwischenkommen.
+   public boolean auszahlen(int betrag) {
+      return false;
+   }
+}
+</script>
+<script type="text/plain" title="Koch.java">
+/**
+ * Ein Koch bedient Gäste. Jeder Gast zahlt 1 €.
+ */
+public class Koch extends Thread {
+   private Kasse kasse;
+   private int gaeste;
+
+   public Koch(Kasse kasse, int gaeste) {
+      this.kasse = kasse;
+      this.gaeste = gaeste;
+   }
+
+   public void run() {
+      for (int i = 0; i < gaeste; i++) {
+         // TODO 2: Lass die Kasse 1 € kassieren.
+      }
+   }
+}
+</script>
+<script type="text/plain" title="KasseTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class KasseTest {
+
+   // ---------- TODO 1 ----------
+   @Test
+   public void einmalKassieren() {
+      Kasse k = new Kasse(0);
+      k.kassieren(7);
+      Assertions.assertEquals(7, k.getStand(), "Nach kassieren(7) müssen 7 Euro in der Kasse sein.");
+   }
+
+   @Test
+   public void mehrmalsKassieren() {
+      Kasse k = new Kasse(20);
+      k.kassieren(6);
+      k.kassieren(9);
+      Assertions.assertEquals(35, k.getStand(), "20 + 6 + 9 = 35 Euro.");
+   }
+
+   // ---------- TODO 2 ----------
+   @Test
+   public void kochBedientAlleGaeste() {
+      Kasse k = new Kasse(0);
+      Koch koch = new Koch(k, 50);
+      koch.start();
+      koch.join();
+      Assertions.assertEquals(50, k.getStand(), "Ein Koch mit 50 Gästen nimmt 50 Euro ein.");
+   }
+
+   // ---------- TODO 3 ----------
+   @Test
+   public void zweiThreadsKassieren() {
+      Kasse k = new Kasse(0);
+      Kassierer a = new Kassierer(k, 5000, 1);
+      Kassierer b = new Kassierer(k, 5000, 1);
+      a.start();
+      b.start();
+      a.join();
+      b.join();
+      Assertions.assertEquals(10000, k.getStand(), "Zwei Threads kassieren je 5000 mal 1 Euro.");
+   }
+
+   @Test
+   public void verschiedeneBetraege() {
+      Kasse k = new Kasse(0);
+      Kassierer a = new Kassierer(k, 4000, 2);
+      Kassierer b = new Kassierer(k, 4000, 3);
+      a.start();
+      b.start();
+      a.join();
+      b.join();
+      Assertions.assertEquals(20000, k.getStand(), "4000 mal 2 Euro und 4000 mal 3 Euro.");
+   }
+
+   // ---------- TODO 4 ----------
+   @Test
+   public void auszahlenGenugGeld() {
+      Kasse k = new Kasse(50);
+      boolean ok = k.auszahlen(30);
+      Assertions.assertTrue(ok, "Aus einer Kasse mit 50 Euro kann man 30 Euro auszahlen: true.");
+      Assertions.assertEquals(20, k.getStand(), "Danach sind noch 20 Euro da.");
+   }
+
+   @Test
+   public void auszahlenGenauAlles() {
+      Kasse k = new Kasse(50);
+      boolean ok = k.auszahlen(50);
+      Assertions.assertTrue(ok, "Genau 50 Euro sind auch genug: true.");
+      Assertions.assertEquals(0, k.getStand(), "Danach ist die Kasse leer.");
+   }
+
+   @Test
+   public void auszahlenZuWenigGeld() {
+      Kasse k = new Kasse(50);
+      boolean ok = k.auszahlen(60);
+      Assertions.assertFalse(ok, "60 Euro sind nicht da: false.");
+      Assertions.assertEquals(50, k.getStand(), "Wird nichts ausgezahlt, bleibt der Stand gleich.");
+   }
+
+   @Test
+   public void zweiThreadsZahlenAus() {
+      Kasse k = new Kasse(6000);
+      Einkaeufer a = new Einkaeufer(k, 5000);
+      Einkaeufer b = new Einkaeufer(k, 5000);
+      a.start();
+      b.start();
+      a.join();
+      b.join();
+      Assertions.assertEquals(6000, a.getAnzahl() + b.getAnzahl(), "Aus 6000 Euro kann man genau 6000 mal 1 Euro auszahlen.");
+      Assertions.assertEquals(0, k.getStand(), "Danach ist die Kasse leer.");
+   }
+}
+
+// Hilfsklassen für die Tests: rufen direkt die Kasse auf, unabhängig von der Klasse Koch.
+// Die unterschiedlich lange Nebenarbeit sorgt dafür, dass der Scheduler an wechselnden Stellen unterbricht.
+class Kassierer extends Thread {
+   private Kasse kasse;
+   private int anzahl;
+   private int betrag;
+   private int nebenarbeit = 0;
+
+   public Kassierer(Kasse kasse, int anzahl, int betrag) {
+      this.kasse = kasse;
+      this.anzahl = anzahl;
+      this.betrag = betrag;
+   }
+
+   public void run() {
+      for (int i = 0; i < anzahl; i++) {
+         kasse.kassieren(betrag);
+         for (int j = 0; j < i % 7; j++) {
+            nebenarbeit++;
+         }
+      }
+   }
+}
+
+class Einkaeufer extends Thread {
+   private Kasse kasse;
+   private int versuche;
+   private int anzahl = 0;
+   private int nebenarbeit = 0;
+
+   public Einkaeufer(Kasse kasse, int versuche) {
+      this.kasse = kasse;
+      this.versuche = versuche;
+   }
+
+   public void run() {
+      for (int i = 0; i < versuche; i++) {
+         if (kasse.auszahlen(1)) {
+            anzahl++;
+         }
+         for (int j = 0; j < i % 7; j++) {
+            nebenarbeit++;
+         }
+      }
+   }
+
+   public int getAnzahl() {
+      return anzahl;
+   }
+}
+</script>
+</div>
+<!-- IDE-ENDE p43 -->
+                        <div class="coach2" data-coach2="i12-43-monitor"></div>
+                    </div>
+                    <div class="lw" data-loesungsweg="Aufgabe 4, TODO 4 auf dem Blatt">
+                        <template data-stufe="Tipp"><p>Beide prüfen, bevor einer abzieht. Was sehen dann beide?</p></template>
+                        <template data-stufe="Lösung" data-halten><p>Beide lesen 50 und finden: 40 sind da. Dann zahlen beide 40 aus, zusammen 80 €, obwohl nur 50 € in der Kasse waren. Prüfen und Handeln gehören zusammen in <strong>einen</strong> kritischen Abschnitt.</p></template>
+                    </div>
+                    <p><a class="ab-verweis" href="arbeitsblaetter/ab-4-3-monitor.pdf">📝 Blatt 4.3 · Aufgabe 4</a></p>
+                </div>
+            </section>
+
+            <section id="nachdenken" class="phase idee">
+                <div class="phase-head"><span class="phase-icon">💡</span><h2>Nachdenken<small>Mündlich, zu zweit</small></h2></div>
+                <div class="phase-body">
+                    <p>Besprecht (ohne Schreibplatz):</p>
+                    <ul>
+                        <li>Warum macht man nicht einfach <em>jede</em> Methode im ganzen Programm <code>synchronized</code>?</li>
+                        <li>Fassung D aus Aufgabe 2 sperrt im Koch mit <code>synchronized (kasse) { … }</code>. Das funktioniert. Warum ist die Sperre in der Kasse trotzdem die bessere Lösung?</li>
+                    </ul>
+                    <div class="lw lw-kurz" data-loesungsweg="">
+                        <template data-stufe="Hinweis zum Nachlesen" data-halten><p>Jede Sperre kostet Wartezeit. Ist alles gesperrt, arbeitet wieder nur einer, wie in Station 4.1, Spiel 1. Außerdem können Threads mit mehreren Sperren sich gegenseitig blockieren (Station 4.5).</p><p>In Fassung D muss jeder, der die Kasse benutzt, selbst ans Sperren denken. Vergisst es einer, ist der Schutz weg. Im Monitor steht die Sperre an genau einer Stelle, und niemand kann sie vergessen.</p></template>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ausblick" class="phase ausblick">
+                <div class="phase-head"><span class="phase-icon">🚀</span><h2>Ausblick<small>Wie geht es weiter?</small></h2></div>
+                <div class="phase-body">
+                    <p>Deine Fähigkeiten aus dieser Station:</p>
+                    <div data-abzeichen-wand="4.3"></div>
+                    <div class="weiter-grid">
+                        <div class="weiter-karte">
+                            <h4>🎪 Ab aufs Stadtfest</h4>
+                            <p>Mit dem Kassenschloss ist der Sonntag zu schaffen. Vergleiche: Wie viel Geld ging vorher verloren?</p>
+                            <a class="btn btn-primary btn-sm" href="stadtfest.html">Zum Stadtfest</a>
+                        </div>
+                        <div class="weiter-karte">
+                            <h4>🍽️ 4.4 Die Ausgabetheke</h4>
+                            <p>Was tut ein Thread, der zwar in den Monitor darf, dort aber nichts zu tun findet, weil die Theke leer ist? Die Station ist in Arbeit.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="4-2-wettlauf.html">← 4.2 Wettlauf um die Kasse</a>
+                <a class="btn btn-primary" href="stadtfest.html">Zum Stadtfest →</a>
+            </div>
+
+            <section class="mt-4 mb-4 lehrkraft">
+                <details>
+                    <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-4-3-monitor-lsg.pdf">Lösung Blatt 4.3 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2012-4-3%20Monitor.json" download>Lösung Java-Projekt (JSON)</a></p>
+                    <p><strong>Ablauf (ca. 90 min):</strong> Labor (15 min) → Merkkasten (10 min) → Fassungen (10 min) → Sequenzdiagramm (10 min) → Java mit Coach (35 min) → Nachdenken (10 min). TODO 4 eignet sich als Hausaufgabe.</p>
+                    <p><strong>Ohne Geräte als Einstieg:</strong> Ein echter Schlüssel hängt an der Tafel, der Kassenstand steht daneben. Nur wer den Schlüssel hält, darf lesen und schreiben.</p>
+                    <p><strong>Coach:</strong> prüft Klammerstruktur, Compilermeldungen, typische Denkfehler und Tests und zeigt immer nur den wichtigsten Hinweis in Stufen. Codebeispiele stammen aus anderen Zusammenhängen. Schüler:innen können TODOs überspringen, die Tests zu TODO 3 und 4 sind unabhängig von TODO 2.</p>
+                    <p><strong>Online-IDE:</strong> Schreibt jemand <code>stand = stand + betrag;</code> in eine Zeile, werden die Tests zu TODO 3 auch ohne <code>synchronized</code> grün, weil die IDE diese Anweisung am Stück ausführt. Der Coach verlangt den Schutz trotzdem und erklärt den Unterschied zu echtem Java. Dort wäre es außerdem sauber, auch <code>getStand</code> zu synchronisieren, damit andere Threads sicher den aktuellen Wert sehen.</p>
+                    <p><strong>Zahlen im Labor:</strong> richtig gesperrt 224 Abläufe, alle korrekt, 9 Takte. Verschiedene Schlüssel oder nur einer sperrt: 700 von 924 falsch. Fassungen A und C: 2 von 20 korrekt, B und D: alle.</p>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a></p>
+        </div>
+    </footer>
+</body>
+</html>
