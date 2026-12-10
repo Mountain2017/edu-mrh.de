@@ -20,6 +20,7 @@
     });
     // eigene Texte: Überschrift im Heft
     WO.TEXTE = Object.assign(WO.TEXTE || {}, { mixed: 'Today’s “something for everyone”', kyd: 'My line with Kyd’s machine', why: 'Why I left home', letter: 'Will’s letter to Anne' });
+    Object.assign(WO.TEXTE_VON = WO.TEXTE_VON || {}, { mixed: 'a1', kyd: 'a1', why: 'a1', letter: 'a1' });
 
     Object.assign(WO.KARTEN, {
         watermen: { titel: 'The watermen and the playhouses', punkte: [['doc', 'Crossing by boat cost about a penny. The Thames watermen lived from theatre-goers, and once sent a petition to have the Rose reopened.'], ['inv', 'Tobias.']] },

@@ -207,6 +207,7 @@
     })();
     function theaterInnen(c, t, b) {
         if (haus1.complete && haus1.naturalWidth) c.drawImage(haus1, PHX, 0, 1200 * PHS, 760 * PHS);
+        if (b.fahne) { const [x, y] = PH(603, 13), w = RUHIG ? 0 : Math.sin(t * 3) * 3, s = PHS; pfad(c, [[x, y], [x + 30 * s, y - 10 * s + w, x + 58 * s, y + 3 * s], [x + 84 * s, y + 10 * s - w, x + 112 * s, y], [x + 104 * s, y + 20 * s, x + 112 * s, y + 41 * s], [x + 84 * s, y + 52 * s - w, x + 58 * s, y + 43 * s], [x + 30 * s, y + 31 * s + w, x, y + 41 * s]], RAND, 2); const q = [x + 54 * s, y + 22 * s]; if (b.fahne === 'globe') { oval(c, q[0], q[1], 11 * s, 11 * s, '#6f97a3', 1.5); oval(c, q[0] - 3 * s, q[1] - 2 * s, 5 * s, 4 * s, '#7f9a5a', 0); oval(c, q[0] + 5 * s, q[1] + 5 * s, 3.5 * s, 2.5 * s, '#7f9a5a', 0); } else { oval(c, q[0], q[1], 8 * s, 8 * s, '#d9a441', 1.5); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; strich(c, [[q[0] + Math.cos(a) * 11 * s, q[1] + Math.sin(a) * 11 * s], [q[0] + Math.cos(a) * 15 * s, q[1] + Math.sin(a) * 15 * s]], '#b5683a', 1.8); } } }
         const voll = b.publikum || { g: 1, l: 1, y: 1 }, laune = b.laune || {};
         const gruppe = (k, art) => { const n = Math.round(SITZE[k].length * (voll[k] === undefined ? 1 : voll[k])), m = laune[k] === undefined ? 5 : laune[k];
             SITZE[k].forEach((q, i) => { if ((i * 7) % SITZE[k].length >= n) return; const [x, y] = PH(q[0], q[1]), an = RUHIG ? 0 : m >= 7 ? Math.abs(Math.sin(t * 5 + i * 1.3)) * 4 : m <= 2 ? Math.sin(t * 1.2 + i) * 2.4 : Math.sin(t * 1.5 + i) * .8; ball(c, x + (m <= 2 ? an : 0), y - (m <= 2 ? 0 : an), q[2] * PHS * 1.05, i + (k === 'g' ? 100 : k === 'l' ? 300 : 0), art); }); };
@@ -340,7 +341,7 @@
         }
         mass() { const m = this.o && this.o.minB || 660; this.z = Math.min(1, this.vw / m); this.bw = this.vw / this.z; }
         ort(name) {
-            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = null; this.buehne = []; this.blitz = 0;
+            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = this.fahne = null; this.wort = this.wortAn = this.weg = null; this.buehne = []; this.blitz = 0;
             const m = Math.min(1.5, Math.max(1, this.f)); this.bilder = this.o.ebenen.map(e => [e.p, backe(e, this.o.breit, m)]); this.vorn = this.o.vorn ? backe(this.o.vorn, this.o.breit, m) : null;
             this.leute = []; this.mass(); this.cam = this.ziel = this.o.breit / 2; this.ein = 1; this.klemme(true);
         }
@@ -380,5 +381,7 @@
         }
         static ich(herkunft, extra) { ich = Object.assign({}, ICH[herkunft] || ICH.craft, extra || {}); [...SP.keys()].filter(k => k.indexOf('me|') === 0).forEach(k => SP.delete(k)); }
     }
+    // Orte und Figuren späterer Akte: akte/orte-<n>.js (Object.assign(WO.ORTE, …), WO.malen)
+    WO.ORTE = ORTE; WO.malen = { pfad, oval, kasten, strich, himmel, wolke, haus, boden, theaterRund, flagge, fass, kerze, bretter, schild, zufall, heller, sprite, ball, TINTE, RAND };
     WO.Bild = Bild; WO.LEUTE = LEUTE; WO.PH = PH; WO.RUHIG = RUHIG;
 })();

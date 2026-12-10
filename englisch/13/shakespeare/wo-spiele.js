@@ -107,7 +107,7 @@
         { lage: 'London. The king is dead, his heir is a child. The lords begin to quarrel.', karten: [
             { n: 'Two lords brawl in front of the Tower', z: 'Peel’d priest, dost thou command me to be shut out?', i: 'Insults, then blue coats fight tawny coats.', e: [3, 1, -1], b: ['alleyn', 'henslowe'], wild: 1 },
             { n: 'A French girl speaks about glory', z: 'Glory is like a circle in the water, / Which never ceaseth to enlarge itself / Till by broad spreading it disperse to nought.', i: 'Joan of Arc, calm and beautiful.', e: [0, 2, 3], b: ['robin'] },
-            { n: 'A messenger lists all the lost towns', z: 'Guienne, Champagne, Rheims, Rouen, Orleans, / Paris, Guysors, Poictiers, are all quite lost.', i: 'Important. And long.', e: [-2, 0, 2], b: ['tom'] }] },
+            { n: 'A messenger lists all the lost towns', z: 'Guienne, Champaigne, Rheims, Rouen, Orleans, / Paris, Guysors, Poictiers, are all quite lost.', i: 'Important. And long.', e: [-2, 0, 2], b: ['tom'] }] },
         { lage: 'France. Talbot, the terror of the French, enters.', karten: [
             { n: 'Talbot throws himself into the battle', z: 'Hark, countrymen, either renew the fight, / Or tear the lions out of England’s coat!', i: 'Drums, smoke, swords, all twelve of us running in circles.', e: [4, 1, 0], b: ['alleyn', 'robin'], wild: 1 },
             { n: 'A countess sets a trap for Talbot', z: 'No, no, I am but shadow of myself.', i: 'She has locked the door. He is smiling. Why?', e: [1, 4, 1], b: ['alleyn', 'countess'] },

@@ -4,7 +4,7 @@
     const WO = window.WO;
     WO.AKTE.push({ id: 'a1', nr: 'Act I', titel: 'A Penny for the Yard', jahr: '1592', start: 'p-river', da: true, text: 'A playhouse door, two thousand faces and a man called Will.' },
         { id: 'a2', nr: 'Act II', titel: 'Plague', jahr: '1593–94', text: 'No plays, no pay. A patron might help – if your verses are good enough.' },
-        { id: 'a3', nr: 'Act III', titel: 'Words Build the Stage', jahr: '1595–99', text: 'A forest at midnight, at two in the afternoon. And a theatre that moves house.' },
+        { id: 'a3', nr: 'Act III', titel: 'Words Build the Stage', jahr: '1596–99', start: 'a3-book', text: 'A forest at midnight, at two in the afternoon. And a theatre that moves house.' },
         { id: 'a4', nr: 'Act IV', titel: 'Who Knows What?', jahr: '1601', text: 'Some gentlemen order a play about killing a king.' },
         { id: 'a5', nr: 'Act V', titel: 'The King’s Men', jahr: '1603–13', text: 'A new king, a dagger in the air, and a fire.' },
         { id: 'ep', nr: 'Epilogue', titel: 'Afterlife', jahr: '1623 · 1771 · today', text: 'What is left when the house is empty?' });
