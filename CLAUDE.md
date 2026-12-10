@@ -125,6 +125,21 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   Test → nächster Schritt), „Zeile zeigen“. Für jedes TODO typische Fehlvorstellungen als `muster` anlegen; Codebeispiele in Hilfen
   nur aus anderen Zusammenhängen, nie die Lösung. Vor dem Veröffentlichen Ausgangsstand, Lösung und typische Fehler in der echten
   IDE durchspielen. Die älteren Kopien (`*/ide-coach.js`) bleiben für ihre Projekte in Betrieb.
+- **Umstellung bestehender Projekte auf Tests + Coach 2** (von der Lehrkraft gewünscht, Vorbild `12/nebenlaeufigkeit/4-3-monitor.html`),
+  je Station in dieser Reihenfolge:
+  1. TODOs so schneiden, dass jedes für sich prüfbar ist: Ausgangsstand kompiliert immer, leere Methoden haben Platzhalter
+     (`return false;`), sonst laufen die Tests gar nicht erst an.
+  2. Testklasse (`readOnly`): je TODO 1–4 Tests mit sprechender Meldung, Hilfsklassen im Test statt Abhängigkeit von anderen TODOs.
+  3. Regeln je TODO: `code` (was man sehen muss), `tests` mit Hinweis je Test, `hilfen` in Stufen (Wo? → Warum? → Beispiel aus
+     anderem Zusammenhang), `muster` mit den typischen Denkfehlern. Die kennt die Lehrkraft am besten: vorher fragen.
+  4. Ausgangsstand und Lösung als JSON erzeugen (Generator), beide verlinken; in der Einbettung `enableFileAccess` und
+     `enableRunExitStatusAccess` setzen, `<div class="coach2" data-coach2="…">` unter die IDE.
+  5. In der echten IDE prüfen: Ausgangsstand, Lösung, nur ein späteres TODO gelöst, Klammer zu viel/zu wenig, Tippfehler, jedes
+     `muster`. Wer das Projekt schon offen hatte, sieht den alten Stand bis „Code Reset“: in der Schlussnachricht erwähnen.
+
+  Stand 2026-12-10: **ohne Tests, Coach und Download:** ganz 10 Java (`10/java/`, 21 Projekte), 9 `online-ide-intro`, 11 Graphen;
+  **ohne Tests:** 11 Codierung 4.3 (auch ohne Coach), 12 Stationen 1.1 und 1.2, 12 Tiefensuche; **nur alter Coach, Tests vorhanden:**
+  11 Verschlüsselung, 12 Listen 1.3–1.5 und Binärbäume, 13 (Berechenbarkeit, Formale Sprachen, KI). Fertig: 12 Nebenläufigkeit 4.2, 4.3.
 - **Coach, ältere Fassung** (dynamische Hinweise aus Fehlerliste und Testergebnissen):
   Einbettung mit `'enableFileAccess': true, 'enableRunExitStatusAccess': true`,
   darunter `<div class="coach" data-coach="<IDE-id>"></div>` und
@@ -230,6 +245,21 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   `<template data-stufe="Lösung" data-halten>` (erscheint erst nach 1,5 s
   Gedrückthalten; `datenstrukturen.js`). Volle Lösungen für Lehrkräfte als
   LSG-PDF/-JSON im Lehrkräfte-Bereich.
+
+## Spiel als roter Faden einer Sequenz (möglicher Ansatz)
+
+Vorbild ist das „Stadtfest“ (`12/nebenlaeufigkeit/stadtfest.html`, Urteil der Lehrkraft: „MEGA“). Bei neuen oder überarbeiteten Sequenzen
+als Möglichkeit vorschlagen, nicht überall einbauen. Was es trägt:
+
+- **Das Spiel stellt das Problem, die Station liefert das Werkzeug.** Jede Fähigkeit wirkt im Spiel genau so wie das Gelernte (Sperre von
+  Hand ≠ Monitor), keine beliebigen Punkte oder Boni. Findet sich für ein Thema kein solches Problem, lieber kein Rahmenspiel.
+- **Schleife:** Level spielen → Münzen verdienen → an einer Hürde scheitern → Station kaufen → Aufgabe dort lösen → Fähigkeit nutzen.
+- **Hürden sind echt:** ohne die Station auch bei perfektem Spiel nicht schaffbar, mit ihr auch bei mäßigem (per Simulation suchen, `bot`).
+  Nach dem Scheitern sagt das Spiel, welche Station hilft. Kein langes Sammeln nötig (2–4 Runden je Station).
+- **Unterricht geht vor:** Stationsseiten nie sperren; Gelöstes zählt beim Kauf sofort; kein Tempo-Zwang für Blätter oder Noten.
+- **Echte Fachlogik im Kern** (dort verschwindet Geld wirklich durch veraltete Werte), Kern getrennt von der Zeichnung, damit testbar.
+- Alles selbst gezeichnet (Canvas/SVG), keine fremden Grafiken oder Figuren; Stand nur im `localStorage`; Tastatur, Maus und Touch;
+  Ton standardmäßig aus; `prefers-reduced-motion` beachten.
 
 ## W-Seminar „Time“ (Englisch 12/13, `englisch/w-seminar-time/`)
 
@@ -457,9 +487,13 @@ Dateien, damit Design-Änderungen sofort ankommen).
   Task/Thread; Bestzeiten 41/25/16 s), 4.2 Wettlauf um die Kasse (Scheduler-Missionen, alle Abläufe, synchrone/asynchrone Aufrufe im
   Sequenzdiagramm, kritischer Abschnitt, Klassendiagramm mit Multiplizitäten; Projekt
   `12-4-2 Kasse` nur zum Ausführen), 4.3 Monitor (Labor „Sperre setzen“, Fassungen A–D, Projekt `12-4-3 Monitor`).
-  **Spielrahmen:** Jede Station vergibt Fähigkeiten (`npAbzeichen`, Liste `ABZEICHEN` in `nebenlaeufigkeit.js`), die im Spiel
-  `stadtfest.html`/`stadtfest.js` genau das passende Problem lösen (Level-Leiste `data-karriere` auf jeder Seite). Neue Station =
-  neue Fähigkeiten + neuer Festtag; Ziele mit `Stadtfest.bot()` so abstimmen, dass der Tag erst mit ihnen schaffbar ist. Kontext durchgehend Foodtruck mit Sepp und Max, eine gemeinsame Kasse (Task = Truck, Thread = Koch).
+  **Spielrahmen:** Aufgaben in den Stationen geben Fähigkeiten (`npAbzeichen`, Liste `ABZEICHEN` in `nebenlaeufigkeit.js`, Level-Leiste
+  `data-karriere`). Im Spiel `stadtfest.html` verdient man Münzen, scheitert an einer Hürde, **kauft die Station** und löst dort die
+  Aufgabe, erst dann wirkt die Fähigkeit (`npStadtfest` v2). Die Stationsseiten selbst bleiben immer frei zugänglich. Dateien:
+  `stadtfest-kern.js` (Regeln, `LEVEL`, `STATIONEN`, `bot`; in Node testbar), `stadtfest-bild.js` (Canvas-Szene, alles selbst
+  gezeichnet), `stadtfest.js` (Festkarte, Schicht, Kauf, Abrechnung). Neue Station = neue Fähigkeiten + 2–3 Level, Ziele per
+  Simulation so suchen, dass sie ohne die Station auch bei perfektem Spiel unerreichbar sind. `?muenzen=800` zum Vorführen.
+  Kontext durchgehend Foodtruck mit Sepp und Max, eine gemeinsame Kasse (Task = Truck, Thread = Koch).
   `nebenlaeufigkeit.js` (Basis `window.NP`, Spiele 4.1, Abzeichen `localStorage 'npAbzeichen'`), `ablauf.js` (Ablauf-Labor:
   `window.Ablauf` zählt alle Reihenfolgen eines Modells, Sperren über `nimmt`/`gibt`; Sequenzdiagramme über `uml/uml.js`), Stil
   `nebenlaeufigkeit.css` auf `datenstrukturen.css` + `../binaerbaeume/baeume.css`. **IDE-Code nur im Generator ändern:**

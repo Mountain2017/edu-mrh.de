@@ -62,6 +62,8 @@
     const COACH_ABZEICHEN = { 'i12-43-monitor': 'meisterkasse' };
     function faehigkeit(id) { const x = ABZEICHEN.find(a => a[0] === id); return x && { id, bild: x[1], weg: x[3], station: x[4], seite: x[5], kann: x[6], wirkung: x[7] }; }
     function rang(n) { const i = RAENGE.reduce((a, r, k) => n >= r[0] ? k : a, 0); return { level: i + 1, titel: RAENGE[i][1], ab: RAENGE[i][0], bis: RAENGE[i + 1] ? RAENGE[i + 1][0] : null, naechster: RAENGE[i + 1] ? RAENGE[i + 1][1] : null }; }
+    // Stadtfest: Fähigkeiten wirken dort erst, wenn die Station im Spiel gekauft ist (stadtfest.js)
+    function fest() { const f = lies('npStadtfest', null), g = f && f.v === 2 ? f : { muenzen: 0, gekauft: [], level: {} }; return { muenzen: g.muenzen, hat: nr => g.gekauft.includes(nr), sterne: Object.values(g.level).reduce((a, x) => a + x.s, 0) }; }
     const anzahl = () => { const a = lies('npAbzeichen', {}); return ABZEICHEN.filter(x => a[x[0]]).length; };
 
     function abzeichen(id) {
@@ -71,7 +73,7 @@
         a[id] = Date.now(); schreib('npAbzeichen', a);
         const f = faehigkeit(id), jetzt = rang(anzahl());
         if (f) {
-            const t = h('div', { cls: 'bb-toast np-toast', role: 'status' }, [h('strong', { text: f.bild + ' Neue Fähigkeit: ' + f.kann }), h('span', { text: f.wirkung + '.' }), jetzt.level > vorher.level ? h('span', { cls: 'np-aufstieg', text: '⬆ Level ' + jetzt.level + ': ' + jetzt.titel }) : '', h('a', { href: 'stadtfest.html', text: 'Im Stadtfest ausprobieren →' })]);
+            const t = h('div', { cls: 'bb-toast np-toast', role: 'status' }, [h('strong', { text: f.bild + ' Gelernt: ' + f.kann }), h('span', { text: f.wirkung + '.' }), jetzt.level > vorher.level ? h('span', { cls: 'np-aufstieg', text: '⬆ Level ' + jetzt.level + ': ' + jetzt.titel }) : '', h('a', { href: 'stadtfest.html', text: fest().hat(f.station) ? 'Im Stadtfest ausprobieren →' : 'Im Stadtfest Station ' + f.station + ' kaufen, dann wirkt sie →' })]);
             const schon = document.querySelectorAll('.np-toast').length;      // mehrere Meldungen übereinander
             if (schon) t.style.bottom = 1.5 + schon * 9 + 'rem';
             document.body.append(t);
@@ -81,6 +83,7 @@
         document.querySelectorAll('[data-abzeichen-wand]').forEach(wand);
         document.querySelectorAll('[data-karriere]').forEach(karriere);
     }
+    document.addEventListener('stadtfest-stand', () => { document.querySelectorAll('[data-abzeichen-wand]').forEach(wand); document.querySelectorAll('[data-karriere]').forEach(karriere); });
     window.addEventListener('coach-gruen', e => { if (COACH_ABZEICHEN[e.detail]) abzeichen(COACH_ABZEICHEN[e.detail]); });
 
     function wand(box) {
@@ -89,19 +92,20 @@
         box.textContent = '';
         box.append(h('p', { cls: 'bb-wand-kopf', text: liste.filter(x => a[x[0]]).length + ' von ' + liste.length + ' Fähigkeiten' + (nur ? ' dieser Station' : '') }));
         box.append(h('div', { cls: 'bb-wand np-wand' }, liste.map(x => h(nur ? 'div' : 'a', Object.assign({ cls: 'bb-abz' + (a[x[0]] ? ' hat' : '') }, nur ? {} : { href: x[5] }), [
-            h('span', { cls: 'bb-abz-icon', text: a[x[0]] ? x[1] : '🔒' }), h('strong', { text: x[6] }), h('small', { text: x[7] }), h('small', { cls: 'np-weg', text: x[4] + ' · ' + x[3] })]))));
+            h('span', { cls: 'bb-abz-icon', text: a[x[0]] ? x[1] : '🔒' }), h('strong', { text: x[6] }), h('small', { text: x[7] }), h('small', { cls: 'np-weg', text: a[x[0]] ? (fest().hat(x[4]) ? '✅ wirkt im Stadtfest' : '🎪 im Stadtfest noch Station ' + x[4] + ' kaufen') : x[4] + ' · ' + x[3] })]))));
     }
     // Leiste oben auf jeder Station: Level, Fortschritt, nächste Fähigkeit dieser Station
     function karriere(box) {
         const a = lies('npAbzeichen', {}), n = anzahl(), r = rang(n), hier = box.dataset.karriere;
         const offen = ABZEICHEN.find(x => !a[x[0]] && (!hier || x[4] === hier)) || ABZEICHEN.find(x => !a[x[0]]);
-        const sf = lies('npStadtfest', {}), sterne = ['t1', 't2', 't3'].reduce((s, t) => s + (sf[t] || 0), 0);
+        const sf = fest();
         box.className = 'np-karriere'; box.textContent = '';
         box.append(h('div', { cls: 'np-level' }, [h('small', { text: 'Level' }), h('strong', { text: String(r.level) })]),
             h('div', { cls: 'np-k-mitte' }, [h('p', {}, [h('strong', { text: r.titel }), r.naechster ? ' · noch ' + (r.bis - n) + (r.bis - n === 1 ? ' Fähigkeit' : ' Fähigkeiten') + ' bis ' + r.naechster : ' · höchstes Level erreicht']),
                 h('div', { cls: 'np-k-balken', 'aria-hidden': 'true' }, ABZEICHEN.map(x => h('span', { cls: a[x[0]] ? 'hat' : '', title: x[6] }))),
-                offen ? h('p', { cls: 'np-k-next' }, ['Nächste Fähigkeit: ', h('strong', { text: offen[6] }), ' (' + offen[7] + '). So geht’s: ', h('a', { href: offen[5], text: offen[4] + ', ' + offen[3] })]) : h('p', { cls: 'np-k-next', text: 'Du hast alle Fähigkeiten, die es bisher gibt.' })]),
-            h('a', { cls: 'np-k-fest', href: 'stadtfest.html' }, [h('span', { text: '🎪 Stadtfest' }), h('small', { text: '★ ' + sterne + ' von 9' })]));
+                offen ? h('p', { cls: 'np-k-next' }, ['Nächste Fähigkeit: ', h('strong', { text: offen[6] }), ' (' + offen[7] + '). So geht’s: ', h('a', { href: offen[5], text: offen[4] + ', ' + offen[3] })]) : h('p', { cls: 'np-k-next', text: 'Du hast alle Fähigkeiten gelernt, die es bisher gibt.' }),
+                hier && a && ABZEICHEN.some(x => x[4] === hier && a[x[0]]) && !sf.hat(hier) ? h('p', { cls: 'np-k-kauf', text: 'Damit deine Fähigkeiten aus ' + hier + ' im Stadtfest wirken, musst du die Station dort noch kaufen.' }) : '']),
+            h('a', { cls: 'np-k-fest', href: 'stadtfest.html' }, [h('span', { text: '🎪 Stadtfest' }), h('small', { text: '★ ' + sf.sterne + ' von 27 · ' + sf.muenzen + ' Münzen' })]));
     }
 
     // ---------- Quiz ----------

@@ -1,256 +1,258 @@
 /*
- * Stadtfest (Informatik 12, Kapitel 4) – das Spiel, in dem die gelernten Fähigkeiten nützen
+ * Stadtfest (Informatik 12, Kapitel 4) – Oberfläche: Festkarte, Schicht, Abrechnung, Stationen kaufen
  *
- *   <div data-stadtfest></div>
+ *   <div data-stadtfest></div>     braucht nebenlaeufigkeit.js, stadtfest-kern.js (Regeln, Level), stadtfest-bild.js (Canvas)
  *
- * Drei Festtage zu je SCHICHT Takten. Köche bereiten Bestellungen zu und kassieren danach an der gemeinsamen Kasse
- * in drei Schritten (① lesen, ② rechnen, ③ schreiben) – mit echten lokalen Werten alt/neu: Überlappen sich zwei
- * Kassiervorgänge, geht wirklich Geld verloren. Was man tun darf, hängt an den Abzeichen der Stationen (localStorage 'npAbzeichen'):
- *   jongleur → Verzahnen · dreamteam → Max · sortiert → vierter Bestellplatz · scheduler → Röntgenblick · endstaende → Kassensturz
- *   ruhig → zweite Kasse · abschnitt → Absperrband (Sperre von Hand) · schluessel → Kassenschloss (Monitor, automatisch)
- *   monitor → kurzer Abschnitt · meisterkasse → Trinkgeld
- * Kern ohne Oberfläche: window.Stadtfest (neu, takt, schicke, bot), Ziele mit bot() abgestimmt. Stand in localStorage 'npStadtfest'.
+ * Ablauf: Level spielen → Münzen verdienen → an einer Hürde scheitern → Station kaufen → Aufgabe in der Station lösen →
+ * Fähigkeit wirkt im Spiel. Die Stationsseiten selbst sind nie gesperrt (Unterricht!); wer dort schon etwas gelöst hat,
+ * bekommt die Fähigkeit beim Kauf sofort.
+ * Stand in localStorage 'npStadtfest': { v: 2, muenzen, gekauft: ['4.1'], level: { 1: { s: Sterne, b: Bestes } }, ton }
+ * Gelöste Aufgaben in 'npAbzeichen' (nebenlaeufigkeit.js). Testhilfe: ?muenzen=500 gibt Münzen (für Lehrkräfte).
  */
 (function () {
     'use strict';
+    const S = window.Stadtfest, NP = window.NP, h = NP.h, NAMEN = ['Sepp', 'Max'], TASTEN = [['1', '2', '3', '4'], ['7', '8', '9', '0']];
+    // Lage auf der Festkarte in % (Breite, Höhe)
+    const ORTE = { 1: [9, 80], 2: [21, 70], '4.1': [33, 79], 3: [44, 67], 4: [56, 75], 5: [68, 65], '4.2': [81, 74], 6: [90, 54], 7: [77, 43], '4.3': [63, 35], 8: [50, 43], 9: [36, 33], '4.4': [22, 25], '4.5': [9, 32] };
+    const WEG = [1, 2, '4.1', 3, 4, 5, '4.2', 6, 7, '4.3', 8, 9, '4.4', '4.5'];
+    const FAEHIG_BILD = { jongleur: '🤹', dreamteam: '🧑‍🍳', sortiert: '🍽️', scheduler: '👓', endstaende: '🧾', ruhig: '💰', abschnitt: '🚧', schluessel: '🔒', monitor: '⚡', meisterkasse: '💶' };
 
-    const SCHICHT = 110, GEDULD = 5;
-    const G = {
-        B: { bild: '🍔', name: 'Burger', preis: 9, phasen: [['A', 2, 'Patty auflegen'], ['W', 5, 'Patty brät'], ['A', 1, 'wenden'], ['W', 4, 'brät fertig'], ['A', 2, 'belegen']] },
-        P: { bild: '🍟', name: 'Pommes', preis: 5, phasen: [['A', 1, 'einfüllen'], ['W', 6, 'frittieren'], ['A', 2, 'salzen']] },
-        S: { bild: '🥗', name: 'Salat', preis: 6, phasen: [['A', 4, 'schneiden'], ['A', 2, 'anrichten']] }
-    };
-    const TAGE = [
-        { id: 't1', name: 'Freitag', titel: 'Der erste Abend', koeche: 1, abstand: 9, geduld: 42, ziel: 47, saat: 7, text: 'Sepp steht allein im Truck. Wer neben der Pfanne stehen bleibt, schafft das Ziel nicht.', braucht: ['jongleur'] },
-        { id: 't2', name: 'Samstag', titel: 'Volles Haus', koeche: 2, abstand: 5, geduld: 38, ziel: 80, saat: 23, text: 'Max hilft, und beide benutzen dieselbe Kasse. Vergleiche am Ende Bons und Kasse!', braucht: ['dreamteam', 'scheduler'] },
-        { id: 't3', name: 'Sonntag', titel: 'Der große Andrang', koeche: 2, abstand: 3.6, geduld: 34, ziel: 120, saat: 51, text: 'So viele Gäste gab es noch nie. Jeder verlorene Euro zählt.', braucht: ['abschnitt', 'schluessel'] }
-    ];
+    // ---------- Spielstand ----------
+    function stand() { const s = NP.lies('npStadtfest', null); return s && s.v === 2 ? s : { v: 2, muenzen: 0, gekauft: [], level: {}, ton: false }; }
+    const speichere = s => NP.schreib('npStadtfest', s);
+    const geloest = () => NP.lies('npAbzeichen', {});
+    function kann() { const s = stand(), a = geloest(), k = {}; S.STATIONEN.forEach(x => { if (s.gekauft.includes(x.nr)) x.faehigkeiten.forEach(f => { if (a[f]) k[f] = true; }); }); return k; }
+    const offen = (s, id) => id === 1 || !!(s.level[id - 1] && s.level[id - 1].s > 0);
+    // Münze als gezeichnetes Zeichen, weil das Emoji je nach Gerät grau ist: „@“ im Text wird zur Münze
+    const mitMuenze = t => String(t).split('@').flatMap((x, i) => i ? [h('span', { cls: 'sf2-m', 'aria-label': 'Münzen' }), x] : [x]);
+    const knopf = (text, cls, tun) => { const b = h('button', { type: 'button', cls: 'sf2-knopf ' + (cls || '') }, mitMuenze(text)); b.addEventListener('click', tun); return b; };
+    const sternText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
-    // ---------- Kern ----------
-    function neu(tag, kann) {
-        let s = tag.saat;
-        const zufall = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-        const liste = [];
-        for (let t = 1; t < SCHICHT - 14; t += tag.abstand * (.7 + .6 * zufall())) liste.push({ t: Math.round(t), typ: 'BPSBP'[Math.floor(zufall() * 5)] });
-        const n = tag.koeche === 2 && kann.dreamteam ? 2 : 1;
-        return { tag, kann, t: 0, liste, plaetze: Array(kann.sortiert ? 4 : 3).fill(null), koch: Array.from({ length: n }, () => ({ wo: null, k: null })),
-            kasse: [0, 0], zweite: false, band: false, halter: [null, null], bons: 0, weg: 0, fertig: 0, verloren: [], log: [] };
+    // ---------- Töne (aus, bis man sie einschaltet) ----------
+    let ac = null;
+    function ton(...folge) {
+        if (!stand().ton) return;
+        try {
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+            folge.forEach(([f, t, d]) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.12, z); g.gain.exponentialRampToValueAtTime(.001, z + d); o.connect(g).connect(ac.destination); o.start(z); o.stop(z + d); });
+        } catch (e) { /* kein Ton möglich */ }
     }
-    const phase = o => G[o.typ].phasen[o.p];
-    const dringend = o => phase(o)[0] === 'A' && o.p > 0 && G[o.typ].phasen[o.p - 1][0] === 'W' && o.rest === phase(o)[1];
-    const gesperrt = z => z.kann.schluessel || z.band;
-    const summe = z => z.kasse[0] + z.kasse[1];
-
-    // Koch k zu Platz i schicken; liefert null oder den Grund, warum es nicht geht
-    function schicke(z, k, i) {
-        const koch = z.koch[k], o = z.plaetze[i];
-        if (!koch || !o) return 'leer';
-        if (koch.k) return 'kasse';
-        if (z.koch.some((x, j) => j !== k && x.wo === i)) return 'besetzt';
-        if (koch.wo !== null && koch.wo !== i && z.plaetze[koch.wo] && z.plaetze[koch.wo].begonnen && !z.kann.jongleur) return 'klebt';
-        koch.wo = i;
-        return null;
-    }
-    function takt(z) {
-        z.t++;
-        // neue Gäste
-        z.liste.filter(b => !b.da && b.t <= z.t).forEach(b => {
-            const i = z.plaetze.indexOf(null);
-            if (i < 0) { if (z.t - b.t > 12) { b.da = true; z.weg++; z.log.push({ art: 'weg', text: 'Ein Gast geht, weil die Schlange zu lang ist.' }); } return; }
-            b.da = true; z.plaetze[i] = { typ: b.typ, p: 0, rest: G[b.typ].phasen[0][1], steht: 0, geduld: z.tag.geduld, begonnen: false };
-        });
-        const art = z.plaetze.map(o => o ? phase(o)[0] : '-');
-        // Köche
-        z.koch.forEach((c, k) => {
-            if (c.k) { kassiere(z, k); return; }
-            const o = c.wo === null ? null : z.plaetze[c.wo];
-            if (!o) { c.wo = null; return; }
-            if (art[c.wo] !== 'A') return;
-            o.begonnen = true; o.steht = 0;
-            if (--o.rest === 0) {
-                o.p++;
-                if (o.p >= G[o.typ].phasen.length) {
-                    const betrag = G[o.typ].preis + (z.kann.meisterkasse ? 1 : 0);
-                    z.fertig++; z.plaetze[c.wo] = null; c.wo = null;
-                    c.k = { schritt: 0, betrag, alt: null, neu: null, topf: z.zweite ? k : 0, warte: 0 };
-                } else o.rest = phase(o)[1];
-                o.gerade = true;
-            }
-        });
-        // was von selbst läuft, was verbrennt, wer geht
-        z.plaetze.forEach((o, i) => {
-            if (!o) return;
-            if (art[i] === 'W' && !o.gerade) { if (--o.rest === 0) { o.p++; o.rest = phase(o)[1]; o.steht = 0; } }
-            else if (!o.gerade && dringend(o) && !z.koch.some(c => c.wo === i) && ++o.steht > GEDULD) { o.p = 0; o.rest = G[o.typ].phasen[0][1]; o.steht = 0; o.begonnen = false; z.log.push({ art: 'brand', text: G[o.typ].name + ' verbrannt!' }); }
-            o.gerade = false;
-            if (--o.geduld <= 0) { z.plaetze[i] = null; z.weg++; z.koch.forEach(c => { if (c.wo === i) c.wo = null; }); z.log.push({ art: 'weg', text: 'Ein Gast ist gegangen: ' + G[o.typ].name + ' hat zu lange gedauert.' }); }
-        });
-    }
-    function kassiere(z, k) {
-        const v = z.koch[k].k, dauer = z.kann.monitor ? 1 : 2, h = z.halter;
-        if (v.schritt === 0 && !v.drin) {                                     // vor der Kasse
-            if (gesperrt(z) && h[v.topf] !== null && h[v.topf] !== k) { v.warte++; return; }
-            if (gesperrt(z)) h[v.topf] = k;
-            v.drin = true; v.tick = 0;
-        }
-        if (++v.tick < dauer) return;
-        v.tick = 0; v.schritt++;
-        if (v.schritt === 1) v.alt = z.kasse[v.topf];
-        else if (v.schritt === 2) v.neu = v.alt + v.betrag;
-        else {
-            const vorher = summe(z), weg = z.kasse[v.topf] + v.betrag - v.neu;
-            z.kasse[v.topf] = v.neu; z.bons += v.betrag;
-            if (weg !== 0) z.verloren.push({ t: z.t, wer: k, alt: v.alt, stand: vorher, neu: v.neu, betrag: weg });
-            if (h[v.topf] === k) h[v.topf] = z.kann.schluessel ? null : 'zu';      // Band von Hand: bleibt zu, bis man freigibt
-            z.koch[k].k = null;
-        }
-    }
-    // Absperrband von Hand: an = Wer zuerst kommt, sperrt ab. Nach ihm bleibt die Kasse zu, bis wieder freigegeben wird.
-    function bandUm(z) {
-        z.band = !z.band; z.halter = [null, null];
-        if (z.band) z.koch.forEach((c, k) => { if (c.k && c.k.drin && z.halter[c.k.topf] === null) z.halter[c.k.topf] = k; });
-    }
-    const MIETE = 15;      // zweite Kasse je Schicht
-    const ergebnis = z => summe(z) - (z.zweite ? MIETE : 0);
-    const vorbei = z => z.t >= SCHICHT && z.koch.every(c => !c.k);
-    // Testspieler: dringendes zuerst, dann Angefangenes, dann der ungeduldigste Gast
-    function bot(z) {
-        if (z.kann.abschnitt && !z.kann.schluessel && !z.zweite) { if (!z.band) bandUm(z); else if (z.halter[0] === 'zu') { bandUm(z); bandUm(z); } }
-        z.koch.forEach((c, k) => {
-            if (c.k) return;
-            const akt = c.wo !== null && z.plaetze[c.wo];
-            if (akt && !z.kann.jongleur) return;
-            let best = null, wert = -1;
-            z.plaetze.forEach((o, i) => {
-                if (!o || phase(o)[0] !== 'A' || z.koch.some((x, j) => j !== k && x.wo === i)) return;
-                const w = (dringend(o) ? 1000 : 0) + (o.p > 0 ? 300 : 0) + (c.wo === i ? 200 : 0) + 100 - o.geduld;
-                if (w > wert) { wert = w; best = i; }
-            });
-            if (best !== null && best !== c.wo) schicke(z, k, best);
-        });
-    }
-    window.Stadtfest = { neu, takt, schicke, bot, bandUm, ergebnis, vorbei, summe, TAGE, SCHICHT, G };
-    if (typeof document === 'undefined') return;
-
-    // =====================================================================
-    //  Oberfläche
-    // =====================================================================
-    const NP = window.NP, h = NP.h, knopf = NP.knopf, NAMEN = ['👨‍🍳 Sepp', '🧑‍🍳 Max'], TASTEN = [['1', '2', '3', '4'], ['7', '8', '9', '0']];
+    const T = { muenze: () => ton([880, 0, .1], [1320, .07, .16]), weg: () => ton([220, 0, .2], [165, .12, .25]), verlust: () => ton([330, 0, .12], [262, .1, .12], [196, .2, .3]), brand: () => ton([140, 0, .3]), sieg: () => ton([523, 0, .15], [659, .13, .15], [784, .26, .15], [1047, .39, .4]), kauf: () => ton([659, 0, .1], [988, .1, .25]) };
 
     function stadtfest(box) {
-        box.classList.add('bb-spiel', 'sf');
-        const stand = NP.lies('npStadtfest', {});
-        let tag = TAGE[0], z = null, uhr = null, laeuft = false, tempo = 600, teile = [], zweite = false;
-        const tage = h('div', { cls: 'sf-tage' }), kopf = h('div', { cls: 'sf-kopf' }), kassenfeld = h('div', { cls: 'sf-kassen' }), bretter = h('div', { cls: 'np-gerichte' }), knoepfe = h('div', { cls: 'bb-knoepfe' });
-        const meldung = h('p', { cls: 'bb-meldung', role: 'status' }), ende = h('div', {});
-        box.append(tage, kopf, kassenfeld, bretter, knoepfe, meldung, ende);
+        box.classList.add('sf2'); box.textContent = '';
+        const q = new URLSearchParams(location.search).get('muenzen');
+        if (q) { const s = stand(); s.muenzen = Math.max(s.muenzen, Math.min(5000, +q || 0)); speichere(s); }
 
-        const kann = () => { const a = NP.lies('npAbzeichen', {}), k = {}; Object.keys(a).forEach(x => { k[x] = true; }); return k; };
-        const sage = (t, art) => { meldung.textContent = t; meldung.className = 'bb-meldung ' + (art || ''); };
+        const buehne = h('div', { cls: 'sf2-buehne' }), leiste = h('div', { cls: 'sf2-leiste' }), dialog = h('div', { cls: 'sf2-dialog', hidden: '' }), melder = h('div', { cls: 'sf2-melder', role: 'status' });
+        box.append(leiste, buehne, melder, dialog);
+        let z = null, bild = null, level = null, laeuft = false, rest = 0, zuletzt = 0, tempo = 600, zweite = false, rahmen = 0, wahl = null, meldezeit = 0;
 
-        function zeigeTage() {
-            tage.textContent = '';
-            TAGE.forEach(t => {
-                const st = stand[t.id] || 0, b = h('button', { type: 'button', cls: 'sf-tag', 'aria-pressed': String(t === tag) }, [h('strong', { text: t.name + ': ' + t.titel }), h('span', { cls: 'sf-sterne', 'aria-label': st + ' von 3 Sternen', text: '★'.repeat(st) + '☆'.repeat(3 - st) }), h('small', { text: 'Ziel ' + t.ziel + ' €' + (stand[t.id + 'b'] ? ' · Bestes: ' + stand[t.id + 'b'] + ' €' : '') })]);
-                b.addEventListener('click', () => { tag = t; neuStart(); });
-                tage.append(b);
+        function schliesse() { dialog.hidden = true; dialog.textContent = ''; }
+        function oeffne(...teile) { dialog.textContent = ''; const k = h('div', { cls: 'sf2-fenster', role: 'dialog', 'aria-modal': 'true' }, teile.filter(Boolean)); dialog.append(k); dialog.hidden = false; const b = k.querySelector('.haupt') || k.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+        dialog.addEventListener('click', e => { if (e.target === dialog && dialog.dataset.zu !== 'nein') schliesse(); });
+        function sage(t, art, dauer) { melder.textContent = t; melder.className = 'sf2-melder da ' + (art || ''); clearTimeout(meldezeit); meldezeit = setTimeout(() => { melder.className = 'sf2-melder'; }, dauer || 3800); }
+
+        // =====================================================================
+        //  Festkarte
+        // =====================================================================
+        function karte() {
+            halt(); cancelAnimationFrame(rahmen); z = null; bild = null; schliesse(); melder.className = 'sf2-melder';
+            const s = stand(), ks = kann(), sterne = S.LEVEL.reduce((a, l) => a + ((s.level[l.id] || {}).s || 0), 0);
+            leiste.textContent = '';
+            leiste.append(h('strong', { text: '🎪 Stadtfest' }), h('span', { cls: 'sf2-muenzen' }, mitMuenze('@ ' + s.muenzen)), h('span', { text: '★ ' + sterne + ' / ' + S.LEVEL.length * 3 }), h('span', { cls: 'sf2-platz' }), tonKnopf(), vollKnopf());
+            buehne.textContent = ''; buehne.className = 'sf2-buehne karte';
+            buehne.innerHTML = kartenbild();                                               // fester Text, keine Eingaben
+            const stelle = (id, e) => { e.style.left = ORTE[id][0] + '%'; e.style.top = ORTE[id][1] + '%'; buehne.append(e); };
+            const aktuell = S.LEVEL.find(l => offen(s, l.id) && !(s.level[l.id] || {}).s);
+            S.LEVEL.forEach(l => {
+                const d = s.level[l.id] || {}, auf = offen(s, l.id);
+                const b = h('button', { type: 'button', cls: 'sf2-ort' + (auf ? '' : ' zu') + (d.s ? ' fertig' : '') + (aktuell === l ? ' jetzt' : ''), 'aria-label': 'Level ' + l.id + ': ' + l.name + (auf ? ', ' + (d.s || 0) + ' von 3 Sternen' : ', noch gesperrt') }, [h('span', { cls: 'sf2-nr', text: auf ? String(l.id) : '🔒' }), h('span', { cls: 'sf2-name', text: l.name }), h('span', { cls: 'sf2-sterne', text: sternText(d.s || 0) })]);
+                b.addEventListener('click', () => auf ? vorLevel(l) : sage('Schaffe erst Level ' + (l.id - 1) + '.', 'info'));
+                stelle(l.id, b);
             });
-            ['Station 4.4', 'Station 4.5'].forEach(x => tage.append(h('div', { cls: 'sf-tag zu' }, [h('strong', { text: '🔒 ' + x }), h('small', { text: 'Dieser Festtag kommt mit der Station.' })])));
+            S.STATIONEN.forEach(x => {
+                const hat = s.gekauft.includes(x.nr), aktiv = x.faehigkeiten.filter(f => ks[f]).length;
+                const b = h('button', { type: 'button', cls: 'sf2-station' + (x.bald ? ' bald' : hat ? ' hat' : s.muenzen >= x.preis ? ' kaufbar' : ''), 'aria-label': 'Station ' + x.nr + ' ' + x.name }, [h('span', { cls: 'sf2-dach' }), h('span', { cls: 'sf2-sbild', text: x.bild }), h('strong', { text: x.nr }), h('small', {}, mitMuenze(x.bald ? 'bald' : hat ? aktiv + '/' + x.faehigkeiten.length + ' 💪' : '@ ' + x.preis))]);
+                b.addEventListener('click', () => station(x));
+                stelle(x.nr, b);
+            });
+            if (!s.level[1] && !s.gesehen) { s.gesehen = true; speichere(s); willkommen(); }
         }
-        function neuStart() {
-            halt(); z = neu(tag, kann()); z.zweite = zweite && !!z.kann.ruhig && z.koch.length === 2; ende.textContent = '';
-            zeigeTage(); baue(); zeige();
-            sage(tag.text + (tag.koeche === 2 && z.koch.length < 2 ? ' Max darf erst mithelfen, wenn du die Fähigkeit „Zweiter Koch“ hast (4.1, Rushhour zu zweit).' : ''), 'info');
+        function willkommen() {
+            oeffne(h('h3', { text: 'Willkommen auf dem Stadtfest!' }), h('p', { text: 'Sepp hat einen Foodtruck gekauft. Arbeite dich vom Schulhof bis zum großen Feuerwerk vor.' }),
+                h('ul', {}, ['Jede Schicht bringt Münzen, auch wenn du das Ziel verfehlst.', 'Irgendwann kommt ein Level, das du mit deinen Fähigkeiten nicht schaffst. Das ist Absicht.', 'Dann kaufst du mit deinen Münzen eine Station und lernst dort, was dir fehlt.'].map(t => h('li', { text: t }))), h('div', { cls: 'sf2-reihe' }, [knopf('Los geht’s', 'haupt', () => vorLevel(S.LEVEL[0]))]));
         }
-        function los() { if (!z || vorbei(z) || z.t === 0) { neuStart(); sage(''); } laeuft = true; clearInterval(uhr); uhr = setInterval(schritt, tempo); zeige(); }
-        function halt() { clearInterval(uhr); laeuft = false; }
+        function faehigkeitenZeile() {
+            const ks = Object.keys(kann());
+            return h('p', { cls: 'sf2-fzeile' }, ks.length ? ['Deine Fähigkeiten: '].concat(ks.map(f => h('span', { title: NP.faehigkeit(f).wirkung, text: FAEHIG_BILD[f] + ' ' + NP.faehigkeit(f).kann }))) : ['Du hast noch keine Fähigkeiten.']);
+        }
+        function vorLevel(l) {
+            const s = stand(), d = s.level[l.id] || {}, k = kann();
+            const miete = k.ruhig && k.dreamteam && l.koeche === 2 ? h('input', { type: 'checkbox' }) : null;
+            if (miete) { miete.checked = zweite; miete.addEventListener('change', () => { zweite = miete.checked; }); } else zweite = false;
+            oeffne(h('small', { cls: 'sf2-oben', text: l.ort + ' · Level ' + l.id }), h('h3', { text: l.name }), h('p', { text: l.text }),
+                h('p', { cls: 'sf2-ziel' }, ['Ziel: ', h('strong', { text: l.ziel + ' €' }), d.b ? ' · dein Bestes: ' + d.b + ' € ' + sternText(d.s || 0) : '']),
+                l.koeche === 2 && !k.dreamteam ? h('p', { cls: 'sf2-warn', text: 'Für dieses Level wären zwei Köche gut. Max arbeitet erst mit, wenn du „Zweiter Koch“ kannst (Station 4.1).' }) : null,
+                faehigkeitenZeile(), miete ? h('label', { cls: 'sf2-miete' }, [miete, ' zweite Kasse mieten (' + S.MIETE + ' €)']) : null,
+                h('div', { cls: 'sf2-reihe' }, [knopf('▶ Schicht beginnen', 'haupt', () => spiele(l)), knopf('Zurück', '', schliesse)]));
+        }
+        function station(x) {
+            const s = stand(), a = geloest(), hat = s.gekauft.includes(x.nr);
+            if (x.bald) { oeffne(h('h3', { text: 'Station ' + x.nr + ': ' + x.name }), h('p', { text: 'Diese Station wird noch gebaut. Mit ihr kommen neue Fähigkeiten und neue Level.' }), h('div', { cls: 'sf2-reihe' }, [knopf('Zurück', 'haupt', schliesse)])); return; }
+            const liste = h('ul', { cls: 'sf2-fliste' }, x.faehigkeiten.map(id => {
+                const f = NP.faehigkeit(id), da = !!a[id];
+                return h('li', { cls: hat && da ? 'aktiv' : '' }, [h('span', { cls: 'sf2-fbild', text: FAEHIG_BILD[id] }), h('span', {}, [h('strong', { text: f.kann }), h('span', { text: f.wirkung }), h('small', { text: hat ? (da ? '✅ gelernt und aktiv' : '📖 Aufgabe: ' + f.weg) : da ? '✔ Aufgabe schon gelöst, wirkt sofort nach dem Kauf' : '🔒 nach dem Kauf zu lernen' })]), hat && !da ? h('a', { cls: 'sf2-knopf', href: f.seite, text: 'Lernen →' }) : '']);
+            }));
+            const fehlt = x.preis - s.muenzen;
+            oeffne(h('small', { cls: 'sf2-oben', text: hat ? 'gekauft' : 'Preis: ' + x.preis + ' Münzen · du hast ' + s.muenzen }), h('h3', { text: x.bild + ' Station ' + x.nr + ': ' + x.name }), liste,
+                h('div', { cls: 'sf2-reihe' }, [
+                    hat ? h('a', { cls: 'sf2-knopf haupt', href: x.seite, text: 'Zur Station →' }) : fehlt > 0 ? h('span', { cls: 'sf2-warn', text: 'Dir fehlen noch ' + fehlt + ' Münzen. Spiele ein Level noch einmal, das du schon gut kannst.' }) : knopf('Für @ ' + x.preis + ' kaufen', 'haupt', () => kaufe(x)), knopf('Zurück', '', () => { if (!z) karte(); else schliesse(); })]));
+        }
+        function kaufe(x) {
+            const s = stand(); if (s.muenzen < x.preis || s.gekauft.includes(x.nr)) return;
+            s.muenzen -= x.preis; s.gekauft.push(x.nr); speichere(s); T.kauf(); karte(); station(x);
+            sage('Station ' + x.nr + ' gehört dir! Löse dort die Aufgaben, dann wirken die Fähigkeiten hier.', 'gut', 6000);
+            document.dispatchEvent(new CustomEvent('stadtfest-stand'));
+        }
+
+        // =====================================================================
+        //  Schicht
+        // =====================================================================
+        function spiele(l) {
+            schliesse(); level = l; z = S.neu(l, kann()); z.zweite = zweite && !!z.kann.ruhig && z.koch.length === 2; wahl = null;
+            buehne.textContent = ''; buehne.className = 'sf2-buehne szene';
+            const cv = h('canvas', { role: 'img', 'aria-label': 'Foodtruck mit Köchen, Gästen und Kasse. Steuerung mit den Tasten 1 bis 4' + (z.koch.length > 1 ? ' für Sepp und 7 bis 0 für Max' : '') });
+            buehne.append(cv); bild = new window.StadtfestBild(cv); bild.start(z);
+            cv.addEventListener('pointerdown', e => {
+                const t = bild.treffer(e.clientX, e.clientY); if (!t || !z) return; e.preventDefault();
+                if (!laeuft) { weiter(); return; }
+                if (t.kasse !== undefined) band(); else schickeAuto(t.platz);
+            });
+            rest = 0; weiter(); cancelAnimationFrame(rahmen); zuletzt = performance.now(); rahmen = requestAnimationFrame(schleife); zeigeLeiste();
+            if (l.id === 1 && !(stand().level[1])) sage('Klicke auf eine Bestellung, um Sepp dorthin zu schicken. ✋ heißt: Hier wird ein Koch gebraucht.', 'info', 9000);
+            else if (l.id === 2 && !(stand().level[2])) sage('🔥 Das Patty brät von selbst. Danach muss es gewendet werden, sonst verbrennt es.', 'info', 8000);
+        }
+        function weiter() { laeuft = true; zeigeLeiste(); }
+        function halt() { laeuft = false; }
+        function schleife(jetzt) {
+            if (!z || !bild || !document.body.contains(buehne)) return;
+            const dt = Math.min(.1, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
+            if (laeuft) { rest += dt * 1000; while (rest >= tempo && laeuft) { rest -= tempo; schritt(); if (!z) return; } }
+            bild.male(z, laeuft || S.vorbei(z) ? dt : 0);
+            if (!laeuft && !S.vorbei(z)) pausenbild();
+            rahmen = requestAnimationFrame(schleife);
+        }
+        function pausenbild() { const c = bild.c; c.fillStyle = 'rgba(15,23,42,.45)'; c.fillRect(0, 0, 960, 560); bild.wort('Pause – tippen zum Weiterspielen', 480, 280, 32, '#fff'); }
         function schritt() {
-            const n = z.log.length, v = z.verloren.length;
-            takt(z);
-            if (z.log.length > n) { const l = z.log[z.log.length - 1]; sage(l.text, 'schlecht'); }
-            if (z.verloren.length > v && z.kann.scheduler) { const l = z.verloren[z.verloren.length - 1]; sage('💸 ' + l.betrag + ' € verloren: ' + NAMEN[l.wer].slice(-4).trim() + ' hat mit dem alten Stand ' + l.alt + ' € gerechnet, inzwischen waren es ' + l.stand + ' €.', 'schlecht'); }
-            zeige();
-            if (vorbei(z)) fertig();
+            S.takt(z); bild.nachTakt(z);
+            z.ereignisse.forEach(e => {
+                if (e.art === 'bezahlt') T.muenze();
+                else if (e.art === 'weg') { T.weg(); sage(e.schlange ? 'Die Schlange ist zu lang, ein Gast geht.' : 'Das hat zu lange gedauert, ein Gast geht.', 'schlecht'); }
+                else if (e.art === 'brand') { T.brand(); sage(S.G[e.typ].name + ' verbrannt! Noch einmal von vorn.', 'schlecht'); }
+                else if (e.art === 'verloren') { T.verlust(); sage(z.kann.scheduler ? '💸 ' + NAMEN[e.wer] + ' rechnete mit ' + e.alt + ' €, inzwischen waren es ' + e.stand + ' €. ' + e.betrag + ' € sind weg.' : '💸 Da stimmt etwas nicht: ' + e.betrag + ' € sind einfach verschwunden.', 'schlecht', 5000); }
+            });
+            zeigeLeiste();
+            if (S.vorbei(z)) ende();
+        }
+        function zeigeLeiste() {
+            if (!z) return;
+            const g = S.ergebnis(z), anteil = Math.max(0, Math.min(1, g / level.ziel)), zeit = Math.max(0, 1 - z.t / level.dauer);
+            if (!leiste.querySelector('.sf2-hud')) {
+                leiste.textContent = '';
+                leiste.append(h('span', { cls: 'sf2-hud zeit' }, [h('i'), h('b')]), h('span', { cls: 'sf2-hud geld' }, [h('i'), h('b')]), h('span', { cls: 'sf2-weg' }), h('span', { cls: 'sf2-platz' }));
+                const r = h('span', { cls: 'sf2-tasten' }); leiste.append(r);
+                if (z.koch.length > 1) { const w = h('span', { cls: 'sf2-wahl', role: 'group', 'aria-label': 'Wer soll gehen?' }); [null, 0, 1].forEach(i => { const b = knopf(i === null ? 'Auto' : NAMEN[i], 'klein', () => { wahl = i; bild.gewaehlt = i; w.querySelectorAll('button').forEach((y, n) => y.setAttribute('aria-pressed', String([null, 0, 1][n] === i))); }); b.setAttribute('aria-pressed', String(wahl === i)); w.append(b); }); r.append(w); }
+                if (z.kann.abschnitt && !z.kann.schluessel && z.koch.length > 1) r.append(knopf('', 'klein band', band));
+                r.append(knopf('', 'klein pause', () => { laeuft ? halt() : weiter(); zeigeLeiste(); }));
+                const t = h('select', { 'aria-label': 'Tempo' }, [['850', '🐢'], ['600', '🚶'], ['420', '🏃']].map(o => h('option', { value: o[0], text: o[1] }))); t.value = String(tempo); t.addEventListener('change', () => { tempo = +t.value; t.blur(); }); r.append(t, tonKnopf(), vollKnopf(), knopf('✕', 'klein', karte));
+            }
+            const q = s => leiste.querySelector(s);
+            q('.zeit i').style.width = zeit * 100 + '%'; q('.zeit b').textContent = '⏱ ' + Math.ceil((level.dauer - z.t > 0 ? level.dauer - z.t : 0) * tempo / 1000) + ' s';
+            q('.geld i').style.width = anteil * 100 + '%'; q('.geld b').textContent = '💰 ' + g + ' / ' + level.ziel + ' €'; q('.geld').classList.toggle('voll', g >= level.ziel);
+            q('.sf2-weg').textContent = z.weg ? '🚶 ' + z.weg + ' weg' : '';
+            q('.pause').textContent = laeuft ? '⏸' : '▶'; q('.pause').setAttribute('aria-label', laeuft ? 'Pause' : 'Weiter');
+            const b = q('.band'); if (b) { b.textContent = z.band ? '🔓 freigeben' : '🚧 absperren'; b.setAttribute('aria-pressed', String(z.band)); }
         }
         function schickeKoch(k, i) {
             if (!z || !laeuft) return;
-            const g = schicke(z, k, i), n = NAMEN[k].replace(/^\S+ /, '');
-            if (g === 'klebt') sage(n + ' bleibt, bis das Gericht fertig ist. Mit der Fähigkeit „Verzahnen“ (4.1, Rushhour allein) kannst du das ändern.', 'info');
-            else if (g === 'kasse') sage(n + ' ist gerade an der Kasse.', 'info');
-            else if (g === 'besetzt') sage('An diesem Gericht arbeitet schon jemand.', 'info');
-            zeige();
+            const g = S.schicke(z, k, i);
+            if (g === 'klebt') sage(NAMEN[k] + ' bleibt, bis das Gericht fertig ist. Weitergehen kann er erst mit „Verzahnen“ (Station 4.1).', 'info');
+            else if (g === 'kasse') sage(NAMEN[k] + ' ist gerade an der Kasse.', 'info');
         }
-        function band() { if (!z || !z.kann.abschnitt || z.kann.schluessel) return; bandUm(z); zeige(); }
+        // Klick auf einen Platz: der gewählte Koch, sonst der freie, der am nächsten steht
+        function schickeAuto(i) {
+            if (!z || !z.plaetze[i]) return;
+            if (z.koch.some(c => c.wo === i)) return;
+            if (wahl !== null && z.koch[wahl]) { schickeKoch(wahl, i); return; }
+            const wert = k => { const c = z.koch[k], o = c.wo === null ? null : z.plaetze[c.wo]; return (c.k ? 1000 : !o ? 0 : S.phase(o)[0] === 'W' ? 50 : 300) + Math.abs(bild.koch[k].x - window.StadtfestBild.PX[i]) / 20; };
+            schickeKoch(z.koch.map((c, k) => k).sort((a, b) => wert(a) - wert(b))[0], i);
+        }
+        function band() { if (!z || !laeuft || !z.kann.abschnitt || z.kann.schluessel || z.koch.length < 2) return; S.bandUm(z); zeigeLeiste(); }
 
-        function baue() {
-            bretter.textContent = '';
-            teile = z.plaetze.map((p, i) => {
-                const bild = h('span', { cls: 'np-g-bild' }), name = h('strong', {}), koch = h('span', { cls: 'np-g-koch np-folge' }), tun = h('p', { cls: 'np-g-tun' }), geduld = h('span', {}), warn = h('p', { cls: 'np-g-warn' });
-                const griffe = z.koch.map((c, k) => knopf(NAMEN[k] + ' [' + TASTEN[k][i] + ']', '', () => schickeKoch(k, i)));
-                const e = h('div', {}, [h('div', { cls: 'np-g-kopf' }, [bild, name, koch]), tun, h('div', { cls: 'sf-geduld', title: 'Geduld des Gastes' }, [geduld]), warn].concat(griffe));
-                bretter.append(e);
-                return { e, bild, name, koch, tun, geduld, warn, griffe };
-            });
-        }
-        function zeige() {
-            kopf.textContent = '';
-            kopf.append(h('span', { text: '⏱ noch ' + Math.max(0, Math.ceil((SCHICHT - z.t) * tempo / 1000)) + ' s' }), h('span', { text: '💰 ' + ergebnis(z) + ' von ' + tag.ziel + ' €' }), h('span', { text: '🍽 ' + z.fertig + ' fertig' }), h('span', { text: '🚶 ' + z.weg + ' gegangen' }));
-            kassenfeld.textContent = '';
-            (z.zweite ? [0, 1] : [0]).forEach(t => {
-                const zu = gesperrt(z) && z.halter[t] !== null;
-                const f = h('div', { cls: 'sf-kasse' + (zu ? ' zu' : '') }, [h('small', { text: z.zweite ? 'Kasse ' + (t + 1) : 'Kasse' }), h('strong', { text: z.kasse[t] + ' €' })]);
-                z.koch.forEach((c, k) => {
-                    if (!c.k || c.k.topf !== t) return;
-                    const v = c.k, n = NAMEN[k], im = v.drin;
-                    f.append(h('p', { cls: 'sf-kassiert f' + k }, [n + ' ' + (!im ? 'wartet vor der Kasse' : z.kann.scheduler ? ['① liest', '② rechnet (alt = ' + v.alt + ')', '③ schreibt ' + v.neu][v.schritt] || '' : 'kassiert')]));
-                });
-                if (z.halter[t] === 'zu') f.append(h('p', { cls: 'sf-hinweis', text: 'abgesperrt: erst freigeben!' }));
-                else if (z.kann.schluessel) f.append(h('p', { cls: 'sf-hinweis', text: zu ? '🔒 automatisch gesperrt' : '🔓 frei' }));
-                kassenfeld.append(f);
-            });
-            z.plaetze.forEach((o, i) => {
-                const t = teile[i], da = z.koch.map((c, k) => k).filter(k => z.koch[k].wo === i);
-                t.e.className = 'np-gericht ' + (o ? 'g' + o.typ : 'leer') + (o && dringend(o) && !da.length ? ' dringend' : '');
-                t.bild.textContent = o ? G[o.typ].bild : ''; t.name.textContent = o ? G[o.typ].name + ' · ' + G[o.typ].preis + ' €' : 'frei';
-                t.koch.replaceChildren(...da.map(k => h('span', { cls: 'f' + k, text: NAMEN[k] })));
-                t.tun.textContent = o ? (phase(o)[0] === 'W' ? '🔥 ' : '✋ ') + phase(o)[2] + ' (' + o.rest + ')' : 'wartet auf Gäste';
-                t.geduld.style.width = o ? o.geduld / tag.geduld * 100 + '%' : '0'; t.geduld.className = o && o.geduld < tag.geduld / 3 ? 'knapp' : '';
-                t.warn.textContent = o && dringend(o) && !da.length ? '⚠️ verbrennt gleich' : '';
-                t.griffe.forEach((b, k) => { b.disabled = !o || !laeuft; b.classList.toggle('knopf-haupt', z.koch[k].wo === i); });
-            });
-            knoepfe.textContent = '';
-            const fertigJetzt = vorbei(z);
-            knoepfe.append(knopf(laeuft ? '⏸ Pause' : fertigJetzt ? '▶ Noch eine Schicht' : z.t ? '▶ Weiter' : '▶ Schicht beginnen', 'knopf-haupt', () => { if (laeuft) { halt(); zeige(); } else los(); }));
-            if (z.kann.abschnitt && !z.kann.schluessel && z.koch.length === 2) knoepfe.append(knopf(z.band ? '🔓 Kasse freigeben [Leertaste]' : '🚧 Kasse absperren [Leertaste]', z.band ? 'knopf-haupt' : '', band));
-            if (z.kann.ruhig && tag.koeche === 2 && !laeuft && (!z.t || fertigJetzt)) { const c = h('input', { type: 'checkbox' }); c.checked = zweite; c.addEventListener('change', () => { zweite = c.checked; neuStart(); }); knoepfe.append(h('label', {}, [c, ' zweite Kasse mieten (' + MIETE + ' €)'])); }
-            const w = h('select', { 'aria-label': 'Tempo' }, [['900', 'gemütlich'], ['600', 'normal'], ['400', 'flott']].map(x => h('option', { value: x[0], text: x[1] }))); w.value = String(tempo);
-            w.addEventListener('change', () => { tempo = +w.value; if (laeuft) los(); }); knoepfe.append(h('label', {}, ['Tempo: ', w]));
-        }
-        function fertig() {
+        // =====================================================================
+        //  Abrechnung
+        // =====================================================================
+        function ende() {
             halt();
-            const geld = ergebnis(z), fehlt = z.bons - summe(z), sterne = geld >= tag.ziel ? 1 + (fehlt === 0 ? 1 : 0) + (z.weg <= 1 ? 1 : 0) : 0;
-            if (sterne > (stand[tag.id] || 0)) stand[tag.id] = sterne;
-            if (geld > (stand[tag.id + 'b'] || 0)) stand[tag.id + 'b'] = geld;
-            NP.schreib('npStadtfest', stand); zeigeTage(); zeige(); ende.textContent = '';
-            sage(geld >= tag.ziel ? 'Ziel erreicht: ' + geld + ' €! ' + '★'.repeat(sterne) : 'Schichtende: ' + geld + ' € von ' + tag.ziel + ' €.', geld >= tag.ziel ? 'gut' : 'schlecht');
-            const e = h('div', { cls: 'sf-ende' }, [h('h4', { text: 'Abrechnung' }), h('p', {}, ['Laut Bons müssten ', h('strong', { text: z.bons + ' €' }), ' in der Kasse sein, gezählt wurden ', h('strong', { text: summe(z) + ' €' }), '.', z.zweite ? ' Miete für die zweite Kasse: ' + MIETE + ' €.' : ''])]);
-            if (fehlt > 0) {
-                e.append(h('p', { cls: 'sf-fehlt', text: 'Es fehlen ' + fehlt + ' €, obwohl niemand falsch kassiert hat.' }));
-                if (z.kann.endstaende) e.append(h('ul', {}, z.verloren.slice(0, 6).map(l => h('li', { text: (l.wer ? 'Max' : 'Sepp') + ' las ' + l.alt + ' €. Bis er schrieb, waren es schon ' + l.stand + ' €. Verloren: ' + l.betrag + ' €.' }))));
-            }
-            // genau ein Vorschlag: die Fähigkeit, die jetzt am meisten hilft
-            const k = z.kann, R = [[tag.koeche === 1 && !k.jongleur, 'jongleur'], [tag.koeche === 2 && !k.dreamteam, 'dreamteam'], [fehlt > 0 && !k.scheduler, 'scheduler'], [fehlt > 0 && !k.abschnitt, 'abschnitt'], [(fehlt > 0 || tag.id === 't3') && !k.schluessel, 'schluessel'], [z.weg > 1 && !k.sortiert, 'sortiert'], [tag.id === 't3' && !k.monitor, 'monitor'], [tag.id === 't3' && !k.meisterkasse, 'meisterkasse']].find(x => x[0]);
-            const f = R && NP.faehigkeit(R[1]);
-            if (f) e.append(h('p', { cls: 'sf-tipp' }, ['💡 Das hilft dir jetzt: ', h('strong', { text: f.kann }), ' (' + f.wirkung + '). Du bekommst es in ', h('a', { href: f.seite, text: 'Station ' + f.station }), ': ' + f.weg + '.']));
-            else if (sterne < 3) e.append(h('p', { text: 'Für drei Sterne: Ziel erreichen, kein Geld verlieren und höchstens ein Gast darf gehen.' }));
-            ende.append(e);
+            const s = stand(), alt = s.level[level.id] || { s: 0, b: 0 }, st = S.sterne(z), g = S.ergebnis(z), fehlt = z.bons - S.summe(z), lohn = S.lohn(z, alt.s), bonus = lohn - Math.max(0, g);
+            s.muenzen += lohn; s.level[level.id] = { s: Math.max(alt.s, st), b: Math.max(alt.b, g) }; speichere(s); document.dispatchEvent(new CustomEvent('stadtfest-stand'));
+            if (st) { T.sieg(); bild.konfetti(); } else T.weg();
+            const l = level, k = z.kann, naechstes = S.LEVEL.find(x => x.id === l.id + 1);
+            // Was hilft als Nächstes? Zuerst eine gekaufte, noch nicht gelernte Fähigkeit, sonst die Station zur Hürde
+            const huerde = S.STATIONEN.find(x => x.nr === l.huerde), braucht = !st && huerde && huerde.faehigkeiten.some(f => !k[f]) ? huerde : null;
+            const kopf = h('div', { cls: 'sf2-endkopf ' + (st ? 'gut' : '') }, [h('span', { cls: 'sf2-grossstern', 'aria-label': st + ' von 3 Sternen', text: sternText(st) }), h('h3', { text: st ? 'Geschafft!' : 'Das Ziel war ' + l.ziel + ' €' })]);
+            const rechnung = h('dl', { cls: 'sf2-rechnung' }, [['Laut Bons', z.bons + ' €'], fehlt > 0 ? ['Verschwunden', '− ' + fehlt + ' €', 'minus'] : null, z.zweite ? ['Miete zweite Kasse', '− ' + S.MIETE + ' €', 'minus'] : null, ['In der Kasse', g + ' €', 'summe'], bonus ? ['Bonus für neue Sterne', '+ ' + bonus] : null, ['Ins Sparschwein', '@ ' + lohn, 'summe']].filter(Boolean).flatMap(x => [h('dt', { cls: x[2] || '', text: x[0] }), h('dd', { cls: x[2] || '' }, mitMuenze(x[1]))]));
+            const details = fehlt > 0 && k.endstaende ? h('ul', { cls: 'sf2-spur' }, z.verloren.slice(0, 4).map(e => h('li', { text: NAMEN[e.wer] + ' las ' + e.alt + ' €. Bis er schrieb, waren es schon ' + e.stand + ' €: ' + e.betrag + ' € weg.' }))) : null;
+            let rat = null;
+            if (braucht) {
+                const hat = s.gekauft.includes(braucht.nr), offenF = braucht.faehigkeiten.find(f => !k[f]);
+                rat = h('p', { cls: 'sf2-rat' }, [fehlt > 0 ? 'Niemand hat falsch kassiert, und trotzdem fehlt Geld. ' : 'Schneller klicken reicht hier nicht. ', hat ? h('span', {}, ['Lerne in deiner Station ' + braucht.nr + ' noch ', h('strong', { text: '„' + NP.faehigkeit(offenF).kann + '“' }), ': ' + NP.faehigkeit(offenF).weg + '.']) : h('span', {}, ['Was dir fehlt, lernst du in ', h('strong', { text: 'Station ' + braucht.nr }), s.muenzen >= braucht.preis ? '. Du hast genug Münzen!' : '. Dafür brauchst du noch ' + (braucht.preis - s.muenzen) + ' Münzen.'])]);
+            } else if (st && fehlt > 0) rat = h('p', { cls: 'sf2-rat', text: 'Ziel erreicht, aber es fehlen ' + fehlt + ' €, obwohl niemand falsch kassiert hat. Das wird in den nächsten Leveln schlimmer.' });
+            else if (st && !naechstes) rat = h('p', { cls: 'sf2-rat', text: '🎆 Das war das große Feuerwerk! Mit den Stationen 4.4 und 4.5 geht das Fest weiter.' });
+            else if (st && st < 3) rat = h('p', { cls: 'sf2-klein', text: 'Drei Sterne: Ziel erreichen, kein Geld verlieren, höchstens ein Gast geht.' });
+            else if (!st) rat = h('p', { cls: 'sf2-rat', text: 'Das ist mit deinen Fähigkeiten zu schaffen. Achte auf die Wartezeiten: Während etwas brät, ist woanders etwas zu tun.' });
+            setTimeout(() => {
+                if (!z) return;
+                dialog.dataset.zu = 'nein';
+                oeffne(kopf, rechnung, details, rat, h('div', { cls: 'sf2-reihe' }, [
+                    braucht ? knopf(s.gekauft.includes(braucht.nr) ? 'Zur Station ' + braucht.nr : 'Station ' + braucht.nr + ' ansehen', 'haupt', () => { dialog.dataset.zu = ''; karte(); station(braucht); }) : st && naechstes ? knopf('Weiter: ' + naechstes.name, 'haupt', () => { dialog.dataset.zu = ''; karte(); vorLevel(naechstes); }) : null,
+                    knopf('Noch einmal', braucht || (st && naechstes) ? '' : 'haupt', () => { dialog.dataset.zu = ''; vorLevel(l); }), knopf('Festkarte', '', () => { dialog.dataset.zu = ''; karte(); })].filter(Boolean)));
+            }, st ? 1300 : 700);
         }
+
+        // ---------- Kleinkram ----------
+        function tonKnopf() { const b = knopf('', 'klein', () => { const s = stand(); s.ton = !s.ton; speichere(s); zeig(); if (s.ton) T.muenze(); }), zeig = () => { const an = stand().ton; b.textContent = an ? '🔊' : '🔇'; b.setAttribute('aria-label', an ? 'Ton ausschalten' : 'Ton einschalten'); }; zeig(); return b; }
+        function vollKnopf() { const b = knopf('⛶', 'klein', () => { if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen(); }); b.setAttribute('aria-label', 'Vollbild'); if (!document.fullscreenEnabled) b.hidden = true; return b; }
+        const anpassen = () => { if (bild) bild.groesse(); };
+        window.addEventListener('resize', anpassen); document.addEventListener('fullscreenchange', () => setTimeout(anpassen, 60));
+        document.addEventListener('visibilitychange', () => { if (document.hidden && z && laeuft) { halt(); zeigeLeiste(); } });
         document.addEventListener('keydown', e => {
-            if (!laeuft || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key === ' ') { if (z.kann.abschnitt && !z.kann.schluessel) { band(); e.preventDefault(); } return; }
-            [0, 1].forEach(k => { const i = TASTEN[k].indexOf(e.key); if (i >= 0 && i < z.plaetze.length && k < z.koch.length) { schickeKoch(k, i); e.preventDefault(); } });
+            if (!z || !dialog.hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'p' || e.key === 'Escape') { laeuft ? halt() : weiter(); zeigeLeiste(); return; }
+            if (!laeuft) return;
+            if (e.key === ' ') { band(); e.preventDefault(); return; }
+            [0, 1].forEach(k => { const i = TASTEN[k].indexOf(e.key); if (i >= 0 && i < z.plaetze.length && k < z.koch.length && z.plaetze[i]) { schickeKoch(k, i); e.preventDefault(); } });
         });
-        neuStart();
+        karte();
     }
+
+    // Landschaft der Festkarte (Viewbox 960 × 560, Wegpunkte aus ORTE)
+    function kartenbild() {
+        const p = WEG.map(id => [ORTE[id][0] * 9.6, ORTE[id][1] * 5.6]);
+        let d = 'M' + p[0].join(' ');
+        for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], mx = (a[0] + b[0]) / 2; d += i === 7 ? ' C' + (a[0] + 75) + ' ' + a[1] + ' ' + (b[0] + 50) + ' ' + (b[1] + 40) + ' ' + b.join(' ') : ' C' + mx + ' ' + a[1] + ' ' + mx + ' ' + b[1] + ' ' + b.join(' '); }
+        const baum = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><ellipse cx="0" cy="4" rx="20" ry="6" fill="rgba(0,0,0,.15)"/><rect x="-4" y="-14" width="8" height="18" rx="3" fill="#8a5a33"/><circle cx="0" cy="-30" r="19" fill="#3f9d4f"/><circle cx="-11" cy="-21" r="13" fill="#358a45"/><circle cx="11" cy="-22" r="13" fill="#4fb35f"/></g>`;
+        const zelt = (x, y, b, f) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="3" rx="${b * .6}" ry="8" fill="rgba(0,0,0,.15)"/><rect x="${-b * .42}" y="${-b * .35}" width="${b * .84}" height="${b * .37}" fill="#fff7ed"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M0 ${-b * .85} L${-b / 2 + i * b / 6} ${-b * .33} L${-b / 2 + (i + 1) * b / 6} ${-b * .33} Z" fill="${i % 2 ? '#fff' : f}"/>`).join('')}<path d="M0 ${-b * .85} v-14 l14 5 l-14 5" fill="${f}" stroke="#78716c" stroke-width="1.5"/></g>`;
+        const haus = (x, y, f) => `<g transform="translate(${x} ${y})"><rect x="-24" y="-34" width="48" height="36" fill="#fef3c7" stroke="#d6b98a"/><path d="M-30 -32 L0 -58 L30 -32 Z" fill="${f}"/><rect x="-6" y="-16" width="12" height="18" fill="#92400e"/><rect x="-19" y="-26" width="9" height="9" fill="#7dd3fc"/><rect x="10" y="-26" width="9" height="9" fill="#7dd3fc"/></g>`;
+        const rad = `<g transform="translate(432 108)"><path d="M-30 76 L0 0 L30 76" stroke="#64748b" stroke-width="6" fill="none"/><g class="sf2-rad"><circle r="58" fill="none" stroke="#ec4899" stroke-width="5"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const w = i * Math.PI / 4, x = Math.cos(w) * 58, y = Math.sin(w) * 58; return `<path d="M0 0 L${x} ${y}" stroke="#94a3b8" stroke-width="2"/><circle cx="${x}" cy="${y}" r="9" fill="${['#f59e0b', '#0ea5e9', '#22c55e', '#a855f7'][i % 4]}"/>`; }).join('')}<circle r="7" fill="#fde047"/></g></g>`;
+        return `<svg class="sf2-landschaft" viewBox="0 0 960 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sfw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset=".16" stop-color="#be5b8c"/><stop offset=".3" stop-color="#fdba74"/><stop offset=".31" stop-color="#8fce7a"/><stop offset="1" stop-color="#6ab45c"/></linearGradient></defs><rect width="960" height="560" fill="url(#sfw)"/>
+<path d="M0 178 Q120 128 260 168 T520 158 T760 172 T960 146 V210 H0 Z" fill="#5c9f58"/><ellipse cx="420" cy="430" rx="300" ry="74" fill="#d9c7a3" opacity=".75"/><ellipse cx="640" cy="236" rx="330" ry="66" fill="#86cf72" opacity=".9"/><ellipse cx="110" cy="452" rx="130" ry="56" fill="#b8bcc4" opacity=".8"/>
+<path d="${d}" fill="none" stroke="#b08a56" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#efdcb4" stroke-width="23" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c7a873" stroke-width="2.5" stroke-dasharray="3 13" stroke-linecap="round"/>
+${rad}${haus(60, 372, '#b91c1c')}${haus(128, 352, '#1d4ed8')}${haus(492, 352, '#7c2d12')}${haus(560, 340, '#b45309')}${zelt(700, 178, 92, '#e11d48')}${zelt(822, 200, 74, '#0ea5e9')}${zelt(560, 192, 60, '#f59e0b')}${zelt(905, 452, 66, '#8b5cf6')}
+<g transform="translate(610 478)"><ellipse rx="34" ry="13" fill="#94a3b8"/><ellipse rx="28" ry="9" fill="#7dd3fc"/><rect x="-4" y="-24" width="8" height="24" fill="#cbd5e1"/><path d="M0 -26 q-16 2 -18 20 M0 -26 q16 2 18 20" stroke="#bae6fd" stroke-width="3" fill="none"/></g>
+${baum(30, 520, 1.1)}${baum(165, 530)}${baum(300, 530, .9)}${baum(250, 330)}${baum(330, 322, .8)}${baum(725, 520, 1.1)}${baum(860, 540)}${baum(935, 350, .9)}${baum(40, 258, .8)}${baum(270, 232, .7)}${baum(650, 322, .8)}${baum(925, 235, .7)}</svg>`;
+    }
+
     NP.bereit({ '[data-stadtfest]': stadtfest });
 })();
