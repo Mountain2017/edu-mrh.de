@@ -139,6 +139,7 @@
         if (f.hut === 'hoch') { pfad(c, [[-21, -26], [-17, -66], [0, -71, 17, -66], [21, -26]], hf); pfad(c, [[-40, -25], [0, -37, 40, -25], [0, -15, -40, -25]], hf); strich(c, [[-19, -33], [0, -40, 19, -33]], '#b98b2f', 4); }
         if (f.hut === 'flach') { pfad(c, [[-31, -20], [-36, -44, 0, -46], [36, -44, 31, -20], [0, -32, -31, -20]], hf); strich(c, [[-30, -21], [0, -32, 30, -21]], heller(hf, 34), 4); }
         if (f.hut === 'feder') { strich(c, [[16, -40], [44, -78, 66, -58]], TINTE, 13); strich(c, [[16, -40], [44, -78, 66, -58]], f.feder, 8.5); pfad(c, [[-25, -26], [-24, -52, 0, -53], [26, -52, 25, -26]], hf); pfad(c, [[-38, -22], [0, -38, 40, -27], [0, -14, -38, -22]], hf); }
+        if (f.hut === 'krone') { pfad(c, [[-25, -26], [-30, -56], [-14, -44], [0, -64], [14, -44], [30, -56], [25, -26], [0, -36, -25, -26]], '#e6b84a', 2.6); [[-30, -57], [0, -65], [30, -57]].forEach(q => oval(c, q[0], q[1], 3.6, 3.6, '#b5232b', 1.4)); }
         if (f.hut === 'muetze') pfad(c, [[-27, -20], [-40, -50, -12, -50], [0, -62, 14, -50], [40, -50, 27, -20], [0, -30, -27, -20]], hf);
         if (f.hut === 'helm') { pfad(c, [[-27, -18], [-24, -50, 0, -54], [24, -50, 27, -18]], hf); pfad(c, [[-42, -12], [0, -30, 42, -12], [0, -18, -42, -12]], heller(hf, -25)); strich(c, [[0, -56], [0, -24]], TINTE, 3); }
         c.restore();
@@ -342,7 +343,7 @@
         }
         mass() { const m = this.o && this.o.minB || 660; this.z = Math.min(1, this.vw / m); this.bw = this.vw / this.z; }
         ort(name) {
-            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = this.fahne = null; this.wort = this.wortAn = this.weg = this.gesicht = null; this.buehne = []; this.blitz = 0;
+            if (this.name === name) return; this.name = name; this.o = ORTE[name]; this.publikum = this.laune = this.fahne = null; this.wort = this.wortAn = this.weg = this.gesicht = this.ebene = this.licht = this.wut = null; this.buehne = []; this.blitz = 0;
             const m = Math.min(1.5, Math.max(1, this.f)); this.bilder = this.o.ebenen.map(e => [e.p, backe(e, this.o.breit, m)]); this.vorn = this.o.vorn ? backe(this.o.vorn, this.o.breit, m) : null;
             this.leute = []; this.mass(); this.cam = this.ziel = this.o.breit / 2; this.ein = 1; this.klemme(true);
         }

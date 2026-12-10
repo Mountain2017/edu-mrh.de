@@ -3,6 +3,7 @@
  *
  * Eine Geschichte besteht aus Szenen: WO.szene('id', { akt, titel, ort, schritte: [ … ] }).  Schritte (der erste Schlüssel zählt):
  *   { s: 'will', t: 'Text', m: 'froh' }          jemand spricht (m = Laune; t auch als { any, craft, stranger, disguise })
+      mit a: 'Text' hört man mit der Fähigkeit „Aside“ (ab Akt 4), was die Person verschweigt; als: anderer Name
  *   { n: 'Text' }                                 Erzähler
  *   { q: 'Original', by: 'Quelle' }               Originalzitat (eigene Schrift)
  *   { wahl: [{ t, do, dann: [ … ], wenn, siegel }] }  Entscheidung; do verändert den Stand, dann = eingeschobene Schritte

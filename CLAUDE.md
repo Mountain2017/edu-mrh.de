@@ -610,18 +610,19 @@ auf `w-seminar-time.html#materials`)
 
 **Englisch 13 Shakespeare** (gA, 8–10 Std., Lektüre *A Midsummer Night's Dream*; Plan und Stand in `material/planung-shakespeare.md`):
 `englisch/13/shakespeare/shakespeare.html` (Übersicht, Leseweg durch den *Dream*, Lehrkräfte-Bereich) und `the-wooden-o.html` (Spiel im Stil
-eines Papiertheaters: Man kommt 1592 nach London, arbeitet am Rose und begleitet Will Shakespeare; fertig: Prolog und Akt 1 bis 3, Rest als
+eines Papiertheaters: Man kommt 1592 nach London, arbeitet am Rose und begleitet Will Shakespeare; fertig: Prolog und Akt 1 bis 4, Rest als
 „coming soon“ in `WO.AKTE`). Dateien: `wo-kern.js` (Erzähler, Spielstand, Schritt-Format im Kopf, in Node testbar), `wo-bild.js` (Canvas,
 Figuren `LEUTE`, Orte `ORTE`), `wo-spiele.js` (kleine Spiele, `WO.SPIELE`), `wo-app.js` (Oberfläche, Heft „My Tables“, Bibliothek, Druck
 „Quarto“), je Akt `akte/akt-<n>.js` (Handlung als Daten), `akte/texte-<n>.js` (Notizen, Wahrheitskarten, Bibliothek),
 `akte/orte-<n>.js` (neue Figuren und Orte, nutzt `WO.malen`) und `akte/spiele-<n>.js`; neue Dateien in `the-wooden-o.html` **und** in
-`pruefe-geschichte.mjs` eintragen. „Wortbühne“ (Akt 3): `WO.MALEN` ordnet Textstellen gemalte Teile zu (`{Wort|Teile|Kommentar}`), `leinwand` (Akt 2) macht dasselbe mit einem Porträt (`WO.PORTRAET`). Speicher `localStorage
+`pruefe-geschichte.mjs` eintragen. „Wortbühne“ (Akt 3): `WO.MALEN` ordnet Textstellen gemalte Teile zu (`{Wort|Teile|Kommentar}`), `leinwand` (Akt 2) macht dasselbe mit einem Porträt (`WO.PORTRAET`). Ab
+Akt 4 tragen Reden `a:` einen Beiseite-Text (Fähigkeit „Aside“, Knopf im Dialog); in Akt 5 und im Epilog weiter nutzen. Speicher `localStorage
 'wo:…'`, `?open` öffnet alles. Regeln: erfundene Dialoge nie wie Originalzitate setzen (Originale nur über `q` mit Quelle, am Text geprüft);
 nach jedem Ereignis eine Karte documented/disputed/our invention; Bibliothek höchstens 120 Wörter je Eintrag und nie Pflicht; Fähigkeiten
 sind Fachwissen und echte Hürden. Nach Änderungen `node englisch/13/shakespeare/material/generator/pruefe-geschichte.mjs` (nur lokal:
 Zufallsdurchläufe, Balance). Theaterzeichnung für Spiel und Blatt aus `material/generator/playhouse.mjs` (SVG; fürs Blatt als
 `playhouse-linien.pdf`). Blätter mit eigener `ab-vorlage.tex` (Carlito über Dateinamen laden, sonst fehlen fett und kursiv).
-**Nummerierung** (Vorgabe der Lehrkraft): Kürzel des Themenbereichs + Nummer darin, hier `SH 1`, `SH 2` … (Dateien `sh-1-playhouse.tex`,
+**Nummerierung** (Vorgabe der Lehrkraft): Kürzel des Themenbereichs + Nummer darin, hier `SH 1`, `SH 2` … in der Reihenfolge der Akte (Dateien `sh-1-playhouse.tex`,
 Lösung `…-lsg`), fortlaufend ohne Rückfrage.
 
 **Weitere Fächer**: `mathe/` (12: Exponential-/ln-Funktion, Umkehrfunktion; Lerneinheiten von Angelika Wehle, als Einzeldateien mit `fremdseite-einbinden.py` übernommen, ohne Rahmenseite direkt auf `mathe.html` verlinkt: 8 `8/schnittpunkte-gleichungen/` (Teil 1 Schnittpunkte, Teil 2 grafisch lösen, Reiter-Logik der Seite), 12 `12/funktionenscharen/` (Ertragsgesetz; eingebunden mit `--css` gegen zu breite Tabellen auf dem Handy, beim Neu-Einbinden die Regeln aus dem Kopfblock wieder mitgeben; Fortschritt in `localStorage 'duenger-lerneinheit-v1'`), 12 `12/strichomat/` (Lernspiel Stammfunktionen von Potenzen, zu zweit, ohne Speicher; `--css ".say .face{flex:none}"`, ohne Seitenleisten-Variante); bei den Lerneinheiten je eine Variante `*-seitenleiste.html` mit Seitenleiste im edu-mrh-Stil, erzeugt aus der eingebundenen Datei (bei neuer Fassung der Autorin erst einbinden, dann `python3 tools/lernsequenz-seitenleiste.py`; Seitenleisten-Blöcke zwischen `<!-- Seitenleiste (Variante) -->`)),
