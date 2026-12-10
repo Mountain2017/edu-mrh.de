@@ -599,7 +599,7 @@ Kopf, Lösungen als Hash in `data-loesung`, Hash-Werkzeug im Lehrkräfte-Bereich
 13 `questions-on-the-text/` (→ AB, eigene Vorlage; verschlüsselter Online-Check
 `checks/check-1-questions-on-the-text.html`, unverlinkt), 13 `us-midterms/` (Selbstlernseite
 US-System + Midterms 2026, Stand der Zahlen 9.11.2026 in `us-midterms.js`: `SEATS`, `HISTORY`, `QSEATS`;
-Spiele-Station `#play`: Branch Blitz, Who's who, Nachfolge, Bill Quest, Rollenspiel Gridlock), 13 `ireland/` (Selbstlernsequenz ca. 90 min, ohne Arbeitsblatt: Geschichte Irlands in „Moments“ (Kap. 1–6), Ursachenketten „Trace it back“, Identitäten (6 Personas), Schreibwerkstatt Speech/Article mit „assess“, historische oder moderne Stimme; Bilder nur als Links auf Wikipedia (Stand 11/2026 geprüft); Logik `ireland.js`, Speicher `localStorage 'irl13:'`); W-Seminar „Time“ (12/13) in
+Spiele-Station `#play`: Branch Blitz, Who's who, Nachfolge, Bill Quest, Rollenspiel Gridlock), 13 `ireland/` (Selbstlernsequenz ca. 90 min, ohne Arbeitsblatt: Geschichte Irlands in „Moments“ (Kap. 1–6), Ursachenketten „Trace it back“, Identitäten (6 Personas), Schreibwerkstatt Speech/Article mit „assess“, historische oder moderne Stimme; Bilder nur als Links auf Wikipedia (Stand 11/2026 geprüft); Logik `ireland.js`, Speicher `localStorage 'irl13:'`); 13 `shakespeare/` (Story-Spiel „The Wooden O“, → AB, siehe eigener Absatz unten); W-Seminar „Time“ (12/13) in
 `englisch/w-seminar-time/` (Kursplan siehe eigener Abschnitt: `w-seminar-time.html`,
 `research-question.html`, `research-methods.html`, Viable data `data-design.html`,
 `data-refine.html`, Pilot-Labor `pilot-lab.html` (eigene CSV → passende Maße und Diagramme, ohne Python),
@@ -607,6 +607,20 @@ Spiele-Station `#play`: Branch Blitz, Who's who, Nachfolge, Bill Quest, Rollensp
 `checks/check-1-research-methods.html` (verschlüsselt), Auswertung zentral in
 `/checks/auswertung/`; → AB `ws-w1` bis `ws-w7`, eigene Vorlage; Modulübersicht ganz unten
 auf `w-seminar-time.html#materials`)
+
+**Englisch 13 Shakespeare** (gA, 8–10 Std., Lektüre *A Midsummer Night's Dream*; Plan und Stand in `material/planung-shakespeare.md`):
+`englisch/13/shakespeare/shakespeare.html` (Übersicht, Leseweg durch den *Dream*, Lehrkräfte-Bereich) und `the-wooden-o.html` (Spiel im Stil
+eines Papiertheaters: Man kommt 1592 nach London, arbeitet am Rose und begleitet Will Shakespeare; fertig: Prolog und Akt 1, Rest als
+„coming soon“ in `WO.AKTE`). Dateien: `wo-kern.js` (Erzähler, Spielstand, Schritt-Format im Kopf, in Node testbar), `wo-bild.js` (Canvas,
+Figuren `LEUTE`, Orte `ORTE`), `wo-spiele.js` (kleine Spiele, `WO.SPIELE`), `wo-app.js` (Oberfläche, Heft „My Tables“, Bibliothek, Druck
+„Quarto“), `akte/akt-<n>.js` (Handlung als Daten) und `akte/texte-<n>.js` (Notizen, Wahrheitskarten, Bibliothek). Speicher `localStorage
+'wo:…'`, `?open` öffnet alles. Regeln: erfundene Dialoge nie wie Originalzitate setzen (Originale nur über `q` mit Quelle, am Text geprüft);
+nach jedem Ereignis eine Karte documented/disputed/our invention; Bibliothek höchstens 120 Wörter je Eintrag und nie Pflicht; Fähigkeiten
+sind Fachwissen und echte Hürden. Nach Änderungen `node englisch/13/shakespeare/material/generator/pruefe-geschichte.mjs` (nur lokal:
+Zufallsdurchläufe, Balance). Theaterzeichnung für Spiel und Blatt aus `material/generator/playhouse.mjs` (SVG; fürs Blatt als
+`playhouse-linien.pdf`). Blätter mit eigener `ab-vorlage.tex` (Carlito über Dateinamen laden, sonst fehlen fett und kursiv).
+**Nummerierung** (Vorgabe der Lehrkraft): Kürzel des Themenbereichs + Nummer darin, hier `SH 1`, `SH 2` … (Dateien `sh-1-playhouse.tex`,
+Lösung `…-lsg`), fortlaufend ohne Rückfrage.
 
 **Weitere Fächer**: `mathe/` (12: Exponential-/ln-Funktion, Umkehrfunktion; Lerneinheiten von Angelika Wehle, als Einzeldateien mit `fremdseite-einbinden.py` übernommen, ohne Rahmenseite direkt auf `mathe.html` verlinkt: 8 `8/schnittpunkte-gleichungen/` (Teil 1 Schnittpunkte, Teil 2 grafisch lösen, Reiter-Logik der Seite), 12 `12/funktionenscharen/` (Ertragsgesetz; eingebunden mit `--css` gegen zu breite Tabellen auf dem Handy, beim Neu-Einbinden die Regeln aus dem Kopfblock wieder mitgeben; Fortschritt in `localStorage 'duenger-lerneinheit-v1'`), 12 `12/strichomat/` (Lernspiel Stammfunktionen von Potenzen, zu zweit, ohne Speicher; `--css ".say .face{flex:none}"`, ohne Seitenleisten-Variante); bei den Lerneinheiten je eine Variante `*-seitenleiste.html` mit Seitenleiste im edu-mrh-Stil, erzeugt aus der eingebundenen Datei (bei neuer Fassung der Autorin erst einbinden, dann `python3 tools/lernsequenz-seitenleiste.py`; Seitenleisten-Blöcke zwischen `<!-- Seitenleiste (Variante) -->`)),
 `physik/` (9 Energie-Trainer `9/energie/` (Rahmenseite `energie.html` + `energie-trainer.html`), 9 Arbeit-Trainer `9/arbeit/` (Rahmenseite `arbeit.html` + `arbeit-trainer.html`, Kronen-Puzzle, Illustrationen mit Canva erstellt und eingebettet), 10 Berlinfahrt-Lernpfad, 11 Federpendel + Protokoll, 11 Spezielle Relativitätstheorie (siehe unten), 11 Gravitations-Trainer `11/gravitation/` (Rahmenseite `gravitation.html` + `gravitation-trainer.html`), 12 Lorentzkraft; die drei Trainer sind von Peter Sobek, als Einzeldateien übernommen – Urheberangabe in Kopf, Fußzeile und PDF-Zusammenfassung erhalten; Veröffentlichung mit seiner Genehmigung (Stand 2026-11), Vermerk in den Fußzeilen),
