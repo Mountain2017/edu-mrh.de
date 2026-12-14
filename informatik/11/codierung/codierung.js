@@ -635,6 +635,9 @@
         for (var z = 0; z < N; z++) for (var s = 0; s < N; s++) {
             (function (zz, ss) {
                 var b = el('button', { type: 'button', cls: 'cd-zfeld' + (ss === 5 ? ' pruefspalte' : '') + (zz === 5 ? ' pruefzeile' : ''), 'aria-label': 'Zeile ' + (zz + 1) + ', Spalte ' + (ss + 1) });
+                // feste Plätze: Spalte/Zeile 6 ist der schmale Abstand vor den Prüfbits
+                b.style.gridColumn = ss < 5 ? ss + 1 : 7;
+                b.style.gridRow = zz < 5 ? zz + 1 : 7;
                 b.addEventListener('click', function () { klick(zz, ss); });
                 zellen.push(b); raster.appendChild(b);
             })(z, s);
