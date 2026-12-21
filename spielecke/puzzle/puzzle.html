@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- Spielecke, nicht verlinkt (siehe ../.htaccess). Aufbau: formen.js (Geometrie), motive.js (Bilder),
+     zeichnen.js (Teile, Tisch, Animation), spiel.js (Regeln, Bedienung, Speichern). -->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Puzzletisch | Spielecke – edu-mrh.de</title>
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <link rel="stylesheet" href="/englisch/5/fonts/fonts.css">
+    <link rel="stylesheet" href="puzzle.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="icon"><a href="https://edu-mrh.de/">🧩</a></span>
+                <span>edu-mrh Spielecke</span>
+            </div>
+            <div class="nav-links">
+                <a href="../index.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <g id="i-lasso"><path d="M4 4h4M12 4h4M20 4v4M20 12v4M4 8v4M4 16v4h4M12 20h3"/><path d="M15 14l6 3-3 1-1 3z"/></g>
+            <g id="i-rand"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z" stroke-dasharray="2 2"/></g>
+            <g id="i-besen"><path d="M14 3l-3 9M7 12h9l2 9H4z M8 21l1-4M13 21l-.5-4"/></g>
+            <g id="i-geist"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.3"/></g>
+            <g id="i-deckel"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8M12 12v8"/></g>
+            <g id="i-tipp"><path d="M9 17h6M10 20.5h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.6 1.2.6 1.7h6c0-.5 0-1.2.6-1.7A6 6 0 0 0 12 3z"/></g>
+            <g id="i-pruef"><path d="M4 12l5 5L20 6"/></g>
+            <g id="i-passt"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g>
+            <g id="i-mehr"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g>
+            <g id="i-zu"><path d="M6 6l12 12M18 6L6 18"/></g>
+            <g id="i-gross"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></g>
+            <g id="i-kippen"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></g>
+            <g id="i-kiste"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g>
+        </defs>
+    </svg>
+
+    <!-- ==================== Schachtel packen ==================== -->
+    <main id="aufbau" class="aufbau">
+        <div class="aufbau-innen">
+            <div class="links">
+                <h1>Puzzletisch</h1>
+                <p class="lead">Leg dein Motiv in die Schachtel und such dir aus, wie es zerschnitten wird.</p>
+
+                <div class="weiter" id="weiter" hidden>
+                    <canvas id="weiterBild" width="120" height="90"></canvas>
+                    <div>
+                        <strong>Angefangenes Puzzle</strong>
+                        <span id="weiterText"></span>
+                    </div>
+                    <button type="button" class="knopf gelb" id="weiterJa">Weiterpuzzeln</button>
+                    <button type="button" class="knopf leise" id="weiterNein">Verwerfen</button>
+                </div>
+
+                <div class="schachtel" id="schachtel">
+                    <canvas id="vorschau" aria-label="Vorschau des Puzzles"></canvas>
+                    <div class="aufkleber" aria-hidden="true"><b id="klebZahl">54</b><span>Teile</span></div>
+                </div>
+                <div class="ausschnitt" id="ausschnitt">
+                    <span>Bild verschieben: auf der Schachtel ziehen</span>
+                    <label>Zoom <input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+                </div>
+            </div>
+
+            <form class="rechts" id="wahl">
+                <fieldset>
+                    <legend>Motiv</legend>
+                    <div class="motive" id="motive">
+                        <label class="eigenes" id="eigenes">
+                            <input type="file" id="datei" accept="image/*,video/mp4,video/webm,video/quicktime">
+                            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+                            <span id="eigenesText">Eigenes Bild oder Video</span>
+                        </label>
+                    </div>
+                    <p class="klein">Auch per Ziehen oder Einfügen. Die Datei bleibt auf deinem Gerät.</p>
+                    <p class="fehler" id="fehler" role="alert" hidden></p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Format</legend>
+                    <div class="reihe formate" id="formate"></div>
+                    <div class="reihe zwei" id="anpassungen">
+                        <label class="wahlknopf"><input type="radio" name="anpassung" value="schneiden"><span>Bild zuschneiden</span></label>
+                        <label class="wahlknopf"><input type="radio" name="anpassung" value="strecken"><span>Bild strecken</span></label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Teile</legend>
+                    <div class="reihe vier" id="stufen"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Schnitt</legend>
+                    <div class="reihe vier" id="formen"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Einrasten</legend>
+                    <div class="stapel">
+                        <label class="zeile"><input type="radio" name="modus" value="richtig"><span><b>Nur am richtigen Platz</b> Passende Nachbarn verbinden sich auch neben dem Brett.</span></label>
+                        <label class="zeile"><input type="radio" name="modus" value="ueberall"><span><b>An jedem Platz</b> Ob ein Teil stimmt, musst du selbst sehen.</span></label>
+                        <label class="zeile"><input type="radio" name="modus" value="frei"><span><b>Gar nicht</b> Teile bleiben genau da, wo du sie hinlegst.</span></label>
+                        <label class="zeile"><input type="checkbox" id="drehen"><span><b>Teile liegen verdreht</b> Antippen dreht ein Teil weiter.</span></label>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="knopf gelb gross" id="start">Puzzle auslegen</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== Tisch ==================== -->
+    <div id="buehne" class="buehne" hidden>
+        <canvas id="tisch" tabindex="0" role="application" aria-label="Puzzletisch. Eingabetaste nimmt ein Teil auf oder legt es ab, Pfeiltasten bewegen es, N wechselt zum nächsten Teil, R dreht, Ziffern legen es in ein Fach."></canvas>
+
+        <div class="kopf">
+            <div class="stand">
+                <button type="button" class="werkzeug" id="zurueck" title="Zurück zur Schachtel (der Stand bleibt gespeichert)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Schachtel</span></button>
+                <div class="zaehler"><b id="gelegt">0</b><span id="gesamt">von 54</span><i><u id="balken"></u></i></div>
+                <span class="uhr" id="uhr">0:00</span>
+            </div>
+            <div class="werkzeuge" id="werkzeuge">
+                <button type="button" class="werkzeug" id="wLasso" aria-pressed="false" title="Mehrere Teile auswählen (oder Umschalttaste + Ziehen)"><svg viewBox="0 0 24 24"><use href="#i-lasso"/></svg><span>Auswählen</span></button>
+                <button type="button" class="werkzeug" id="wRand" title="Alle losen Randteile auf die Bank legen"><svg viewBox="0 0 24 24"><use href="#i-rand"/></svg><span>Randteile</span></button>
+                <button type="button" class="werkzeug" id="wAuf" title="Lose Teile neu verteilen"><svg viewBox="0 0 24 24"><use href="#i-besen"/></svg><span>Aufräumen</span></button>
+                <button type="button" class="werkzeug" id="wVorlage" aria-pressed="false" title="Motiv blass auf dem Brett zeigen (V)"><svg viewBox="0 0 24 24"><use href="#i-geist"/></svg><span>Vorlage</span></button>
+                <button type="button" class="werkzeug" id="wDeckel" aria-pressed="false" title="Schachteldeckel danebenlegen"><svg viewBox="0 0 24 24"><use href="#i-deckel"/></svg><span>Deckel</span></button>
+                <button type="button" class="werkzeug" id="wTipp" title="Zeigt den Platz eines Teils"><svg viewBox="0 0 24 24"><use href="#i-tipp"/></svg><span>Tipp</span></button>
+                <button type="button" class="werkzeug" id="wPruef" title="Zeigt Teile, die falsch liegen" hidden><svg viewBox="0 0 24 24"><use href="#i-pruef"/></svg><span>Prüfen</span></button>
+                <button type="button" class="werkzeug" id="wPasst" title="Ganzen Tisch zeigen"><svg viewBox="0 0 24 24"><use href="#i-passt"/></svg><span>Alles zeigen</span></button>
+                <details class="mehr" id="mehr">
+                    <summary class="werkzeug" title="Tisch, Ton, Vollbild"><svg viewBox="0 0 24 24"><use href="#i-mehr"/></svg><span>Mehr</span></summary>
+                    <div class="mehr-feld">
+                        <p>Tisch</p>
+                        <div class="tische" id="tische">
+                            <label><input type="radio" name="flaeche" value="matte"><i style="background:#1d4266"></i>Matte</label>
+                            <label><input type="radio" name="flaeche" value="holz"><i style="background:#c49a63"></i>Holz</label>
+                            <label><input type="radio" name="flaeche" value="filz"><i style="background:#6d3048"></i>Filz</label>
+                        </div>
+                        <label class="schalter"><input type="checkbox" id="ton"> Ton</label>
+                        <label class="schalter" id="lebendigZeile"><input type="checkbox" id="lebendig"> Motiv bewegt sich</label>
+                        <button type="button" class="knopf leise" id="voll">Vollbild</button>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <button type="button" class="deckel" id="deckel" hidden aria-label="Schachteldeckel vergrößern"><canvas id="deckelBild"></canvas></button>
+
+        <aside class="lade" id="lade" aria-label="Sortierkasten">
+            <button type="button" class="griff" id="griff" aria-expanded="false" aria-controls="faecher"><svg viewBox="0 0 24 24"><use href="#i-kiste"/></svg><span>Sortierkasten</span><b id="ladeZahl"></b></button>
+            <div class="faecher" id="faecher"></div>
+        </aside>
+
+        <div class="bank" id="bank"></div>
+
+        <canvas id="hand" aria-hidden="true"></canvas>
+        <button type="button" class="knopf leise skip" id="skip" hidden>Überspringen</button>
+        <div class="meldung" id="meldung" role="status"></div>
+
+        <div class="fertig" id="fertig" hidden>
+            <h2 id="fertigTitel">Fertig!</h2>
+            <p id="fertigText"></p>
+            <div class="fertig-knoepfe">
+                <button type="button" class="knopf gelb" id="nochmal">Neu mischen</button>
+                <button type="button" class="knopf hell" id="anderes">Anderes Puzzle</button>
+                <button type="button" class="knopf hell" id="speichern">Bild speichern</button>
+                <label class="schalter"><input type="checkbox" id="fugen"> Fugen zeigen</label>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a> | <a href="https://edu-mrh.de/">Startseite</a></p>
+        </div>
+    </footer>
+
+    <script src="formen.js"></script>
+    <script src="motive.js"></script>
+    <script src="zeichnen.js"></script>
+    <script src="spiel.js"></script>
+</body>
+</html>
