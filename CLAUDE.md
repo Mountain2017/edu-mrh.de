@@ -551,6 +551,11 @@ Dateien, damit Design-Änderungen sofort ankommen).
   freie `werkstatt.html`. Skripte: `logik.js` (Symbole, Werkstatt mit Aufgaben in `AUFGABEN`, Übertragswelle),
   `hardware.js` (E.1–E.5), `quanten.js` (E.6–E.8); Stil `hardware.css` auf `../rechner/rechner.css`, Quiz und
   Lösungsweg aus `../rechner/rechner.js`. Schaltzeichen-Norm in `localStorage 'hwNorm'`
+- 13 Nerd-Quiz (Wiederholung bis 13/1, Punktebrett für 2–4 Teams am Beamer, Lehrkraft wertet): `13/nerd-quiz/nerd-quiz.html`,
+  Fragen in `fragen.js` (7 Kategorien × 5, davon 5 wählbar; Standard Formale Sprachen, Automaten, Rechner, Laufzeit, Grenzen;
+  dazu „Throwback“ 10–12 und „Nerd-Wissen“), Regeln in `nerd-quiz.js` (richtig + Wert, falsch − Wert auch ins Minus, Abstauben
+  ± halber Wert, ab Halbzeit = 12 gespielten Fragen doppelt; Rückgängig, Korrektur, Lösungsblatt zum Drucken),
+  Stand in `localStorage 'nerdQuiz13'`. Begriffe und Zahlen der Fragen wie auf den Stationsseiten halten
 - 13 Grenzen der Berechenbarkeit (neues Format, → AB, LB 3, ca. 13 Std., Blätter bewusst kurz und auf Arbeitsweisen
   bezogen, Erklärungen auf den Seiten): `13/berechenbarkeit/berechenbarkeit.html` (Übersicht) mit 3.1 Laufzeit
   (Hardware/Moore, Zeitstrahl Turing → NSA, Kontaktabgleich, Zahlenraten, Messen/Zählen), 3.2 O-Notation (Zähl-Labor,

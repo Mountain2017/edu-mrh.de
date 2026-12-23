@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<!-- Nerd-Quiz Informatik 13: Punktebrett für 2–4 Teams am Beamer, Wiederholung bis 13/1.
+     Aufbau: fragen.js (Kategorien und Fragen, Format im Kopf), nerd-quiz.js (Regeln, Anzeige, Speichern; Regeln im Kopf).
+     Stand nur im Browser (localStorage 'nerdQuiz13'). -->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nerd-Quiz Q13 | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Nerd-Quiz für Informatik 13: Punktebrett für 2 bis 4 Teams zur Wiederholung bis 13/1 mit Formalen Sprachen, endlichen Automaten, Registermaschine, Laufzeit und Grenzen der Berechenbarkeit. Ab der Halbzeit doppelte Punkte, falsche Antworten kosten Punkte, Abstauben um den halben Wert.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <style>
+        :root {
+            --nq-bg: #0b1020;
+            --nq-flaeche: #131a33;
+            --nq-feld: #1d3a8a;
+            --nq-feld2: #2550c0;
+            --nq-gold: #fde047;
+            --nq-text: #e8ecff;
+            --nq-leise: #9aa6d1;
+            --nq-gruen: #22c55e;
+            --nq-rot: #ef4444;
+            --nq-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        }
+        body { background: var(--nq-bg); }
+        .nq {
+            color: var(--nq-text);
+            margin-top: var(--navbar-height, 60px);
+            min-height: calc(100vh - var(--navbar-height, 60px));
+            padding: 1.2rem clamp(.6rem, 2vw, 2rem) 2rem;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(37, 80, 192, .25), transparent 55%),
+                radial-gradient(ellipse at 90% 100%, rgba(244, 114, 182, .12), transparent 50%),
+                var(--nq-bg);
+        }
+        .nq h1, .nq h2, .nq h3 { color: var(--nq-text); }
+        :where(.nq) button { font: inherit; cursor: pointer; }
+        .nq button:disabled { cursor: default; }
+        .nq-mono { font-family: var(--nq-mono); }
+        [hidden] { display: none !important; }
+
+        /* ---------- Einrichten ---------- */
+        .nq-einr { max-width: 1050px; margin: 0 auto; }
+        .nq-titel { text-align: center; margin: .5rem 0 1.5rem; }
+        .nq-titel h1 {
+            font-family: var(--nq-mono); font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: .02em; margin: 0;
+            background: linear-gradient(90deg, #22d3ee, #a3e635, #fde047, #f472b6);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .nq-titel h1 .cursor { color: #a3e635; -webkit-text-fill-color: #a3e635; animation: blink 1s steps(1) infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .nq-titel p { color: var(--nq-leise); margin: .4rem 0 0; font-size: 1.1rem; }
+        .nq-karten { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 800px) { .nq-karten { grid-template-columns: 1fr; } }
+        .nq-karte { background: var(--nq-flaeche); border: 1px solid #26305a; border-radius: 14px; padding: 1.1rem 1.3rem; }
+        .nq-karte.breit { grid-column: 1 / -1; }
+        .nq-karte h2 { font-size: 1.15rem; margin: 0 0 .7rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+        .nq-karte h2 small { font-size: .85rem; font-weight: normal; color: var(--nq-leise); }
+        .nq-karte h2 small.fehler { color: #fca5a5; font-weight: bold; }
+        .nq-wahl { background: #1b2448; color: var(--nq-text); border: 2px solid #33407a; border-radius: 10px; padding: .45rem 1rem; margin: 0 .4rem .6rem 0; }
+        .nq-wahl.an { border-color: var(--nq-gold); background: #2a2f1a; color: var(--nq-gold); font-weight: bold; }
+        .nq-name { display: flex; align-items: center; gap: .6rem; margin: .4rem 0; }
+        .nq-name input {
+            flex: 1; background: #0e1430; color: var(--nq-text); border: 2px solid var(--team); border-radius: 8px;
+            padding: .45rem .7rem; font-size: 1.05rem;
+        }
+        .nq-punkt { width: 14px; height: 14px; border-radius: 50%; background: var(--team); flex: none; }
+        .nq-katliste { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; }
+        .nq-katwahl {
+            display: flex; gap: .6rem; align-items: flex-start; background: #0e1430; border: 2px solid #26305a;
+            border-radius: 10px; padding: .6rem .7rem; cursor: pointer;
+        }
+        .nq-katwahl:has(input:checked) { border-color: #22d3ee; background: #0f2236; }
+        .nq-katwahl input { margin-top: .3rem; accent-color: #22d3ee; width: 18px; height: 18px; }
+        .nq-katwahl b { display: block; }
+        .nq-katwahl small { color: var(--nq-leise); }
+        .nq-karte label.nq-radio { display: block; margin: .35rem 0; }
+        .nq-karte select { background: #0e1430; color: var(--nq-text); border: 2px solid #33407a; border-radius: 8px; padding: .35rem .6rem; font-size: 1rem; }
+        .nq-regeln { margin: 0; padding-left: 1.2rem; line-height: 1.55; }
+        .nq-regeln li { margin: .25rem 0; }
+        .nq-regeln b { color: var(--nq-gold); }
+        .nq-start-zeile { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 1.3rem; }
+        .nq-gross {
+            font-size: 1.3rem; font-weight: bold; padding: .8rem 2rem; border-radius: 12px; border: 0;
+            background: linear-gradient(135deg, #22d3ee, #2563eb); color: #fff; box-shadow: 0 6px 20px rgba(34, 211, 238, .3);
+        }
+        .nq-gross:disabled { opacity: .4; box-shadow: none; }
+        .nq-zweit { background: transparent; color: var(--nq-leise); border: 1px solid #33407a; border-radius: 10px; padding: .6rem 1.1rem; }
+        .nq-weiterspielen {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            background: #1e2a17; border: 2px solid #a3e635; border-radius: 14px; padding: .8rem 1.2rem; margin-bottom: 1rem;
+        }
+        .nq-weiterspielen button { background: #a3e635; color: #14210a; border: 0; border-radius: 10px; padding: .6rem 1.3rem; font-weight: bold; }
+
+        /* ---------- Brett ---------- */
+        .nq-leiste { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+        .nq-status { flex: 1; min-width: 240px; color: var(--nq-leise); font-size: 1.05rem; }
+        @media (max-height: 820px) and (min-width: 700px) { .nq-werkzeug { padding: .25rem .6rem; } }
+        .nq-status b { color: var(--nq-text); }
+        .nq-status.doppelt { color: var(--nq-gold); font-weight: bold; }
+        .nq-status.doppelt b { color: var(--nq-gold); }
+        .nq-werkzeug { background: #1b2448; color: var(--nq-text); border: 1px solid #33407a; border-radius: 8px; padding: .4rem .75rem; font-size: .95rem; }
+        .nq-werkzeug.an { border-color: var(--nq-gold); color: var(--nq-gold); }
+        .nq-werkzeug:disabled { opacity: .35; }
+        .nq-gitter {
+            display: grid; grid-template-columns: repeat(var(--spalten, 5), 1fr); gap: clamp(.3rem, .8vw, .7rem);
+        }
+        .nq-kopf {
+            background: linear-gradient(180deg, #172354, #0f1a40); border-radius: 10px; padding: .6rem .4rem;
+            text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 5.2rem;
+            border-bottom: 3px solid #22d3ee;
+        }
+        .nq-kopf .nq-emoji { font-size: 1.6rem; line-height: 1; }
+        .nq-kopf b { font-size: clamp(.85rem, 1.6vw, 1.3rem); margin-top: .25rem; hyphens: manual; }
+        .nq-kopf small { color: var(--nq-leise); font-size: clamp(.65rem, 1vw, .85rem); }
+        .nq-feld {
+            border: 0; border-radius: 10px; min-height: clamp(2.4rem, 8.8vh, 6.5rem);
+            background: linear-gradient(160deg, var(--nq-feld2), var(--nq-feld));
+            color: var(--nq-gold); font-family: var(--nq-mono); font-weight: bold;
+            font-size: min(clamp(1.4rem, 3.6vw, 3rem), 6vh); line-height: 1.1; text-shadow: 0 2px 0 rgba(0, 0, 0, .4);
+            box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25); transition: transform .12s, filter .12s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+        }
+        .nq-feld:not(:disabled):hover, .nq-feld:not(:disabled):focus-visible { transform: scale(1.04); filter: brightness(1.2); outline: 3px solid var(--nq-gold); }
+        .nq-feld.doppelt { background: linear-gradient(160deg, #b45309, #7c2d12); color: #fff7cc; }
+        .nq-feld.weg { background: #10162e; box-shadow: none; color: var(--nq-leise); }
+        .nq-feld-team {
+            font-family: system-ui, sans-serif; font-size: clamp(.7rem, 1.1vw, .95rem); color: var(--team);
+            border: 1px solid var(--team); border-radius: 99px; padding: .05rem .55rem; text-shadow: none;
+            max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .nq-feld-klein { font-size: clamp(.7rem, 1.1vw, .95rem); font-family: var(--nq-mono); text-shadow: none; }
+
+        .nq-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem .8rem; margin-top: 1.2rem; }
+        .nq-team {
+            background: var(--nq-flaeche); border: 3px solid transparent; border-radius: 14px; padding: .6rem .9rem;
+            text-align: center; border-top: 6px solid var(--team); transition: box-shadow .2s; position: relative;
+        }
+        .nq-team.amzug { border-color: var(--team); box-shadow: 0 0 24px color-mix(in srgb, var(--team) 55%, transparent); }
+        .nq-team-name {
+            background: none; border: 0; color: var(--team); font-weight: bold; font-size: clamp(1rem, 1.8vw, 1.4rem);
+            display: flex; flex-direction: column; align-items: center; width: 100%;
+        }
+        .nq-zug {
+            position: absolute; top: -.85rem; left: 50%; transform: translateX(-50%); white-space: nowrap;
+            font-size: .75rem; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; color: var(--nq-bg);
+            background: var(--team); border-radius: 99px; padding: .05rem .6rem; visibility: hidden;
+        }
+        .nq-team.amzug .nq-zug { visibility: visible; }
+        .nq-team-punkte { font-family: var(--nq-mono); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: bold; line-height: 1.1; }
+        .nq-team-punkte.minus { color: #fca5a5; }
+        .nq-team-korr { display: none; gap: .4rem; justify-content: center; margin-top: .3rem; }
+        .nq-teams.korrektur .nq-team-korr { display: flex; }
+        @media (max-height: 820px) and (min-width: 700px) {
+            .nq { padding-top: .7rem; }
+            .nq-leiste { margin-bottom: .5rem; }
+            .nq-kopf { min-height: 3.6rem; padding: .3rem; }
+            .nq-kopf .nq-emoji { font-size: 1.2rem; }
+            .nq-teams { margin-top: 1rem; }
+            .nq-team { padding: .35rem .8rem; }
+            .nq-team-punkte { font-size: 2.1rem; }
+        }
+        .nq-team-korr button { background: #0e1430; color: var(--nq-text); border: 1px solid #33407a; border-radius: 6px; padding: .15rem .6rem; }
+
+        /* ---------- Frage ---------- */
+        .nq-overlay {
+            position: fixed; inset: 0; z-index: 2000; background: rgba(5, 8, 20, .82); backdrop-filter: blur(3px);
+            display: flex; align-items: center; justify-content: center; padding: clamp(.5rem, 2vw, 2rem);
+        }
+        .nq-frage {
+            width: min(1150px, 100%); max-height: 100%; overflow: auto; background: linear-gradient(170deg, #1a2a6b, #101941);
+            border: 2px solid #3554c4; border-radius: 18px; padding: clamp(1rem, 2.5vw, 2rem); color: var(--nq-text);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .6); animation: auf .25s ease-out;
+        }
+        @keyframes auf { from { transform: scale(.85); opacity: 0; } }
+        .nq-frage-kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; color: var(--nq-leise); font-size: 1.1rem; }
+        .nq-frage-kopf strong { font-family: var(--nq-mono); color: var(--nq-gold); font-size: 1.5rem; }
+        .nq-x2 { background: #b45309; color: #fff7cc; border-radius: 6px; padding: 0 .45rem; font-size: 1rem; vertical-align: middle; }
+        .nq-frage-inhalt { margin: 1rem 0; }
+        .nq-frage-rechts:empty { display: none; }
+        .nq-frage-rechts .nq-code, .nq-frage-rechts .nq-tab { margin-top: 1rem; }
+        @media (min-width: 900px) {
+            .nq-frage.mit-code .nq-frage-koerper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.6rem; align-items: start; }
+            .nq-frage.mit-code .nq-frage-text { font-size: clamp(1.2rem, 2.1vw, 1.8rem); }
+            .nq-frage.mit-code .nq-frage-rechts { max-width: 52vw; }
+        }
+        .nq-code.lang { font-size: clamp(.8rem, 1.25vw, 1.05rem); line-height: 1.3; }
+        .nq-frage-text { font-size: clamp(1.3rem, 2.6vw, 2.1rem); line-height: 1.35; font-weight: 600; }
+        .nq-frage-text q { font-style: italic; }
+        .nq-code {
+            font-family: var(--nq-mono); background: #070b1a; color: #c7f9cc; border: 1px solid #26305a; border-radius: 10px;
+            padding: .8rem 1.1rem; margin: .9rem 0 0; font-size: clamp(.85rem, 1.6vw, 1.3rem); line-height: 1.35; overflow-x: auto; white-space: pre;
+        }
+        .nq-tab { border-collapse: collapse; margin: .9rem 0 0; font-family: var(--nq-mono); font-size: clamp(1rem, 2vw, 1.6rem); }
+        .nq-tab th, .nq-tab td { border: 2px solid #3554c4; padding: .3rem 1.2rem; text-align: center; }
+        .nq-tab th { background: #172354; }
+        .nq-uhr { display: flex; align-items: center; gap: .6rem; margin: .6rem 0; }
+        .nq-uhr-balken { flex: 1; height: 12px; background: #0b1230; border-radius: 99px; overflow: hidden; }
+        .nq-uhr-balken i { display: block; height: 100%; background: linear-gradient(90deg, #22d3ee, #a3e635); transition: width .25s linear; }
+        .nq-uhr.knapp .nq-uhr-balken i { background: #f59e0b; }
+        .nq-uhr.aus .nq-uhr-zahl { color: var(--nq-rot); animation: blink .6s steps(1) infinite; }
+        .nq-uhr-zahl { font-family: var(--nq-mono); font-weight: bold; min-width: 4.2em; text-align: right; font-size: 1.2rem; }
+        .nq-uhr button { background: #0e1430; color: var(--nq-text); border: 1px solid #33407a; border-radius: 6px; padding: .1rem .5rem; }
+        .nq-wer { font-size: 1.25rem; margin: .4rem 0 .7rem; }
+        .nq-chip { display: inline-block; border: 2px solid var(--team); color: var(--team); border-radius: 99px; padding: .05rem .7rem; font-weight: bold; }
+        .nq-knoepfe { display: flex; gap: .8rem; flex-wrap: wrap; }
+        .nq-richtig, .nq-falsch {
+            border: 0; border-radius: 12px; padding: .7rem 1.6rem; font-size: 1.3rem; font-weight: bold; color: #fff;
+        }
+        .nq-richtig { background: var(--nq-gruen); }
+        .nq-falsch { background: var(--nq-rot); }
+        .nq-richtig small, .nq-falsch small { font-family: var(--nq-mono); opacity: .9; margin-left: .3rem; }
+        .nq-leise { background: none; border: 0; color: var(--nq-leise); text-decoration: underline; margin-top: .8rem; padding: 0; }
+        .nq-stauber { display: flex; flex-direction: column; gap: .5rem; }
+        .nq-stauber-zeile { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+        .nq-stauber-zeile .nq-chip { min-width: 9rem; text-align: center; font-size: 1.15rem; }
+        .nq-stauber-zeile .nq-richtig, .nq-stauber-zeile .nq-falsch { padding: .45rem 1.1rem; font-size: 1.1rem; }
+        .nq-niemand { margin-top: .9rem; background: #1b2448; color: var(--nq-text); border: 1px solid #33407a; border-radius: 10px; padding: .55rem 1.1rem; }
+        .nq-loesung { background: #0c2a1c; border: 2px solid var(--nq-gruen); border-radius: 12px; padding: .8rem 1.1rem; animation: auf .2s ease-out; }
+        .nq-loesung h3 { margin: 0 0 .3rem; color: #86efac; font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; }
+        .nq-loesung-a { font-size: clamp(1.15rem, 2.2vw, 1.7rem); font-weight: 600; line-height: 1.35; }
+        .nq-loesung-info { margin: .5rem 0 0; color: #bbf7d0; font-size: 1.05rem; }
+        .nq-loesung code, .nq-spick code { font-family: var(--nq-mono); }
+        .nq-bilanz { font-size: 1.2rem; margin: .8rem 0; }
+        .nq-bilanz .plus { color: #86efac; font-family: var(--nq-mono); }
+        .nq-bilanz .minus { color: #fca5a5; font-family: var(--nq-mono); }
+        .nq-weiter { background: var(--nq-gold); color: #1c1600; border: 0; border-radius: 12px; padding: .7rem 1.6rem; font-size: 1.2rem; font-weight: bold; }
+
+        /* ---------- Halbzeit ---------- */
+        .nq-halbzeit { text-align: center; }
+        .nq-halbzeit-karte {
+            background: radial-gradient(circle at 50% 30%, #b45309, #431407); border: 3px solid var(--nq-gold); border-radius: 20px;
+            padding: clamp(1.5rem, 4vw, 3rem); max-width: 760px; animation: auf .35s ease-out;
+        }
+        .nq-halbzeit-karte .x2 { font-family: var(--nq-mono); font-size: clamp(4rem, 14vw, 9rem); font-weight: bold; color: var(--nq-gold); line-height: 1; text-shadow: 0 6px 0 #78350f; }
+        .nq-halbzeit-karte h2 { color: #fff7cc; font-size: clamp(1.5rem, 3.5vw, 2.4rem); margin: .4rem 0; }
+        .nq-halbzeit-karte p { color: #fde68a; font-size: 1.2rem; }
+
+        /* ---------- Ende ---------- */
+        .nq-ende { max-width: 800px; margin: 0 auto; text-align: center; position: relative; }
+        .nq-ende h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: .5rem 0 1.2rem; }
+        .nq-rangliste { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: .6rem; }
+        .nq-platz {
+            display: flex; align-items: center; gap: 1rem; background: var(--nq-flaeche); border-left: 8px solid var(--team);
+            border-radius: 12px; padding: .7rem 1.2rem; font-size: 1.4rem;
+        }
+        .nq-platz.p1 { font-size: 2rem; background: linear-gradient(90deg, #3b2f05, var(--nq-flaeche)); }
+        .nq-platz-nr { width: 2.5rem; font-family: var(--nq-mono); }
+        .nq-platz-name { flex: 1; text-align: left; font-weight: bold; color: var(--team); }
+        .nq-platz-punkte { font-family: var(--nq-mono); font-weight: bold; }
+        .nq-konfetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+        .nq-konfetti i {
+            position: absolute; top: -40px; width: 22px; height: 26px; border-radius: 4px; color: var(--nq-bg);
+            font: bold 16px/26px var(--nq-mono); text-align: center; font-style: normal;
+            animation: fallen linear infinite;
+        }
+        @keyframes fallen { to { transform: translateY(110vh) rotate(540deg); } }
+
+        /* ---------- Lösungsblatt ---------- */
+        .nq-spick { max-width: 1000px; margin: 0 auto; }
+        .nq-spick-leiste { display: flex; gap: .6rem; justify-content: flex-end; margin-bottom: 1rem; }
+        .nq-spick h1 { margin: 0 0 .3rem; }
+        .nq-spick-hinweis { color: var(--nq-leise); margin: 0 0 1rem; }
+        .nq-spick-kat h2 { font-size: 1.3rem; border-bottom: 2px solid #22d3ee; padding-bottom: .2rem; margin: 1.4rem 0 .6rem; }
+        .nq-spick-kat h2 small { font-weight: normal; color: var(--nq-leise); font-size: .9rem; }
+        .nq-spick-kat ol { list-style: none; padding: 0; margin: 0; }
+        .nq-spick-kat li { display: flex; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid #26305a; break-inside: avoid; }
+        .nq-spick-wert { font-family: var(--nq-mono); font-weight: bold; color: var(--nq-gold); min-width: 6.5rem; }
+        .nq-spick .nq-code { font-size: .85rem; margin: .4rem 0; }
+        .nq-spick .nq-tab { font-size: .95rem; margin: .4rem 0; }
+        .nq-spick-a { margin-top: .3rem; color: #86efac; }
+        .nq-spick-info { color: var(--nq-leise); font-size: .9rem; margin-top: .15rem; }
+
+        @media print {
+            body.nq-spick-modus .navbar, body.nq-spick-modus .footer, .nq-spick-leiste { display: none !important; }
+            body, .nq { background: #fff !important; color: #000 !important; }
+            .nq { padding: 0; min-height: 0; }
+            .nq-spick h1, .nq-spick-kat h2 { color: #000; }
+            .nq-spick-wert { color: #000; }
+            .nq-spick-a { color: #000; }
+            .nq-spick-info, .nq-spick-hinweis, .nq-spick-kat h2 small { color: #333; }
+            .nq-spick .nq-code { background: #f3f4f6; color: #000; border-color: #999; }
+            .nq-spick .nq-tab th, .nq-spick .nq-tab td { border-color: #666; background: none; }
+            .nq-spick-kat li { border-color: #ccc; }
+            .nq-spick-kat { break-inside: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .nq *, .nq *::before { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="icon"><a href="https://edu-mrh.de/">💻</a></span>
+                <span>edu-mrh Informatik</span>
+            </div>
+            <div class="nav-links">
+                <a href="../../informatik.html#jahrgang-13" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="nq">
+
+        <!-- ==================== Einrichten ==================== -->
+        <section id="nqEinrichten" class="nq-einr">
+            <div class="nq-titel">
+                <h1>&gt; nerd_quiz<span class="cursor">_</span></h1>
+                <p>Informatik 13 · Wiederholung bis 13/1 · 2 bis 4 Teams · 5 Kategorien × 5 Fragen</p>
+            </div>
+
+            <div class="nq-weiterspielen" id="nqWeiterspielen" hidden>
+                <div><strong>Angefangenes Spiel</strong><br><span id="nqWeiterText"></span></div>
+                <button type="button">Weiterspielen ▶</button>
+            </div>
+
+            <div class="nq-karten">
+                <div class="nq-karte">
+                    <h2>Teams</h2>
+                    <div id="nqTeamAnzahl"></div>
+                    <div id="nqTeamNamen"></div>
+                </div>
+                <div class="nq-karte">
+                    <h2>Spielregeln</h2>
+                    <ul class="nq-regeln">
+                        <li>Das Team am Zug wählt eine Frage. <b>Richtig:</b> die Punkte. <b>Falsch</b> oder keine Antwort: dieselben Punkte <b>Abzug</b>, auch ins Minus.</li>
+                        <li><b>Abstauben:</b> Nach einer falschen Antwort darf jedes andere Team einmal ran. Es geht um die <b>Hälfte</b>: richtig plus, falsch minus.</li>
+                        <li><b>Halbzeit:</b> Nach der Hälfte der Fragen zählen alle übrigen <b>doppelt</b>.</li>
+                        <li>Die Lehrkraft entscheidet, ob eine Antwort zählt.</li>
+                    </ul>
+                </div>
+                <div class="nq-karte breit">
+                    <h2>Kategorien <small id="nqKatZahl"></small></h2>
+                    <div class="nq-katliste" id="nqKatWahl"></div>
+                </div>
+                <div class="nq-karte">
+                    <h2>Wer wählt die nächste Frage?</h2>
+                    <label class="nq-radio"><input type="radio" name="nqModus" value="reihum" checked> reihum, ein Team nach dem anderen</label>
+                    <label class="nq-radio"><input type="radio" name="nqModus" value="gewinner"> das Team, das zuletzt richtig lag (sonst reihum)</label>
+                </div>
+                <div class="nq-karte">
+                    <h2>Bedenkzeit</h2>
+                    <label>Countdown je Frage und beim Abstauben:
+                        <select id="nqTimer">
+                            <option value="0">aus</option>
+                            <option value="20">20 s</option>
+                            <option value="30">30 s</option>
+                            <option value="45">45 s</option>
+                            <option value="60">60 s</option>
+                            <option value="90">90 s</option>
+                        </select>
+                    </label>
+                    <p class="nq-spick-hinweis" style="margin-top:.6rem">Die Uhr zeigt nur an, sie wertet nicht.</p>
+                </div>
+            </div>
+
+            <div class="nq-start-zeile">
+                <button type="button" class="nq-gross" id="nqStart">Spiel starten</button>
+                <button type="button" class="nq-zweit" id="nqSpickKnopf">Lösungsblatt für die Lehrkraft</button>
+            </div>
+        </section>
+
+        <!-- ==================== Brett ==================== -->
+        <section id="nqBrett" hidden>
+            <div class="nq-leiste">
+                <div class="nq-status" id="nqStatus"></div>
+                <button type="button" class="nq-werkzeug" id="nqUndo" title="Letzten Schritt zurücknehmen (Strg+Z)">↶ Rückgängig</button>
+                <button type="button" class="nq-werkzeug" id="nqKorrektur" title="Punkte von Hand anpassen">± Korrigieren</button>
+                <button type="button" class="nq-werkzeug" id="nqVollbild">⤢ Vollbild</button>
+                <button type="button" class="nq-werkzeug" id="nqMenue">⚙ Einrichten</button>
+            </div>
+            <div class="nq-gitter" id="nqGitter"></div>
+            <div class="nq-teams" id="nqTeams"></div>
+        </section>
+
+        <!-- ==================== Ende ==================== -->
+        <section id="nqEnde" class="nq-ende" hidden>
+            <h1 id="nqSieger"></h1>
+            <ol class="nq-rangliste" id="nqRangliste"></ol>
+            <div class="nq-start-zeile">
+                <button type="button" class="nq-gross" id="nqNeu">Neues Spiel</button>
+                <button type="button" class="nq-zweit" id="nqUndoEnde">↶ Letzte Frage zurücknehmen</button>
+            </div>
+            <div class="nq-konfetti" id="nqKonfetti" aria-hidden="true"></div>
+        </section>
+
+        <!-- ==================== Lösungsblatt ==================== -->
+        <section id="nqSpick" class="nq-spick" hidden>
+            <div class="nq-spick-leiste">
+                <button type="button" class="nq-zweit" id="nqSpickDrucken">🖨 Drucken</button>
+                <button type="button" class="nq-zweit" id="nqSpickZurueck">Zurück</button>
+            </div>
+            <h1>Nerd-Quiz Q13: Lösungsblatt</h1>
+            <p class="nq-spick-hinweis">Die gewählten Kategorien mit Fragen und Antworten. Punkte: erste Hälfte / ab der Halbzeit.</p>
+            <div id="nqSpickInhalt"></div>
+        </section>
+
+        <!-- ==================== Frage (Overlay) ==================== -->
+        <div class="nq-overlay" id="nqFrage" hidden role="dialog" aria-modal="true" aria-labelledby="nqFrageKat">
+            <div class="nq-frage">
+                <div class="nq-frage-kopf">
+                    <span id="nqFrageKat"></span>
+                    <strong id="nqFrageWert"></strong>
+                </div>
+                <div class="nq-frage-koerper">
+                    <div class="nq-frage-links">
+                        <div class="nq-frage-inhalt" id="nqFrageInhalt"></div>
+                        <div class="nq-uhr" id="nqUhr" hidden>
+                            <div class="nq-uhr-balken"><i></i></div>
+                            <span class="nq-uhr-zahl"></span>
+                            <button type="button" class="nq-uhr-pause" title="Uhr anhalten oder weiterlaufen lassen">⏸</button>
+                            <button type="button" class="nq-uhr-neu" title="Uhr neu starten">↺</button>
+                        </div>
+                        <div id="nqAktionen"></div>
+                    </div>
+                    <div class="nq-frage-rechts" id="nqFrageCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== Halbzeit (Overlay) ==================== -->
+        <div class="nq-overlay nq-halbzeit" id="nqHalbzeit" hidden role="dialog" aria-modal="true" aria-label="Halbzeit">
+            <div class="nq-halbzeit-karte">
+                <div class="x2">×2</div>
+                <h2>Halbzeit!</h2>
+                <p>Ab jetzt zählt jede Frage doppelt. Auch beim Abzug und beim Abstauben.</p>
+                <button type="button" class="nq-weiter" id="nqHalbzeitLos">Weiter geht's</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a> | <a href="../../informatik.html">Informatik</a></p>
+        </div>
+    </footer>
+
+    <script src="fragen.js"></script>
+    <script src="nerd-quiz.js"></script>
+</body>
+</html>
