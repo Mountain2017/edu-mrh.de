@@ -1,0 +1,81 @@
+/*
+ * Gemeinsames Design von impressum.html und datenschutz.html
+ *
+ * ZWEI FASSUNGEN AUF EINER SEITE: „Einfache Sprache“ (Standard, du) und „Formelle Sprache“ (Sie)
+ *   class="nur-einfach"    nur in einfacher Sprache sichtbar
+ *   class="nur-regulaer"   nur in formeller Sprache sichtbar
+ *   ohne diese Klassen     in beiden sichtbar (Adressen, Namen, Links)
+ * Jeder Punkt (<div class="punkt">) kommt nur einmal vor und enthält beide Formulierungen.
+ * Wer etwas ändert oder ergänzt, passt also immer beide an.
+ *
+ * Umschalten geht ohne JavaScript über die zwei Radio-Felder am Anfang von <body>; die Schalter
+ * oben und in der Seitenleiste sind deren Beschriftungen. Merken der Wahl: rechtstexte.js.
+ * Direkt zur formellen Fassung: impressum.html?fassung=regulaer (ebenso datenschutz.html).
+ * Nach Änderungen hier oder in rechtstexte.js die Nummer in „?v=1“ auf beiden Seiten erhöhen.
+ */
+.rechtstext { max-width: 52rem; margin: 0 auto; }
+.recht-karte {
+    background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow);
+    border-left: 6px solid var(--primary-color);
+    padding: 1.5rem 1.75rem; margin-bottom: 1.5rem; scroll-margin-top: 90px;
+}
+.recht-karte h2 { font-size: 1.3rem; color: var(--dark); margin: 0 0 0.75rem; }
+.recht-karte h2.mit-nr { display: flex; align-items: center; gap: 0.6rem; }
+.recht-karte h2 .nr {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--primary-dark); color: var(--white); font-size: 0.95rem;
+}
+.recht-karte h3 { font-size: 1rem; font-weight: 700; color: inherit; margin: 0 0 -0.6rem; line-height: 1.65; }
+.rechtstext p, .rechtstext li { line-height: 1.65; }
+/* Abstände über gap: Absätze der ausgeblendeten Fassung hinterlassen so keine Lücke */
+.punkt, .punkt > div { display: flex; flex-direction: column; gap: 0.75rem; }
+.punkt p { margin: 0; }
+.punkt ul { margin: 0 0 0 1.25rem; }
+.rechtstext li { margin-bottom: 0.35rem; }
+.rechtstext .recht { font-size: 0.85rem; color: var(--gray); }
+.rechtstext .kurz {
+    background: var(--gray-lighter); border-left: 4px solid var(--primary-color);
+    border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+}
+.rechtstext dfn { font-style: normal; font-weight: 600; }
+.rechtstext .text-link { color: var(--primary-color); text-decoration: underline; font-weight: 600; }
+.punkt + .punkt { margin-top: 1.1rem; }
+
+/* Fassungen umschalten */
+html { scroll-padding-top: 80px; overflow-anchor: none; }
+.fassung-wahl { position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+#fassung-einfach:checked ~ * .nur-regulaer,
+#fassung-regulaer:checked ~ * .nur-einfach { display: none; }
+
+.fassung-schalter {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: #e2e8f0; border: 1px solid #cbd5e1;
+}
+.fassung-schalter label {
+    flex: 1; text-align: center; cursor: pointer; margin: 0;
+    padding: 0.55rem 0.9rem; border-radius: 999px;
+    font-size: 1rem; font-weight: 600; line-height: 1.3; color: #334155;
+}
+.fassung-schalter label:hover { background: #f8fafc; }
+#fassung-einfach:checked ~ * label[for="fassung-einfach"],
+#fassung-regulaer:checked ~ * label[for="fassung-regulaer"] { background: #1d4ed8; color: #fff; }
+#fassung-einfach:focus-visible ~ * label[for="fassung-einfach"],
+#fassung-regulaer:focus-visible ~ * label[for="fassung-regulaer"] { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.fassung-leiste {
+    position: sticky; top: calc(var(--navbar-height) + 8px); z-index: 10;
+    max-width: 26rem; margin: 0 auto 1.5rem;
+}
+.fassung-leiste .fassung-schalter { box-shadow: var(--shadow-lg); }
+.sidebar .fassung-seite { padding: 0 var(--spacing-lg) var(--spacing-sm); }
+.fassung-seite p { font-size: 0.875rem; font-weight: 600; color: var(--gray); margin: 0 0 0.4rem; }
+.fassung-seite .fassung-schalter { flex-direction: column; border-radius: 14px; }
+.fassung-seite .fassung-schalter label { border-radius: 10px; font-size: 0.95rem; }
+
+@media (max-width: 640px) {
+    .recht-karte { padding: 1.1rem 1rem; }
+    .recht-karte h2 { font-size: 1.1rem; }
+    .fassung-schalter label { padding: 0.55rem 0.5rem; font-size: 0.95rem; }
+}
+@media print { .fassung-leiste { display: none; } }

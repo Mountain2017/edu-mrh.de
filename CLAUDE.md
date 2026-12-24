@@ -64,7 +64,10 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
    `deployggb.js` die App von geogebra.org) und ohne `material_id`: Materialien als `.ggb` in den
    Themenordner, Laden per `filename` (Beispiel `mathe/12/1_1_Exponentialfunktion.html`).
    **Lizenzen**: Eigene Inhalte stehen unter CC BY-NC-SA 4.0 (`LICENSE.md`, `impressum.html#lizenz`,
-   Fußzeile der Vorlagen mit Lizenzlink). Neue Bibliothek/Schrift → Eintrag in `impressum.html#lizenzen`; Beiträge von
+   Fußzeile der Vorlagen mit Lizenzlink). Neue Bibliothek/Schrift → Eintrag in `impressum.html#lizenzen`. Impressum und
+   Datenschutzerklärung haben je zwei Fassungen auf einer Seite („Einfache Sprache“ = Standard, „Formelle Sprache“;
+   `?fassung=regulaer`): Änderungen immer in beiden (`.nur-einfach`/`.nur-regulaer`, ohne Klasse = beide; gemeinsam
+   `rechtstexte.css`/`rechtstexte.js`, Doku im Kopf der CSS-Datei), in `datenschutz.html` auch das Datum „Stand“. Beiträge von
    Kolleg:innen und fremdes Material (Bilder, Texte) nur mit Urheber/Quelle/Lizenz auf der jeweiligen Seite;
    keine Schulbuchseiten, -grafiken oder eng umformulierte Buchtexte veröffentlichen;
    Schriften (alle SIL OFL) mit `OFL.txt` im Schriftordner; Lizenztexte ohne eigenen Ablageort in
@@ -428,7 +431,7 @@ Wo was liegt (Stand 2026-10). `→ AB` = LaTeX-Arbeitsblätter in `arbeitsblaett
 **Gerüst**: `index.html` (Startseite), `checks/auswertung/` (Auswertung aller Online-Checks), `style.css`, `script.js`, `controls.js`,
 `sidebar-anker.js`, `mobileMenu.js`, `baseScript.js`, `templates/`,
 `tools/` (Geheim-Ordner verknüpfen, `fremdseite-einbinden.py`, `lernsequenz-seitenleiste.py`), `geheim/` (nur lokal, s. o.),
-`contribute.html`, `impressum.html`, `datenschutz.html`, `LICENSE.md`, `robots.txt` (sperrt nur KI-Trainings-Crawler,
+`contribute.html`, `impressum.html`, `datenschutz.html` (gemeinsam `rechtstexte.css`/`.js`), `LICENSE.md`, `robots.txt` (sperrt nur KI-Trainings-Crawler,
 maschinenlesbarer TDM-Vorbehalt, dazu `.well-known/tdmrep.json`), `Online-IDE API-Documentation.txt`, `.github/workflows/`
 (FTPS-Deploy aller versionierten Dateien inkl. `.md`, Online-IDE, SQL-IDE, Snap!, Pyodide;
 `deploy-embed-basis.yml` kopiert Root-`style.css`/`script.js` nach `/embed/`, die Quelle des
