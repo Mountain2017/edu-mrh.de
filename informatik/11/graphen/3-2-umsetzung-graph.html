@@ -13,6 +13,9 @@
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="graphen.css">
     <script defer src="graphen.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -146,7 +149,7 @@
                     <div class="stolper"><strong>Stolperstein:</strong> <code>kanteHinzufuegen(5, 0)</code> stürzt ab, obwohl die Methode doch prüft, ob die Nummer zu groß ist. Warum? Welche Nummern sind bei fünf Knoten gültig? Und was passiert mit der Kante 0 → 1: Wird sie in beide Richtungen eingetragen?</div>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Graph</h3></div>
-                        <div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'g11-32-graph', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
+                        <div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'g11-32-graph', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '11-3-2 Umsetzung Graph.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
                             <script type="text/plain" title="Hauptprogramm.java">
 World world = new World(600, 800);
 Graph graph = new Graph();
@@ -245,7 +248,83 @@ class Knoten extends Circle {
    }
 }
                             </script>
+<script type="text/plain" title="GraphTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class GraphTest {
+
+   private int anzahlKanten(Graph g) {
+      int anzahl = 0;
+      for (int zeile = 0; zeile < g.anzKnoten; zeile++) {
+         for (int spalte = 0; spalte < g.anzKnoten; spalte++) {
+            if (g.adja[zeile][spalte]) {
+               anzahl++;
+            }
+         }
+      }
+      return anzahl;
+   }
+
+   // ---------- TODO 1 ----------
+   @Test
+   public void feldUndMatrixAngelegt() {
+      new World(600, 800);
+      Graph g = new Graph();
+      Assertions.assertTrue(g.knoten.length >= 5, "Das Knotenfeld braucht Platz für 5 Knoten.");
+      Assertions.assertTrue(g.adja.length >= 5, "Die Adjazenzmatrix braucht 5 Zeilen.");
+      Assertions.assertTrue(g.adja[4].length >= 5, "Jede Zeile der Adjazenzmatrix braucht 5 Spalten.");
+      World.clear();
+   }
+
+   // ---------- TODO 2 ----------
+   @Test
+   public void kanteEingetragen() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(0, 1);
+      Assertions.assertTrue(g.adja[0][1], "Nach kanteHinzufuegen(0, 1) muss in Zeile 0, Spalte 1 true stehen.");
+      g.kanteHinzufuegen(4, 2);
+      Assertions.assertTrue(g.adja[4][2], "Nach kanteHinzufuegen(4, 2) muss in Zeile 4, Spalte 2 true stehen.");
+      World.clear();
+   }
+
+   // ---------- TODO 2, verbessert (Aufgabe 4c) ----------
+   @Test
+   public void auchDieGegenrichtung() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(4, 2);
+      Assertions.assertTrue(g.adja[2][4], "Ungerichteter Graph: Zu (4, 2) gehört auch der Eintrag in Zeile 2, Spalte 4.");
+      World.clear();
+   }
+
+   @Test
+   public void nummerZuGross() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(5, 0);
+      g.kanteHinzufuegen(0, 5);
+      g.kanteHinzufuegen(7, 1);
+      Assertions.assertEquals(0, anzahlKanten(g), "Die Knoten heißen 0 bis 4. Mit der Nummer 5 oder 7 darf keine Kante entstehen.");
+      World.clear();
+   }
+
+   @Test
+   public void nummerNegativ() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(-1, 2);
+      g.kanteHinzufuegen(2, -1);
+      Assertions.assertEquals(0, anzahlKanten(g), "Mit einer negativen Nummer darf keine Kante entstehen.");
+      World.clear();
+   }
+}
+</script>
                         </div>
+                        <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>11-3-2 Umsetzung Graph.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/11-3-2%20Umsetzung%20Graph.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                        <div class="coach2" data-coach2="g11-32-graph"></div>
                     </div>
                     <details class="denk"><summary>Denkanstoß zu Aufgabe 4</summary>
                         <p>Bei fünf Knoten gibt es die Nummern 0 bis 4. Welcher Vergleichsoperator passt also zu <code>anzKnoten</code>: <code>&gt;</code> oder <code>&gt;=</code>? Und was ist mit negativen Nummern?</p>
@@ -298,7 +377,8 @@ class Knoten extends Circle {
             <section class="mt-4 mb-4 lehrkraft">
                 <details>
                     <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
-                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-2-umsetzung-graph-lsg.pdf">Lösung Blatt 3.2 (PDF)</a></p>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-2-umsetzung-graph-lsg.pdf">Lösung Blatt 3.2 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2011-3-2%20Umsetzung%20Graph.json" download>Lösungsprojekt (JSON für online-ide.de)</a></p>
+                    <p><strong>Tests und Coach:</strong> <code>GraphTest</code> prüft TODO 1, die Fassung vom Blatt (nur <code>adja[start][ende]</code>) und getrennt davon die Verbesserung aus Aufgabe 4c (Gegenrichtung, zu große und negative Nummern). Bis TODO 1 erledigt ist, sind alle Tests rot, weil <code>knoten</code> noch <code>null</code> ist: Das ist der Einstieg in Aufgabe 3. <code>printAdja</code> und <code>nachbarnAusgeben</code> liefern nichts zurück, deshalb liest der Coach dort die Ausgabe.</p>
                     <p>Die Methode <code>kanteHinzufuegen</code> auf dem Blatt ist absichtlich fehlerhaft: <code>&gt;</code> statt <code>&gt;=</code> (Absturz bei <code>(5, 0)</code>), keine Prüfung auf negative Werte, und sie trägt nur eine Richtung ein. Die Klassen <code>Graph</code> und <code>Knoten</code> entsprechen im Aufbau dem Projekt der Breitensuche (3.3, dort mit <code>maxAnzahl</code> und <code>knotenHinzufuegen</code>). Das Projekt hat eine eigene ID (<code>g11-32-graph</code>), der Bearbeitungsstand bleibt im Browser der Schüler:innen.</p>
                 </details>
             </section>

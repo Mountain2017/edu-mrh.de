@@ -13,7 +13,9 @@
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="datenstrukturen.css">
     <script defer src="datenstrukturen.js"></script>
-    <script defer src="ide-coach.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -316,10 +318,108 @@ public class Warteschlange {
    }
 }
                             </script>
+<script type="text/plain" title="PatientTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ * Solange der Vertrag DatenElement noch nicht umgesetzt ist, ist diese Datei rot. Das ist richtig so.
+ */
+public class PatientTest {
+
+   // ---------- TODO 3a und 3b ----------
+   @Test
+   public void patientErfuelltDenVertrag() {
+      DatenElement d = new Patient("Resi", "Grippe");
+      Assertions.assertEquals("Resi", d.gibSchluesselwert(), "Der Schlüsselwert eines Patienten ist sein Name.");
+   }
+}
+</script>
+<script type="text/plain" title="KnotenTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ * Solange der Vertrag DatenElement noch nicht umgesetzt ist, ist diese Datei rot. Das ist richtig so.
+ */
+public class KnotenTest {
+
+   // ---------- TODO 3c ----------
+   @Test
+   public void knotenTraegtBeliebigeDaten() {
+      Knoten k = new Knoten(new Testding("Ding 1"));
+      Assertions.assertEquals("Ding 1", k.getDaten().gibSchluesselwert(), "Ein Knoten muss jedes DatenElement tragen können, nicht nur Patienten.");
+   }
+}
+
+// Irgendetwas, das den Vertrag erfüllt, weder Patient noch Taxi
+class Testding implements DatenElement {
+   private String name;
+
+   public Testding(String name) {
+      this.name = name;
+   }
+
+   public String gibSchluesselwert() {
+      return name;
+   }
+}
+</script>
+<script type="text/plain" title="WarteschlangeTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ * Solange der Vertrag DatenElement noch nicht umgesetzt ist, ist diese Datei rot. Das ist richtig so.
+ */
+public class WarteschlangeTest {
+
+   // ---------- TODO 3d ----------
+   @Test
+   public void beliebigeDatenElemente() {
+      Warteschlange w = new Warteschlange();
+      w.add(new Prueffall("Ding 1"));
+      w.add(new Prueffall("Ding 2"));
+      DatenElement vorne = w.peek();
+      Assertions.assertEquals("Ding 1", vorne.gibSchluesselwert(), "peek liefert das vorderste DatenElement.");
+      Assertions.assertEquals("Ding 1", w.poll().gibSchluesselwert(), "Zuerst kommt Ding 1 heraus.");
+      Assertions.assertEquals("Ding 2", w.poll().gibSchluesselwert(), "Danach kommt Ding 2 heraus.");
+      Assertions.assertTrue(w.poll() == null, "Danach ist die Schlange leer: null.");
+   }
+}
+
+// Irgendetwas, das den Vertrag erfüllt, weder Patient noch Taxi
+class Prueffall implements DatenElement {
+   private String name;
+
+   public Prueffall(String name) {
+      this.name = name;
+   }
+
+   public String gibSchluesselwert() {
+      return name;
+   }
+}
+</script>
+<script type="text/plain" title="TaxiTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ * Solange der Vertrag DatenElement noch nicht umgesetzt ist, ist diese Datei rot. Das ist richtig so.
+ */
+public class TaxiTest {
+
+   // ---------- TODO 4 ----------
+   @Test
+   public void taxiErfuelltDenVertrag() {
+      DatenElement d = new Taxi(12, "Stefan");
+      Assertions.assertEquals("Taxi 12", d.gibSchluesselwert(), "Der Schlüsselwert ist das Wort Taxi, ein Leerzeichen und die Nummer.");
+      DatenElement e = new Taxi(7, "Aylin");
+      Assertions.assertEquals("Taxi 7", e.gibSchluesselwert(), "Bei einem anderen Taxi steht dessen Nummer da.");
+   }
+}
+</script>
                         </div>
                         <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>12-1-2 Taxistand.json</code> ist schon vorgeschlagen. Laden: Ordnersymbol daneben. · <a href="Online-IDE/12-1-2%20Taxistand.json" download>Ausgangsprojekt für online-ide.de</a></p>
                     </div>
-                    <div class="coach" data-coach="i12-12-taxistand"></div>
+                    <div class="coach2" data-coach2="i12-12-taxistand"></div>
                     <div class="lw" data-loesungsweg="Aufgabe 3: Umbau auf DatenElement">
                         <template data-stufe="Tipp 1"><p>Im Interface steht nur der Kopf mit Semikolon: Rückgabetyp, Name, leere Klammern. Patient unterschreibt mit <code>implements DatenElement</code> hinter dem Klassennamen und liefert als Schlüsselwert seinen Namen.</p></template>
                         <template data-stufe="Tipp 2"><p>In Knoten und Warteschlange darf das Wort <code>Patient</code> danach nirgends mehr vorkommen: Attribut, Konstruktor, <code>getDaten</code>, <code>add</code>, <code>poll</code>, <code>peek</code> und die lokale Variable in <code>poll</code>. In <code>ausgeben()</code> ersetzt <code>gibSchluesselwert()</code> den Aufruf <code>getName()</code>.</p></template>
@@ -455,6 +555,7 @@ station.ausgeben();</pre></template>
                     <p><strong>Namen mit Blick auf 1.3 bis Binärbaum:</strong> <code>DatenElement.gibSchluesselwert()</code> entspricht dem späteren Binärbaum-Kapitel (dort zusätzlich <code>istGleich</code> und <code>istGroesserAls</code>). In 1.3 kommt <code>istGleich</code> hinzu, sodass der Vertrag sichtbar wächst.</p>
                     <p><strong>Frühere Fassung:</strong> Dort verlangte das Interface nur <code>String toString()</code>. Da jede Klasse <code>toString()</code> von <code>Object</code> erbt, erzwingt dieser Vertrag nichts. Das ist jetzt Gesprächsanlass (Nachdenken, Selbst bauen c).</p>
                     <p><strong>Eigenheiten der Online-IDE (geprüft):</strong> Wird ein <code>Patient</code> übergeben, der (noch) kein <code>DatenElement</code> ist, meldet die IDE nur allgemein „Es konnte keine passende Methode … gefunden werden“; der Coach übersetzt das je nach Stand. Eine Methode <code>int gibSchluesselwert()</code> akzeptiert die IDE fälschlich (Ausgabe „undefined“), echtes Java nicht. Strings vergleicht die IDE auch mit <code>==</code> nach Inhalt, anders als Java.</p>
+                    <p><strong>Tests:</strong> vier kleine Testdateien (<code>PatientTest</code>, <code>KnotenTest</code>, <code>WarteschlangeTest</code>, <code>TaxiTest</code>). Am Anfang passen drei davon noch nicht zum Code und zeigen Fehler. Das ist Absicht: Die IDE führt die übrigen trotzdem aus, der Coach zeigt die anderen als „wartet auf deinen Code“.</p>
                     <p><strong>Coach:</strong> Er prüft die TODOs statisch (Vertrag festgelegt, implements, kein <code>Patient</code> mehr in der Struktur) und übersetzt die Compilermeldungen. Das Projekt hat die ID <code>i12-12-taxistand</code>; der Bearbeitungsstand bleibt im Browser.</p>
                 </details>
             </section>

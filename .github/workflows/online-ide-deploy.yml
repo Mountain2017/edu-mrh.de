@@ -1,10 +1,15 @@
 name: Build and Deploy Online-IDE (embedded)
 
+# EINGEFROREN seit 24.12.2026 (Wunsch der Lehrkraft): kein nächtlicher Build mehr. Coach und Tests der Java-Seiten hängen an
+# internen Teilen der IDE; neue Fassungen haben sie mehrfach unbemerkt beschädigt. Aktualisiert wird bewusst, in den Ferien:
+# Ablauf in CLAUDE.md, Abschnitt „Ferien-Wartung der Online-IDE und SQL-IDE“. Danach unten den neuen geprüften Commit als Standard eintragen.
 on:
-  schedule:
-    # Jeden Tag um 04:00 Uhr (UTC)
-    - cron: '0 4 * * *'
-  workflow_dispatch: # Manueller Start jederzeit möglich
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit der Online-IDE (Standard: zuletzt geprüfter Stand; "main" = neueste Fassung)'
+        required: true
+        default: 'dbb9f36bb8cb30a7fa086fdd56fdb36a5a97a8f2'
 
 jobs:
   build-online-ide:
@@ -13,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: martin-pabst/Online-IDE-new-compiler
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -53,12 +59,14 @@ jobs:
           if [ ! -f dist-embedded/LICENSE.txt ]; then
             echo "::warning::Keine Lizenzdatei im Online-IDE-Repo gefunden – GPL-Text fehlt im Deploy."
           fi
+          STAND=$(git log -1 --format='%H vom %cs')
           cat > dist-embedded/QUELLE.txt <<'TXT'
           Online-IDE (eingebettete Fassung) von Martin Pabst, Lizenz: GNU GPL v3 (siehe LICENSE.txt).
           Quellcode: https://github.com/martin-pabst/Online-IDE-new-compiler
           Änderungen für edu-mrh.de: Basis-URL, Pfad der SQL-Engine und Ersatz-Adresse von Pyodide auf diesen Server umgestellt
           (siehe https://github.com/Mountain2017/edu-mrh.de/blob/main/.github/workflows/online-ide-deploy.yml).
           TXT
+          echo "Stand: Commit $STAND" >> dist-embedded/QUELLE.txt
       - name: Keine fremden Server (DSGVO-Wächter)
         run: |
           # Bricht ab, wenn der Build von CDNs, Tracking-Diensten oder den Original-Servern lädt.

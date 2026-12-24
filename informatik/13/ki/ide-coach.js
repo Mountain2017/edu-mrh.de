@@ -88,7 +88,7 @@
             return 'Jede Unterklasse muss alle abstrakten Methoden überschreiben. In ' + m[1] + ' fehlt noch: ' + m[2] + '.'; } },
         { muster: /hat den Datentyp (\w+) und kann daher der Variablen auf der linken Seite \(Datentyp (\w+)\) nicht zugewiesen werden/, text: function (m) {
             return 'Rechts steht ein ' + m[1] + ', links eine Variable vom Typ ' + m[2] + '. Nicht jedes ' + m[1] + ' ist ein ' + m[2] + '. Passt der Typ der Variablen?'; } },
-        { muster: /In Interfaces können nur default-Methoden einen Methodenrumpf haben/, text: function () { return 'Im Interface steht nur der Methodenkopf mit Semikolon, z. B. String gibSchluesselwert(); – ohne { }.'; } },
+        { muster: /In Interfaces können nur default-Methoden/, text: function () { return 'Im Interface steht nur der Methodenkopf mit Semikolon, z. B. String gibSchluesselwert(); – ohne { }.'; } },
         { muster: /Es konnte keine passende Methode/, text: function () { return 'Eine Methode mit diesem Namen und diesen Parametertypen gibt es nicht. Prüfe Schreibweise und Typen der Parameter.'; } }
     ];
 
@@ -313,9 +313,25 @@
         }
         if (intern && intern.it && intern.it.eventManager && intern.it.eventManager.on) {
             try {
-                intern.it.eventManager.on('start', function () { self.startZeit = Date.now(); self.laeuftLange = false; });
+                intern.it.eventManager.on('start', function () {
+                    self.startZeit = Date.now(); self.laeuftLange = false;
+                    if (!self.testsLaufen) try { intern.it.exception = undefined; } catch (e) { /* andere IDE */ }
+                });
+                // auch von Hand angehalten: dann nicht mehr „läuft lange“ melden
+                intern.it.eventManager.on('stop', function () { self.startZeit = null; if (self.laeuftLange) { self.laeuftLange = false; self.werte(); } });
             } catch (e) { /* ältere IDE */ }
         }
+        // Testläufe erkennen: Die IDE hängt das letzte Testergebnis auch an jeden späteren Programmlauf
+        try {
+            var tr = this.ide.ide.getTestRunner(), starte = tr.executeTests.bind(tr);
+            tr.executeTests = function (k) {
+                self.testsLaufen = true;
+                try { intern.it.exception = undefined; } catch (e) { /* andere IDE */ }
+                return Promise.resolve(starte(k)).finally(function () { self.testsLaufen = false; });
+            };
+            intern.am.registerActionListener('interpreter.start', function () { self.testsLaufen = false; });
+            this.erkenntTests = true;
+        } catch (e) { /* andere IDE: dann zählt wie früher jeder Lauf mit Testergebnis als Testlauf */ }
         this.leseDateien();
         setInterval(function () { self.leseDateien(); self.pruefeLaufzeit(); }, 1500);
     };
@@ -338,6 +354,8 @@
     };
 
     Coach.prototype.pruefeLaufzeit = function () {
+        // Nur das Grafikfenster ist noch offen, kein Thread arbeitet mehr: Das ist kein langes Programm
+        try { var sch = this.intern().it.scheduler; if (sch.getAllThreads && !sch.getAllThreads().length) return; } catch (e) { /* andere IDE */ }
         if (this.startZeit && !this.laeuftLange && Date.now() - this.startZeit > 6000) {
             this.laeuftLange = true;
             this.werte();
@@ -410,7 +428,7 @@
                                line: ex.range && ex.range.startLineNumber };
             lauf.exception.zeileText = zeileVon(this.dateien[lauf.exception.file], lauf.exception.line);
         }
-        if (r.testProgress && (r.testProgress.passed + r.testProgress.failed) > 0) {
+        if (r.testProgress && (r.testProgress.passed + r.testProgress.failed) > 0 && (this.testsLaufen || !this.erkenntTests)) {
             this.tests = testsFlach(r.testProgress);
             lauf.testlauf = true;
         }

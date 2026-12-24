@@ -378,19 +378,20 @@ public class ThekeTest {
    @Test
    public void vierThreadsEinPlatz() {
       Theke t = new Theke(1);
-      Ableger a = new Ableger(t, 40);
-      Ableger b = new Ableger(t, 40);
-      Abholer c = new Abholer(t, 40);
-      Abholer d = new Abholer(t, 40);
+      Ableger a = new Ableger(t, 20);
+      Ableger b = new Ableger(t, 20);
+      Abholer c = new Abholer(t, 20);
+      Abholer d = new Abholer(t, 20);
       c.start();
       d.start();
       a.start();
       b.start();
-      a.join(1500);
-      b.join(1500);
-      c.join(1500);
-      d.join(1500);
-      Assertions.assertEquals(80, c.getGeholt() + d.getGeholt(), "80 Teller werden gekocht, alle 80 müssen ausgegeben werden.");
+      // Ein Wechsel an der Theke dauert in der Online-IDE etwa 25 ms, daher reichlich Zeit
+      a.join(4000);
+      b.join(4000);
+      c.join(4000);
+      d.join(4000);
+      Assertions.assertEquals(40, c.getGeholt() + d.getGeholt(), "40 Teller werden gekocht, alle 40 müssen ausgegeben werden.");
       Assertions.assertEquals(0, t.getAnzahl(), "Am Ende ist die Theke leer.");
    }
 

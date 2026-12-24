@@ -119,7 +119,7 @@
             }));
         }
     }
-    window.addEventListener('coach-gruen', function (e) { if (COACH_ABZEICHEN[e.detail]) abzeichen(COACH_ABZEICHEN[e.detail]); });
+    window.addEventListener('coach-tests-gruen', function (e) { if (COACH_ABZEICHEN[e.detail]) abzeichen(COACH_ABZEICHEN[e.detail]); });
 
     // ---------- Baum-Modell ----------
     function Baum(namen) {

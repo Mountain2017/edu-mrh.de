@@ -127,7 +127,10 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   Teile „im Code“ (live) und „Test“, ein wichtigster Hinweis in Stufen (Klammerstruktur → Compilerfehler → typischer Denkfehler →
   Test → nächster Schritt), „Zeile zeigen“. Für jedes TODO typische Fehlvorstellungen als `muster` anlegen; Codebeispiele in Hilfen
   nur aus anderen Zusammenhängen, nie die Lösung. Vor dem Veröffentlichen Ausgangsstand, Lösung und typische Fehler in der echten
-  IDE durchspielen. Die älteren Kopien (`*/ide-coach.js`) bleiben für ihre Projekte in Betrieb.
+  IDE durchspielen. Mit `stapelGrenze` hält er endlose Rekursion an (`ueberlauf` für Hinweise dazu). Ältere Kopien (`ide-coach.js` im
+  Themenordner) gibt es nur noch in Klasse 13 (Berechenbarkeit, Formale Sprachen, KI).
+  Projekte **ohne Generator** (11, 12 Rekursive Datenstrukturen): Java-Code in der Seite ändern, dann `python3 tools/ide-abgleich.py SEITE.html`
+  (schreibt den Ausgangsstand, zieht Tests in der Lösungs-JSON nach; `--pruefen` meldet nur).
 - **Umstellung bestehender Projekte auf Tests + Coach 2** (von der Lehrkraft gewünscht, Vorbild `12/nebenlaeufigkeit/4-3-monitor.html`),
   je Station in dieser Reihenfolge:
   1. TODOs so schneiden, dass jedes für sich prüfbar ist: Ausgangsstand kompiliert immer, leere Methoden haben Platzhalter
@@ -147,9 +150,9 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   nächsten Bild (`SystemTools.pause`); Tasten lassen sich nicht vortäuschen; `&&` mit Methodenergebnissen meidet man in Tests (Fehler der
   IDE nach Änderungen: „nicht geeignet für boolean und boolean“); Farben mit `getFillColorAsInt()` vergleichen.
 
-  Stand 2026-12-10: **ohne Tests, Coach und Download:** 9 `online-ide-intro`, 11 Graphen;
-  **ohne Tests:** 11 Codierung 4.3 (auch ohne Coach), 12 Stationen 1.1 und 1.2, 12 Tiefensuche; **nur alter Coach, Tests vorhanden:**
-  11 Verschlüsselung, 12 Listen 1.3–1.5 und Binärbäume, 13 (Berechenbarkeit, Formale Sprachen, KI). Fertig: ganz 10 Java, 12 Nebenläufigkeit 4.2–4.5.
+  Stand 2026-12-24: **fertig (Tests, Downloads, Coach 2):** ganz 10 Java, 11 (Graphen 3.2/3.3, Codierung 4.3, Verschlüsselung 5.2/5.5), 12
+  (Rekursive Datenstrukturen, Binärbäume, Tiefensuche, Nebenläufigkeit 4.2–4.5). **Alter Coach, Tests vorhanden:** 13. **Offen:**
+  9 `online-ide-intro` (ohne Tests, Coach, Download): nicht nachrüsten, die Seite wird komplett neu gemacht (Wunsch der Lehrkraft).
 - **Coach, ältere Fassung** (dynamische Hinweise aus Fehlerliste und Testergebnissen):
   Einbettung mit `'enableFileAccess': true, 'enableRunExitStatusAccess': true`,
   darunter `<div class="coach" data-coach="<IDE-id>"></div>` und
@@ -160,7 +163,10 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   Sprites (mit `ScaleMode.linear` nicht); nach einem von Hand aufgerufenen `act()` meldet `getCenterY()` teils den alten Ort (in Tests
   `move(0, 0)` davor); `void act()` ohne `public` wird aufgerufen; `void Klassenname()` ist nur eine Warnung. Die Fehlerliste der IDE
   hat seit Dez. 2026 einen neuen Aufbau (`.jo_error-filenameText`, `.jo_error-position`): alle Coach-Kopien lesen beide Fassungen.
-  Coach-Option `dauerlauf: true` für Spiele (keine Warnung „läuft schon sehr lange“).
+  **Interne Felder der IDE**, auf die alle Coach-Fassungen bauen, haben sich zugleich geändert (Threads: `scheduler.getAllThreads()`, Aufrufstapel:
+  `thread.frames`, `eventManager` mit `start`/`stop`). Deshalb ist die IDE **eingefroren**, siehe nächster Abschnitt. Nach einem
+  Start meldet sie manchmal Fehler, die es nicht gibt („keine passende Methode“ in Code, der gerade lief); nach der nächsten Änderung sind
+  sie weg, Coach 2 sagt das dazu.
 - Eigenheiten der Online-IDE (nicht darauf bauen, ggf. im Lehrkräfte-Bereich
   erwähnen): `==` vergleicht Strings nach Inhalt; ein falscher Rückgabetyp
   beim Implementieren einer Interface-Methode (`int` statt `String`) und
@@ -170,16 +176,58 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   (`println("")`); `Text.moveTo` setzt die linke obere Ecke (Kreise, Polygone:
   die Mitte); ein offenes `Polygon(false, …)` mit transparenter Füllung zeichnet
   keine Linie (Kurven aus `Line`-Stücken bauen); Zugriff auf ein `null`-Array
-  meldet „Interner Fehler … null“. **Endlose Rekursion** wirft keinen `StackOverflowError`, sondern
-  läuft weiter, bis der Tab abstürzt (~3 GB nach 30 s): Projekte mit Rekursions-Experimenten bekommen
-  in den Coach-Regeln `stapelGrenze` (Wächter in `12/rekursive-datenstrukturen/ide-coach.js`, liest die
+  meldet „Interner Fehler … null“. **Endlose Rekursion** bricht die IDE erst bei 1 000 000
+  geschachtelten Aufrufen ab, ohne den letzten Aufruf zu nennen (bis Dez. 2026 gar nicht): Projekte mit Rekursions-Experimenten bekommen
+  in den Coach-Regeln `stapelGrenze` (Wächter in `informatik/coach/ide-coach.js`, liest die
   Aufruftiefe aus internen IDE-Feldern und stoppt mit roter Meldung). **Threads**: `wert++` ist unteilbar und verliert nie
   etwas (Race Conditions brauchen Lesen, Rechnen, Schreiben als drei Anweisungen und viele Durchläufe); ein Deadlock hängt
-  ohne Meldung; `getState()` zeigt an `synchronized` Wartende als `runnable`. Die IDE wechselt Threads im **festen Takt**:
+  ohne Meldung; `getState()` zeigt an `synchronized` Wartende als `runnable`. Seit Dez. 2026 kostet jeder Wechsel an einer umkämpften
+  Sperre rund 25 ms: 2 × 5000 geschützte Durchläufe dauern bei `'speed': 1000000` Minuten. Deshalb `'speed': 1000000000` **und** 50 000 Durchläufe
+  (Projekt 4.3); bei `'max'` oder zu wenigen Durchläufen verschwindet die Race Condition. Die IDE wechselt Threads im **festen Takt**:
   Laufen zwei gleichförmige Schleifen, kann eine Race Condition nie auftreten. Test-Threads deshalb mit ungleich langer Nebenarbeit
   (`i % 7`) versehen und nachmessen, dass der Test ohne Schutz wirklich rot ist. Tests mit wartenden Threads immer mit `join(ms)`
   und nie direkt im Test-Thread aufrufen, was warten könnte; `wait()` ohne Sperre wirft `IllegalMonitorStateException`; den Stillstand
   aller Threads erkennt der Coach (`stillstand`, `beiStillstand`).
+
+## Ferien-Wartung der Online-IDE und SQL-IDE
+
+Die Online-IDE ist seit 2026-12-24 **eingefroren** (Commit `dbb9f36` von `martin-pabst/Online-IDE-new-compiler`): `online-ide-deploy.yml` baut
+nicht mehr nachts, sondern nur von Hand. Grund: Coach und Tests hängen an internen Teilen der IDE, neue Fassungen haben sie mehrfach still
+beschädigt. Ebenso die **SQL-IDE** (Commit `5dd5e7e` von `martin-pabst/SQL-IDE`, `sql-ide-deploy.yml`; Fenster in `10/datenbanken/`).
+Aktualisiert und getestet wird **nur in den Ferien** (Herbst, Weihnachten, Fasching, Ostern, Pfingsten, Sommer), nie in der Schulzeit.
+**Für KI-Sessions:** Liegt das heutige Datum in bayerischen Schulferien und ist die letzte Wartung (Tabellen) einer der beiden IDEs nicht aus diesen Ferien, die
+Lehrkraft kurz daran erinnern und die Wartung anbieten. Nie ungefragt starten: Schritt 2 ändert die Seite für alle.
+
+**Online-IDE (Java)**
+
+1. **Vorher:** `node tools/ide-pruefung.mjs` (alle Java-Projekte in der echten IDE, rund 5 Minuten; mit `informatik/12` o. Ä. nur ein Teil).
+   Alles grün? Sonst erst das reparieren. Den alten Commit notieren.
+2. **Neu bauen:** GitHub → Actions → „Build and Deploy Online-IDE (embedded)“ → Run workflow, `ref` = `main`
+   (oder `gh workflow run online-ide-deploy.yml -f ref=main`). Der DSGVO-Wächter im Workflow muss durchlaufen. Den gebauten Commit nennt
+   danach `QUELLE.txt` neben der IDE.
+3. **Nachher:** `node tools/ide-pruefung.mjs` noch einmal. Von Hand dazu: 12/1.5 Fassung A (rote Meldung des Wächters, Methode genannt),
+   12/4.5 Philosophen (Coach meldet Stillstand), 12/4.3 (Tests in wenigen Sekunden, ohne `synchronized` rot), 10 Spiel (Bilder, Tasten).
+4. **In Ordnung:** neuen Commit als `default` im Workflow eintragen (dort auch das Datum im Kommentar) und die Tabelle ergänzen.
+   **Kaputt und nicht schnell zu beheben:** Workflow mit dem alten Commit erneut starten, danach Schritt 1 wiederholen. Achtung: Das
+   Original hat keine `package-lock.json`, ein Neubau des alten Commits kann andere npm-Pakete enthalten. Deshalb auch dann prüfen.
+
+| Wartung | Commit | Ergebnis |
+|---|---|---|
+| 2026-12-24 (Weihnachten) | `dbb9f36` | eingefroren; Coach an neue Fehlerliste und Threads angepasst, 52 Projekte geprüft |
+
+**SQL-IDE** (gleiches Vorgehen, unabhängig von der Online-IDE; nie beide zugleich neu bauen, sonst ist bei Fehlern unklar, woran es liegt)
+
+1. **Vorher:** `node tools/sql-pruefung.mjs` (alle SQL-Fenster in der echten IDE, rund 1 Minute): IDE lädt, vorbereiteter SQL-Text da, Tabellen
+   und Zeilenzahlen wie in der `.sqlite`-Datei, `CREATE`/`INSERT`/`SELECT` wirken, falsche Abfrage wird gemeldet, keine fremden Server.
+2. **Neu bauen:** Actions → „Build and Deploy SQL-IDE (embedded)“ → `ref` = `main` (oder `gh workflow run sql-ide-deploy.yml -f ref=main`).
+3. **Nachher:** `node tools/sql-pruefung.mjs` noch einmal. Von Hand dazu, in `10/datenbanken/uebung.html`: `SELECT * FROM Sektion;` zeigt eine
+   lesbare Tabelle, Umlaute stimmen; „Code Reset“ holt den Ausgangstext, der Datenbank-Reset die Ausgangsdaten zurück; eigener Text ist nach
+   dem Neuladen noch da; Workspace speichern und wieder laden; Seite in Handybreite benutzbar.
+4. **In Ordnung:** neuen Commit als `default` im Workflow und in der Tabelle eintragen. **Kaputt:** mit dem alten Commit neu starten, wieder prüfen.
+
+| Wartung SQL-IDE | Commit | Ergebnis |
+|---|---|---|
+| 2026-12-24 (Weihnachten) | `5dd5e7e` | eingefroren; 14 Fenster auf 3 Seiten mit dem Werkzeug geprüft |
 
 ## Arbeitsblätter
 
@@ -430,7 +478,7 @@ Wo was liegt (Stand 2026-10). `→ AB` = LaTeX-Arbeitsblätter in `arbeitsblaett
 
 **Gerüst**: `index.html` (Startseite), `checks/auswertung/` (Auswertung aller Online-Checks), `style.css`, `script.js`, `controls.js`,
 `sidebar-anker.js`, `mobileMenu.js`, `baseScript.js`, `templates/`,
-`tools/` (Geheim-Ordner verknüpfen, `fremdseite-einbinden.py`, `lernsequenz-seitenleiste.py`), `geheim/` (nur lokal, s. o.),
+`tools/` (Geheim-Ordner verknüpfen, `fremdseite-einbinden.py`, `lernsequenz-seitenleiste.py`, `ide-abgleich.py`, `ide-pruefung.mjs`, `sql-pruefung.mjs`, gemeinsam `pruef-browser.mjs`), `geheim/` (nur lokal, s. o.),
 `contribute.html`, `impressum.html`, `datenschutz.html` (gemeinsam `rechtstexte.css`/`.js`), `LICENSE.md`, `robots.txt` (sperrt nur KI-Trainings-Crawler,
 maschinenlesbarer TDM-Vorbehalt, dazu `.well-known/tdmrep.json`), `Online-IDE API-Documentation.txt`, `.github/workflows/`
 (FTPS-Deploy aller versionierten Dateien inkl. `.md`, Online-IDE, SQL-IDE, Snap!, Pyodide;
@@ -469,18 +517,18 @@ Dateien, damit Design-Änderungen sofort ankommen).
   liegt weiter in `6-projekt.html`/`ab-6-projekt.html`/`6-*-start.xml`, Dateien nicht umbenennen)
 - 11 Graphen (neues Format, → AB): `11/graphen/` (3.1 Grundbegriffe,
   3.2 Umsetzung, 3.3 Breitensuche, 3.4 Dijkstra; Graph-Abenteuer `haenselundgretel/`);
-  Werkzeuge in `graphen.js` (u. a. Dijkstra-Vorführung/Trainer `data-dj`, Lösungsweg)
+  Werkzeuge in `graphen.js` (u. a. Dijkstra-Vorführung/Trainer `data-dj`, Lösungsweg); Tests + Coach 2 in 3.2/3.3 (`coach-regeln.js`)
 - 11 Codierung (neues Format, → AB): `11/codierung/codierung.html` (Übersicht) mit
   4.1 Zahlensysteme, 4.2 Bilder codieren, 4.3 Daten codieren (Morse, EAN-13, Prüfziffer,
   optional Zaubertrick `Online-IDE/11-4-3 Zaubertrick.json`); Trainer `zahlensysteme.html`;
-  Werkzeuge in `codierung.js`; `material/` Rohmaterial, nur lokal
+  Werkzeuge in `codierung.js`, Coach-Regeln in `coach-regeln.js`; `material/` Rohmaterial, nur lokal
 - 11 Verschlüsselung (neues Format, → AB außer 5.3): `11/verschluesselung/verschluesselung.html`
   mit 5.1 Grundlagen, 5.2 Symmetrisch (Projekt `11-5-1 Verschluesselung` + Coach, auch in 5.1
   eingebettet, gleiche ID), 5.3 Asymmetrisch/RSA (Arbeitsauftrag ohne Blatt), 5.4 Digitale
   Signatur, 5.5 Sicherheit (Projekt `11-5-5 BruteForce` + Coach); Werkzeuge in
-  `verschluesselung.js`, Coach-Regeln in `ide-coach.js`; RSA-Labor `rsa.html` (älter: rsa2,
-  rsa-old); `material/` Rohmaterial, nur lokal. IDE-Quellen für Seite und JSON stammen aus
-  einem Generator: nach Codeänderungen Seite und beide JSON-Dateien anpassen
+  `verschluesselung.js`, Coach-Regeln in `coach-regeln.js`; RSA-Labor `rsa.html` (älter: rsa2,
+  rsa-old); `material/` Rohmaterial, nur lokal. Java-Code in der Seite ändern, dann
+  `tools/ide-abgleich.py`; die gelösten Klassen in der LSG-JSON von Hand
 - 11 sonst: `11/ki/perzeptron.html`, `11/kommunikation_in_netzwerken/` (netzwerke, filius, Übungen)
 - 12 Rekursive Datenstrukturen (neues Format, → AB): `12/rekursive-datenstrukturen/`
   (1.1 Queue, 1.2 Interfaces, 1.3 Listen, 1.4 Kompositum, Zusatzstation 1.5 Rekursive Algorithmen
@@ -497,8 +545,8 @@ Dateien, damit Design-Änderungen sofort ankommen).
   Pia Zoe Dana Kai Ruby Vik (Höhe 4) auf allen Seiten, Blättern und in allen Projekten gleich. Spiele/Werkzeuge in
   `baeume.js` (Namen raten, Safari, Such-Sprint, Baumschule, Aufruf-Verfolger, Umrundung, Rennen, Backup-Labor,
   Architekt, Wachstum, Abzeichen in `localStorage 'bbAbzeichen'`), Stil `baeume.css` auf
-  `../rekursive-datenstrukturen/datenstrukturen.css` (Lösungsweg aus `datenstrukturen.js`), Coach `ide-coach.js`
-  (Regeln für 2.2–2.5, meldet `coach-gruen` für Abzeichen). Blätter mit eigener `ab-vorlage.tex` (Baum-Stile `baum`,
+  `../rekursive-datenstrukturen/datenstrukturen.css` (Lösungsweg aus `datenstrukturen.js`), Coach 2 mit `coach-regeln.js`
+  (2.2–2.4; das Ereignis `coach-tests-gruen` gibt die Abzeichen; 2.5 hat eigene Regeln in `../tiefensuche/coach-regeln.js`). Blätter mit eigener `ab-vorlage.tex` (Baum-Stile `baum`,
   `bk`, `\verzeichnisbaum`). **IDE-Code nur im Generator ändern:** `material/generator/gen_ide.py` (nur lokal,
   im Repo-Root aufrufen) schreibt JSON und LSG-JSON und die Blöcke zwischen `<!-- IDE-START p22..p25 -->`.
   Alte Seiten `binbaum.html`/`index.html` leiten weiter

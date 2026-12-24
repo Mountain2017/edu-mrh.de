@@ -13,6 +13,9 @@
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="graphen.css">
     <script defer src="graphen.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -141,7 +144,7 @@
 10  Endüberprüfung: "gefunden" oder "nicht gefunden" ausgeben (ganzer Code in Codefragmente.java)</pre>
                     <div class="ide-block">
                         <div class="ide-kopf"><h3>Projekt Breitensuche</h3></div>
-                        <div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'g11-33-breitensuche', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true }">
+                        <div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'g11-33-breitensuche', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '11-3-3 Breitensuche.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
                             <script type="text/plain" title="Hauptprogramm.java">
 World world = new World(600, 800);
 Graph graph = new Graph();
@@ -327,7 +330,109 @@ class Knoten extends Circle {
  *     }
  */
                             </script>
+<script type="text/plain" title="BreitensucheTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class BreitensucheTest {
+
+   // derselbe Graph wie im Hauptprogramm
+   private Graph beispiel() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(0, 2);
+      g.kanteHinzufuegen(2, 4);
+      g.kanteHinzufuegen(4, 3);
+      g.kanteHinzufuegen(3, 0);
+      g.kanteHinzufuegen(4, 1);
+      g.knotenHinzufuegen();
+      return g;
+   }
+
+   // Besucht ist ein Knoten, wenn die Suche ihn grün gefärbt hat.
+   private boolean besucht(Graph g, int nummer) {
+      Circle muster = new Circle(0, 0, 1);
+      muster.setFillColor(Color.green);
+      return g.knoten[nummer].getFillColorAsInt() == muster.getFillColorAsInt();
+   }
+
+   // Steht dieser Text im Bild?
+   private boolean textDa(String gesucht) {
+      Shape[] alle = World.getWorld().getAllShapes();
+      for (int i = 0; i < alle.length; i++) {
+         if (alle[i] instanceof Text) {
+            Text t = (Text) alle[i];
+            if (t.getText().equals(gesucht)) {
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
+   // ---------- TODO 1 und 2 ----------
+   @Test
+   public void erreichtDasZiel() {
+      Graph g = beispiel();
+      g.breitensuche(0, 1);
+      Assertions.assertTrue(besucht(g, 0), "Der Startknoten 0 muss besucht (grün) sein.");
+      Assertions.assertTrue(besucht(g, 1), "Von 0 nach 1 gibt es einen Weg: Knoten 1 muss am Ende besucht (grün) sein.");
+      World.clear();
+   }
+
+   @Test
+   public void hoertAmZielAuf() {
+      Graph g = beispiel();
+      g.breitensuche(0, 2);
+      Assertions.assertTrue(besucht(g, 2), "Knoten 2 ist direkter Nachbar von 0 und muss gefunden werden.");
+      Assertions.assertFalse(besucht(g, 4), "Ist das Ziel 2 gefunden, hört die Suche auf. Knoten 4 darf nicht mehr besucht werden.");
+      World.clear();
+   }
+
+   @Test
+   public void erstInDieBreite() {
+      new World(600, 800);
+      Graph g = new Graph();
+      g.kanteHinzufuegen(0, 1);
+      g.kanteHinzufuegen(0, 2);
+      g.kanteHinzufuegen(1, 3);
+      g.breitensuche(0, 2);
+      Assertions.assertTrue(besucht(g, 1), "Knoten 1 ist Nachbar von 0 und kommt vor Knoten 2 dran.");
+      Assertions.assertFalse(besucht(g, 3), "Erst alle direkten Nachbarn von 0, dann deren Nachbarn: Knoten 3 kommt nach Knoten 2.");
+      World.clear();
+   }
+
+   @Test
+   public void unerreichbaresZiel() {
+      Graph g = beispiel();
+      g.breitensuche(3, 5);
+      Assertions.assertFalse(besucht(g, 5), "Knoten 5 hat keine Kante und kann nicht besucht werden.");
+      Assertions.assertTrue(besucht(g, 1), "Bevor die Suche aufgibt, muss sie alle erreichbaren Knoten besucht haben, auch Knoten 1.");
+      World.clear();
+   }
+
+   // ---------- TODO 3 ----------
+   @Test
+   public void meldetGefunden() {
+      Graph g = beispiel();
+      g.breitensuche(0, 1);
+      Assertions.assertTrue(textDa("GEFUNDEN!"), "Von 0 nach 1 gibt es einen Weg: Im Bild soll GEFUNDEN! stehen.");
+      World.clear();
+   }
+
+   @Test
+   public void meldetNichtGefunden() {
+      Graph g = beispiel();
+      g.breitensuche(3, 5);
+      Assertions.assertTrue(textDa("NICHT gefunden!"), "Zu Knoten 5 gibt es keinen Weg: Im Bild soll NICHT gefunden! stehen.");
+      World.clear();
+   }
+}
+</script>
                         </div>
+                        <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>11-3-3 Breitensuche.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/11-3-3%20Breitensuche.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                        <div class="coach2" data-coach2="g11-33-breitensuche"></div>
                     </div>
                     <details class="denk"><summary>Denkanstoß</summary>
                         <p>Innerhalb der Schleife passiert in jedem Durchlauf dasselbe wie in der Animation: holen, markieren, ausgeben, Nachbarn anstellen. Die Reihenfolge der Zeilen im Pseudocode ist die Reihenfolge im Code.</p>
@@ -375,7 +480,8 @@ class Knoten extends Circle {
             <section class="mt-4 mb-4 lehrkraft">
                 <details>
                     <summary><strong>Für Lehrkräfte: Lösungen und Hinweise</strong></summary>
-                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-3-breitensuche-lsg.pdf">Lösung Blatt 3.3 (PDF)</a></p>
+                    <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-3-3-breitensuche-lsg.pdf">Lösung Blatt 3.3 (PDF)</a> <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2011-3-3%20Breitensuche.json" download>Lösungsprojekt (JSON für online-ide.de)</a></p>
+                    <p><strong>Tests und Coach:</strong> <code>BreitensucheTest</code> erkennt besuchte Knoten an der grünen Farbe (Zeile aus dem Kommentar bei TODO 2) und die Meldung am Text im Bild. Der Stolperstein aus Aufgabe 4b (<code>poll</code> am Schleifenende) ist ein eigener Reiter ⭐. Der Coach erkennt ihn und verrät die Ursache nicht.</p>
                     <p>Richtige Reihenfolge der Fragmente: 2, 1, 7, 6 { 4, 8, 3, 5 { 9 } }, 10. Die frühere Fassung (altes Blatt 3-3, Projekt 11-3-3) holte den nächsten Knoten erst am Schleifenende. Dadurch wurde der Startknoten doppelt verarbeitet, und die Schleife endete, bevor der zuletzt geholte Knoten untersucht war. Im Beispiel wird Knoten 1 nicht gefunden. Erwartete Ausgaben: korrigierte Fassung „0 2 3 4 1 / 1 4 2 3 / 3 0 4 2 1 (nicht gefunden)“, alte Fassung bei <code>breitensuche(0, 1)</code> „0 0 2 3 (nicht gefunden)“. Die alte Reihenfolge dient jetzt als Stolperstein (Aufgabe 4b).</p>
                     <p>Die Animation arbeitet mit dem Graphen der Nachrichtenkette aus Aufgabe 1. Aufgabe 2 wird so nicht vorweggenommen. Nachbarn werden wie im Java-Projekt in aufsteigender Reihenfolge angestellt.</p>
                 </details>

@@ -146,7 +146,7 @@
         ];
 
         return { titel: 'Projekt ' + g.titel, testdateien: ['TestSpieler.java', 'TestBewegung.java', 'Test' + K + '.java', 'Test' + K + 'Faellt.java'], klassen: [SP, F],
-            abschluss: 'Das Grundspiel läuft! Jetzt die Boni: Punkte, Leben, Tempo, mehr Fallobjekte oder ein eigenes Bild.', dauerlauf: true, schritte, muster, fehler };
+            abschluss: 'Das Grundspiel läuft! Jetzt die Boni: Punkte, Leben, Tempo, mehr Fallobjekte oder ein eigenes Bild.', schritte, muster, fehler };
     }
     // Kommentare und Texte durch Leerzeichen ersetzen (wie im Coach), für Reihenfolge-Prüfungen
     function rein(code) { return (code || '').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"/g, m => m.replace(/[^\n]/g, ' ')); }

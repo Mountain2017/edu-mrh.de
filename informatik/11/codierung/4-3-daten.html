@@ -13,6 +13,9 @@
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="codierung.css">
     <script defer src="codierung.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -144,7 +147,7 @@
                         <div class="ide-kopf"><h3>Projekt Zaubertrick (Java, optional)</h3></div>
                         <p>Starte das Programm: Ein 5 × 5-Feld erscheint, ein Klick dreht ein Feld um. „Los“ fügt die Prüfbits an. <strong>Für Profis:</strong> Ergänze in <code>Tabelle.java</code> TODO 1 und 2 (rote Felder je Zeile bzw. Spalte zählen). Dann findet „Prüfen“ das veränderte Feld selbst.</p>
 <!-- IDE-START zaubertrick -->
-<div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'i11-43-zaubertrick', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '11-4-3 Zaubertrick.json' }">
+<div class="java-online" style="width:100%;height:640px" data-java-online="{ 'id': 'i11-43-zaubertrick', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '11-4-3 Zaubertrick.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
 <script type="text/plain" title="Hauptprogramm.java">
 // Der Zaubertrick (optional zu Station 4.3). Spielregeln auf der Website.
 World world = new World(500, 500);
@@ -304,9 +307,75 @@ public class Knopf extends Button {
    }
 }
 </script>
-</div>
+<script type="text/plain" title="TabelleTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class TabelleTest {
+
+   private Tabelle mitPruefbits() {
+      new World(500, 500);
+      Tabelle t = new Tabelle();
+      t.pruefbitsAnfuegen();
+      return t;
+   }
+
+   // ---------- TODO 1 ----------
+   @Test
+   public void zeileZaehlen() {
+      Tabelle t = mitPruefbits();
+      t.felder[2][0].umdrehen();
+      t.felder[2][3].umdrehen();
+      Assertions.assertEquals(2, t.roteInZeile(2), "In Zeile 2 sind zwei Felder rot.");
+      Assertions.assertEquals(0, t.roteInZeile(3), "In Zeile 3 ist kein Feld rot.");
+      World.clear();
+   }
+
+   @Test
+   public void zeileMitPruefbit() {
+      Tabelle t = mitPruefbits();
+      t.felder[4][1].umdrehen();
+      t.felder[4][5].umdrehen();
+      Assertions.assertEquals(2, t.roteInZeile(4), "Das Prüfbit ganz rechts (Spalte 5) zählt mit.");
+      World.clear();
+   }
+
+   // ---------- TODO 2 ----------
+   @Test
+   public void spalteZaehlen() {
+      Tabelle t = mitPruefbits();
+      t.felder[0][3].umdrehen();
+      t.felder[1][3].umdrehen();
+      t.felder[4][3].umdrehen();
+      Assertions.assertEquals(3, t.roteInSpalte(3), "In Spalte 3 sind drei Felder rot.");
+      Assertions.assertEquals(0, t.roteInSpalte(1), "In Spalte 1 ist kein Feld rot.");
+      World.clear();
+   }
+
+   @Test
+   public void spalteMitPruefbit() {
+      Tabelle t = mitPruefbits();
+      t.felder[5][0].umdrehen();
+      Assertions.assertEquals(1, t.roteInSpalte(0), "Das Prüfbit ganz unten (Zeile 5) zählt mit.");
+      World.clear();
+   }
+
+   // ---------- TODO 1 und 2 zusammen ----------
+   @Test
+   public void computerFindetDasFeld() {
+      Tabelle t = mitPruefbits();
+      t.felder[1][3].umdrehen();      // alle Zeilen und Spalten waren gerade, jetzt wird ein Feld umgedreht
+      t.fehlerSuchen();
+      Assertions.assertTrue(t.felder[1][3].getBorderWidth() == 6, "Der Computer soll genau das umgedrehte Feld gelb umranden.");
+      World.clear();
+   }
+}
+</script>
+                        </div>
 <!-- IDE-ENDE zaubertrick -->
                         <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>11-4-3 Zaubertrick.json</code> ist schon vorgeschlagen. · <a href="Online-IDE/11-4-3%20Zaubertrick.json" download>Ausgangsprojekt für online-ide.de</a></p>
+                        <div class="coach2" data-coach2="i11-43-zaubertrick"></div>
                     </div>
                     <div class="lw" data-loesungsweg="Zaubertrick (Blatt, optionaler Kasten)">
                         <template data-stufe="Tipp"><p>Zähle in jeder Zeile und Spalte die roten Felder. Nur eine Zeile und nur eine Spalte sind ungerade.</p></template>
@@ -355,6 +424,7 @@ public class Knopf extends Button {
                     <p class="mt-2"><a class="btn btn-tex btn-sm" href="arbeitsblaetter/ab-4-3-daten-lsg.pdf">Lösung Blatt 4.3 (PDF)</a>
                         <a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2011-4-3%20Zaubertrick.json" download>Lösung Zaubertrick (JSON für online-ide.de)</a></p>
                     <p><strong>Aufbau:</strong> Seite 2 des bisherigen Blatts 4-2 (Barcode A2, Prüfziffer A3, Morsecode A4) in neuer Reihenfolge Morse → Barcode → Prüfziffer, ergänzt um den Zaubertrick (bisher „4-1 Magie“, IDE-Projekt 11-4-1 Magic) als optionalen Einstieg in fehlerkorrigierende Codes.</p>
+                    <p><strong>Projekt Zaubertrick:</strong> <code>TabelleTest.java</code> (schreibgeschützt) prüft TODO 1 und 2 einzeln und danach das Zusammenspiel in <code>fehlerSuchen()</code>. Der Coach erkennt unter anderem <code>=</code> statt Abfrage, vertauschte Zeile und Spalte und ein vergessenes Prüfbit (<code>&lt; 5</code>).</p>
                     <table>
                         <thead><tr><th>Änderung</th><th>Grund</th></tr></thead>
                         <tbody>

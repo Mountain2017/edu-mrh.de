@@ -26,9 +26,10 @@
  *                vor den allgemeinen Übersetzungen
  *     absturz: [{ muster: RegExp, text: (m, a, c) => … }],           zu Laufzeitfehlern, a = { text, datei, zeile }
  *     fehlerGewollt: ['Hauptprogramm.java'],                         Compilerfehler dort sperren die Testknöpfe nicht (z. B. Zugriffsrechte)
+ *     stapelGrenze: 5000, ueberlauf: (u, c) => ['Hinweis'],         Wächter gegen endlose Rekursion, u = { tiefe, methode: 'Knoten.add', aufruf: 'Knoten.add(…)', parameter };
+ *                                                                   hält das Programm an (die IDE erst bei 1 000 000 Aufrufen); im Testlauf scheitert nur der eine Test
  *     beiStillstand: c => {}, stillstand: ['Hinweis'],              wenn sekundenlang kein Thread mehr läuft (Verklemmung, vergessenes Wecken)
- *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist',
- *     dauerlauf: true }                                              Spiele: langes Laufen ist gewollt, keine Warnung „läuft schon sehr lange“
+ *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist' }
  *
  * testdateien: Die IDE führt Tests auch dann aus, wenn ANDERE Testdateien noch nicht übersetzen (gemessen 2026-12-10). Mit einer
  * Testdatei je TODO dürfen Klassen und Methoden, die erst noch geschrieben werden, in den Tests schon vorkommen: Platzhalter sind
@@ -36,7 +37,8 @@
  *
  * Figuren mit act() halten das Programm am Laufen: Tests, die welche erzeugen, enden mit World.clear(), sonst kommt nie ein Ergebnis.
  *
- * Ereignisse: 'coach-schritt' (detail { id, nr }) je geschafftem TODO, 'coach-gruen' (detail = id), wenn alle Pflicht-TODOs fertig sind.
+ * Ereignisse: 'coach-schritt' (detail { id, nr }) je geschafftem TODO, 'coach-gruen' (detail = id), wenn alle Pflicht-TODOs fertig sind,
+ * 'coach-tests-gruen' (detail = id), wenn alle Tests bestanden sind.
  * Alles läuft im Browser, nichts wird übertragen. Gemerkt wird nur c.gelaufen (localStorage 'coach2:<id>').
  */
 (function () {
@@ -117,7 +119,7 @@
     const NICHT = 'ist an dieser Stelle nicht definiert';
     const ALLGEMEIN = [
         { muster: /Operator (\S+) ist für die Typen boolean und boolean nicht geeignet/, titel: 'Hier irrt sich die IDE', art: 'info', text: m => ['Zwei Wahrheitswerte darf man mit ' + m[1] + ' verknüpfen. Diese Meldung ist ein Fehler der Online-IDE, der manchmal nach einer Änderung auftaucht. Dein Code ist an dieser Stelle in Ordnung.', 'Lade die Seite neu. Dein Code bleibt gespeichert, und die Meldung verschwindet.'] },
-        { muster: /Gefunden wurde: ,$/, text: () => ['Steckt hier eine Kommazahl? In Java schreibt man sie mit Punkt, also 2.5 statt 2,5.'] },
+        { muster: /Gefunden wurde: (,|\d+)$/, text: (m, f, c) => m[1] === ',' || /\d,\d/.test(rein(c.datei(f.datei)).split('\n')[f.zeile - 1] || '') ? ['Steckt hier eine Kommazahl? In Java schreibt man sie mit Punkt, also 2.5 statt 2,5.'] : null },
         { muster: /Strichpunkt hier einfügen|Erwartet wird ein Strichpunkt/, text: (m, f) => ['Am Ende von Zeile ' + f.zeile + ' fehlt ein Semikolon ;', 'Jede Anweisung endet mit einem Semikolon. Ausnahme: Nach einem Methodenkopf oder nach if (…) folgt stattdessen {.'] },
         { muster: /nicht abstrakt, daher ist ein Strichpunkt/, text: () => ['Nach den runden Klammern im Methodenkopf steht ein Semikolon zu viel.', 'Auf den Methodenkopf folgt direkt der Rumpf in geschweiften Klammern.', { code: 'public void oeffnen() {      // kein ; vor der Klammer\n   offen = true;\n}' }] },
         { muster: /Erwartet wird ein Bezeichner.*Gefunden wurde: (\S+)/, text: m => ['An dieser Stelle müsste ein Name stehen, Java findet aber „' + m[1] + '“. Meist stimmt die Reihenfolge der Wörter nicht, oder davor ist etwas falsch geschrieben.'] },
@@ -129,7 +131,7 @@
         { muster: /muss einen Wert vom Typ (\w+) zurückliefern/, text: m => ['Die Methode verspricht im Kopf einen Wert vom Typ ' + m[1] + ', aber auf mindestens einem Weg kommt sie ohne return ans Ende.', 'Gehe alle Wege durch: Was passiert, wenn die Bedingung im if nicht stimmt? Auch dort muss ein return stehen.', { code: 'public boolean istVoll() {\n   if (anzahl == 10) {\n      return true;\n   }\n   return false;      // der Weg, wenn das if nicht zutrifft\n}' }] },
         { muster: /erwartet keinen Rückgabewert/, text: () => ['Im Kopf steht void, die Methode gibt also nichts zurück. Entferne den Wert hinter return oder ändere den Rückgabetyp, wenn die Aufgabe einen Wert verlangt.'] },
         { muster: /Vergleichsoperator == benutzen/, text: () => ['Ein einfaches = speichert einen Wert. Zum Vergleichen brauchst du == (gleich), >= (mindestens) oder < (kleiner).'] },
-        { muster: /boolescher Wert erwartet/, text: () => ['In den runden Klammern von if und while muss etwas stehen, das wahr oder falsch ist, zum Beispiel ein Vergleich mit >= oder ==.'] },
+        { muster: /boolescher Wert erwartet|Bedingung erwartet, deren Wert true oder false/, text: () => ['In den runden Klammern von if und while muss etwas stehen, das wahr oder falsch ist, zum Beispiel ein Vergleich mit >= oder ==.'] },
         { muster: /Hier ist keine Methodendeklaration möglich/, text: () => ['Hier beginnt eine Methode, obwohl die vorige noch nicht geschlossen ist. Darüber fehlt vermutlich eine }.'] },
         { muster: /Mit dem Token \} kann der Compiler nichts anfangen|Gefunden wurde: program end/, text: () => ['Die geschweiften Klammern gehen nicht auf. Zähle: Jede { braucht genau eine }.'] },
         { muster: /weitere Methode mit der Signatur (.*) in Zeile (\d+)/, text: m => ['Diese Methode gibt es in der Klasse schon (Zeile ' + m[2] + '). Hast du den Platzhalter stehen lassen und darunter eine zweite geschrieben? Es darf nur eine geben.'] },
@@ -140,6 +142,9 @@
         { muster: /weiteres Attribut mit dem Bezeichner (\w+) in Zeile (\d+)/, text: m => ['Das Attribut „' + m[1] + '“ hast du schon in Zeile ' + m[2] + ' deklariert. Einmal genügt.'] },
         { muster: /Erwartet wird: \{ - Gefunden wurde: (\S+)/, text: m => /^ext/i.test(m[1]) ? ['Das Wort für „erbt von“ heißt extends, mit s am Ende.'] : ['Hier erwartet Java eine öffnende geschweifte Klammer {, findet aber „' + m[1] + '“.'] },
         { muster: /new Klasse\(Parameter/, text: () => ['Hinter new fehlt etwas: Bei einem Objekt gehören runde Klammern dahinter, bei einem Feld die Größe in eckigen Klammern.', { code: 'Ball b = new Ball("rot");\nint[] noten = new int[30];' }] },
+        { muster: /Die Klasse (\w+) muss noch folgende Methoden (?:des Interfaces|ihrer abstrakten Oberklassen)\s*(\w*?)\s*implementieren:\s*(.*)/, text: m => ['In der Klasse ' + m[1] + ' fehlt noch: ' + m[3] + '.', 'Wer von einer abstrakten Klasse erbt oder ein Interface implementiert, verspricht, alle vorgegebenen Methoden auszuprogrammieren. Name, Parameter und Rückgabetyp müssen genau passen.'] },
+        { muster: /Von einer abstrakten Klasse kann man keine Objekte|können keine Objekte instanziiert werden/, text: () => ['Von einer abstrakten Klasse oder einem Interface gibt es keine Objekte.', 'Erzeuge ein Objekt einer Klasse, die davon erbt oder es implementiert. Die Variable darf trotzdem den allgemeinen Typ haben.'] },
+        { muster: /In Interfaces können nur default-Methoden/, text: () => ['Im Interface steht nur der Methodenkopf, danach ein Semikolon. Den Rumpf in { } schreibt jede Klasse, die das Interface implementiert.'] },
         { muster: /Es konnte keine passende Methode/, text: () => ['Eine Methode mit diesem Namen und diesen Parametern gibt es nicht.', 'Drei Dinge prüfen: Ist der Name genau gleich geschrieben? Stimmen Anzahl und Typ der Werte in den Klammern? Steht vor dem Punkt das richtige Objekt?'] },
         { muster: /hat den Datentyp void und kann daher/, text: () => ['Die Methode rechts gibt nichts zurück (void). Du kannst ihr Ergebnis also nicht speichern. Rufe sie einfach auf, ohne links etwas zuzuweisen.'] },
         { muster: /hat den Datentyp (\w+) und kann daher der Variablen auf der linken Seite \(Datentyp (\w+)\)/, text: m => ['Rechts steht ein Wert vom Typ ' + m[1] + ', links eine Variable vom Typ ' + m[2] + '. Das passt nicht zusammen.'] }
@@ -148,6 +153,10 @@
     // Laufzeitfehler
     const ABSTURZ = [
         { muster: /Der Index (-?\d+) liegt außerhalb.*0 \.\.\. (-?\d+)/, text: m => ['Du greifst auf die Zelle mit dem Index ' + m[1] + ' zu, es gibt aber nur die Indizes 0 bis ' + m[2] + '.', 'Das Feld hat ' + (+m[2] + 1) + ' Zellen. Weil die Zählung bei 0 beginnt, ist der letzte Index um 1 kleiner als die Zahl der Zellen. Prüfe die Bedingung der Schleife: < oder <=?'] },
+        { muster: /Der Index (-?\d+) \((\d)\. Dimension\) liegt außerhalb.*0 \.\.\. (-?\d+)/, text: m => ['Das Feld hat zwei Dimensionen. ' + (m[2] === '1' ? 'In der ersten eckigen Klammer' : 'In der zweiten eckigen Klammer') + ' steht der Index ' + m[1] + ', erlaubt sind dort nur 0 bis ' + m[3] + '.', 'Sind die beiden Indizes vertauscht? Oder läuft eine der beiden Schleifen einmal zu oft?'] },
+        { muster: /Der Index (-?\d+) liegt außerhalb des zulässigen Bereichs \(0 bis (-?\d+)\)/, text: m => +m[2] < 0 ? ['Die Liste ist an dieser Stelle noch leer. Es gibt kein Element mit dem Index ' + m[1] + '.'] : ['Es gibt nur die Indizes 0 bis ' + m[2] + ', gefragt war ' + m[1] + '.', 'Weil die Zählung bei 0 beginnt, ist der letzte Index um eins kleiner als die Anzahl.'] },
+        { muster: /Teilen durch 0/, text: () => ['Hier wird durch 0 geteilt. Welche Variable im Nenner ist an dieser Stelle 0?', 'Kann das beim Programmablauf vorkommen? Dann prüfe vorher mit if, ob der Nenner ungleich 0 ist.'] },
+        { muster: /Methodenaufrufe ineinander geschachtelt/, text: () => ['Eine Methode ruft sich immer weiter selbst auf und kommt nie zurück (endlose Rekursion).', 'Gibt es einen Fall, in dem sie sich nicht mehr selbst aufruft? Und kommt jeder Aufruf diesem Fall näher?'] },
         { muster: /null-Array/, text: () => ['Das Feld ist deklariert, aber noch nicht erzeugt. Die Variable enthält null.', 'Erst new legt die Zellen an.', { code: '// Beispiel\nint[] noten;             // nur der Name\nnoten = new int[30];     // jetzt gibt es 30 Zellen' }] },
         { muster: /von null/, text: () => ['Links vom Punkt steht eine Variable, die auf kein Objekt verweist (null).', 'Welche Variable ist es, und an welcher Stelle hätte sie mit new ein Objekt bekommen sollen? Bei Feldern: Steht in dieser Zelle schon ein Objekt?'] }
     ];
@@ -158,7 +167,9 @@
     function Coach(box) {
         const id = box.dataset.coach2, R = (window.COACH_REGELN || {})[id];
         if (!R) { box.textContent = 'Zu diesem Projekt gibt es noch keine Regeln.'; return; }
-        let ide = null, ideDiv = null, dateien = {}, fehler = [], lauf = null, tests = null, testStand = null, gewaehlt = null, startZeit = null, lange = false, still = false, ruheSeit = null, stufe = 0, hinweisKey = '', testsLaufen = false, erkennt = false;
+        let standBeimStart = null, ide = null, ideDiv = null, dateien = {}, fehler = [], lauf = null, tests = null, testStand = null, gewaehlt = null, startZeit = null, lange = false, still = false, ruheSeit = null, stufe = 0, hinweisKey = '', testsLaufen = false, erkennt = false;
+        let ueberlaufImTest = null, gestopptUm = 0;
+        const rechnet = new Map();      // Thread → seit wann er ohne Pause rechnet
         // Beobachtetes („gestartet“, „Meldung gesehen“) übersteht das Neuladen der Seite, nur in diesem Browser
         const merkName = 'coach2:' + id, gelaufen = { starts: 0 }, gemeldet = {};
         try { Object.assign(gelaufen, JSON.parse(localStorage.getItem(merkName) || '{}')); } catch (e) { /* kein Speicher */ }
@@ -193,26 +204,85 @@
             // Testläufe erkennen: Die IDE hängt das letzte Testergebnis auch an jeden späteren Programmlauf
             try {
                 const tr = intern().getTestRunner(), starte = tr.executeTests.bind(tr);
-                tr.executeTests = async k => { testsLaufen = true; intern().getInterpreter().exception = undefined; try { return await starte(k); } finally { testsLaufen = false; } };
+                tr.executeTests = async k => { testsLaufen = true; ueberlaufImTest = null; intern().getInterpreter().exception = undefined; try { return await starte(k); } finally { testsLaufen = false; } };
                 intern().getActionManager().registerActionListener('interpreter.start', () => { testsLaufen = false; });
                 erkennt = true;
             } catch (e) { /* andere Fassung der IDE */ }
             try { a.registerOnRunExitListener(nachLauf); } catch (e) { /* nicht freigegeben */ }
-            try { intern().getInterpreter().eventManager.on('start', () => { if (!testsLaufen) gelaufen.starts++; startZeit = Date.now(); lange = false; still = false; ruheSeit = null; setTimeout(werte, 50); if (!testsLaufen) try { intern().getInterpreter().exception = undefined; } catch (e) { /* andere Fassung */ } }); } catch (e) { /* andere Fassung */ }
+            try { intern().getInterpreter().eventManager.on('start', () => { if (!fehler.length) standBeimStart = JSON.stringify(dateien); if (!testsLaufen) gelaufen.starts++; startZeit = Date.now(); lange = false; still = false; ruheSeit = null; rechnet.clear(); setTimeout(werte, 50); if (!testsLaufen) try { intern().getInterpreter().exception = undefined; } catch (e) { /* andere Fassung */ } }); } catch (e) { /* andere Fassung */ }
+            // auch von Hand angehalten (dann meldet sich der Run-Exit-Listener nicht): letzte Ausgabe merken, nichts läuft mehr
+            try { intern().getInterpreter().eventManager.on('stop', () => { if (!startZeit) return; liesAusgabe(); startZeit = null; lange = still = false; ruheSeit = null; setTimeout(werte, 50); }); } catch (e) { /* andere Fassung */ }
             lies();
             setInterval(pruefeRuhe, 300);
-            setInterval(() => { lies(); liesAusgabe(); if (startZeit && !lange && Date.now() - startZeit > 8000) { lange = true; werte(); } }, 900);
+            if (R.stapelGrenze) setInterval(waechter, 100);
+            setInterval(() => { lies(); liesAusgabe(); }, 900);
         }
-        // Verklemmung: Das Programm läuft noch, aber seit Sekunden ist kein Thread mehr bereit (alle schlafen oder warten).
-        // Die IDE meldet das nicht. Ein langes sleep sieht genauso aus, deshalb erst nach 3,5 s und vorsichtig formuliert.
+        // Threads des laufenden Programms (interne Felder der IDE: bis Dez. 2026 runningThreads, seitdem getAllThreads() samt wartenden).
+        // Figuren mit act() zählen nicht: Bei ihnen läuft zwischen zwei Bildern kein Thread.
         function pruefeRuhe() {
-            if (!startZeit || still) return;
+            if (!startZeit) { rechnet.clear(); return; }
             try {
-                const sch = intern().getInterpreter().scheduler;
-                if (sch.state !== 1 || sch.runningThreads.length) { ruheSeit = null; return; }
-                ruheSeit = ruheSeit || Date.now();
-                if (Date.now() - ruheSeit > 3500) { still = true; if (R.beiStillstand) R.beiStillstand(kontext()); werte(); }
+                const sch = intern().getInterpreter().scheduler, neu = !!sch.getAllThreads, alle = neu ? sch.getAllThreads() : sch.runningThreads, jetzt = Date.now();
+                const bereit = neu ? alle.filter(t => !t.isBlocked()) : alle;
+                // Rechnet derselbe Thread seit 8 s ohne Pause? Schlafen, Warten und Eingaben unterbrechen das
+                rechnet.forEach((seit, t) => { if (!bereit.includes(t)) rechnet.delete(t); });
+                bereit.forEach(t => { if (!rechnet.has(t)) rechnet.set(t, jetzt); });
+                if (!lange && [...rechnet.values()].some(seit => jetzt - seit > 8000)) { lange = true; werte(); }
+                // Verklemmung oder vergessenes Wecken: Alle Threads warten aufeinander. Die IDE meldet das nicht.
+                // Ältere IDE: Schlafen sieht genauso aus, deshalb erst nach 3,5 s und vorsichtig formuliert.
+                if (still || testsLaufen) return;
+                if (neu ? !alle.length || !alle.every(t => t.isWaitingForOtherThread()) : sch.state !== 1 || alle.length) { ruheSeit = null; return; }
+                ruheSeit = ruheSeit || jetzt;
+                if (jetzt - ruheSeit > 3500) { still = true; if (R.beiStillstand) R.beiStillstand(kontext()); werte(); }
             } catch (e) { /* andere Fassung der IDE */ }
+        }
+        // Wächter gegen endlose Rekursion (nur mit stapelGrenze): liest die Aufruftiefe aus internen Feldern der IDE, deshalb alles in try.
+        // Programm: anhalten und wie Java melden. Testlauf: nur in diesen Test eine Ausnahme werfen, die anderen Tests laufen weiter.
+        function wertText(v) {
+            if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+            if (typeof v === 'string') return '"' + (v.length > 12 ? v.slice(0, 12) + '…' : v) + '"';
+            return v && typeof v.value === 'string' ? wertText(v.value) : '…';
+        }
+        function waechter() {
+            if (!startZeit || (!testsLaufen && Date.now() - gestopptUm < 1500)) return;
+            try {
+                const it = intern().getInterpreter(), sch = it.scheduler;
+                for (const th of sch.getAllThreads ? sch.getAllThreads() : sch.runningThreads) {
+                    const stapel = th.frames || th.programStack, tiefe = stapel ? stapel.length : 0;
+                    if (tiefe <= R.stapelGrenze) continue;
+                    const u = { tiefe, methode: 'eine Methode', aufruf: 'unbekannt', parameter: '' };
+                    try {
+                        const ps = th.currentFrame || th.currentProgramState, p = ps.program, ab = ps.stackBase + (p.numberOfThisObjects || 0);
+                        u.methode = p.methodIdentifierWithClass || u.methode;
+                        // Oben liegt oft nur eine kurze Hilfsmethode: gesucht ist die, die sich im Stapel am häufigsten wiederholt
+                        const zahl = {}, name = f => f && f.program && f.program.methodIdentifierWithClass;
+                        stapel.slice(-200).map(name).filter(Boolean).forEach(n => { zahl[n] = (zahl[n] || 0) + 1; });
+                        const oft = Object.keys(zahl).sort((a, b) => zahl[b] - zahl[a])[0];
+                        if (oft && (zahl[oft] > 1 + (zahl[u.methode] || 0))) { u.methode = oft; u.aufruf = oft + '(…)'; throw 0; }
+                        u.parameter = Array.from({ length: p.numberOfParameters || 0 }, (_, j) => wertText(th.s[ab + j])).join(', ');
+                        u.aufruf = u.methode + '(' + u.parameter + ')';
+                    } catch (e) { /* Aufruf unbekannt */ }
+                    const grenze = R.stapelGrenze.toLocaleString('de-DE');
+                    if (testsLaufen) { ueberlaufImTest = ueberlaufImTest || u; th.throwAsSoonAsPossible(th.createStackOverflowException('StackOverflowError: Mehr als ' + grenze + ' Aufrufe warten gleichzeitig, zuletzt ' + u.aufruf)); continue; }
+                    gestopptUm = Date.now();
+                    it.printManager.print('\nStackOverflowError: Mehr als ' + grenze + ' Aufrufe warten gleichzeitig.\nZuletzt aufgerufen: ' + u.aufruf + '\n(Echtes Java bricht hier von selbst ab. Die Online-IDE erst nach einer Million Aufrufen, deshalb hat der Wächter der Website das Programm angehalten.)', true, '#ff5050');
+                    intern().getActionManager().trigger('interpreter.stop');
+                    meldeUeberlauf({ output: it.printManager.getLog() || '' }, u);
+                    return;
+                }
+            } catch (e) { /* andere Fassung der IDE */ }
+        }
+        function meldeUeberlauf(l, u) {
+            startZeit = null; lange = false;
+            lauf = Object.assign(l, { exception: null, testlauf: false, ueberlauf: u, stand: JSON.stringify(dateien) });
+            if (R.nachLauf) R.nachLauf(kontext(), lauf);
+            werte();
+        }
+        // „Klasse.methode“, in der eine Zeile steht (für Abbrüche der IDE, die nur Datei und Zeile nennen)
+        function methodeInZeile(datei, zeile) {
+            const z = rein(dateien[datei]).split('\n').slice(0, zeile || 0);
+            for (let i = z.length - 1; i >= 0; i--) { const m = /^\s*(?:(?:public|private|protected|static|final)\s+)*[\w<>\[\]]+\s+(\w+)\s*\([^)]*\)\s*\{/.exec(z[i]); if (m) return String(datei || '').replace(/\.java$/, '') + '.' + m[1]; }
+            return 'eine Methode';
         }
         // Programme mit Figuren enden nie von selbst: Ausgabe schon während des Laufs mitlesen
         function liesAusgabe() {
@@ -257,6 +327,11 @@
                 const offen = wartend();
                 if (offen.length && lauf.exception && /is not a function/.test(lauf.exception.text)) lauf.exception = null;      // so meldet die IDE Testdateien mit Fehlern
                 (function gehe(k) { if (!k) return; if (k.methodIdentifier && k.passed + k.failed > 0 && !offen.includes(testOrt(k.methodIdentifier))) tests[k.methodIdentifier] = k.failed === 0; (k.children || []).forEach(gehe); })(tp);
+            }
+            // schneller als der Wächter: endlose Rekursion, die die IDE selbst abgebrochen hat
+            if (R.stapelGrenze && lauf.exception && !lauf.testlauf && /Methodenaufrufe ineinander geschachtelt/.test(lauf.exception.text)) {
+                meldeUeberlauf(lauf, { tiefe: 1000000, methode: methodeInZeile(lauf.exception.datei, lauf.exception.zeile), aufruf: 'unbekannt', parameter: '' });
+                return;
             }
             if (R.nachLauf) R.nachLauf(kontext(), lauf);
             werte();
@@ -310,6 +385,8 @@
         function hinweise(s, st, c) {
             const liste = [];
             const fehlt = testNamen.filter(n => !(n in dateien)), meine = eigene();
+            // Die IDE meldet nach einem Start manchmal Fehler, obwohl genau dieser Code gerade fehlerfrei gelaufen ist. Nach der nächsten Änderung sind sie weg.
+            if (meine.length && standBeimStart === JSON.stringify(dateien)) return [{ art: 'warnung', titel: 'Wahrscheinlich ein Fehlalarm der IDE', hilfen: ['Genau dieser Code ist gerade noch gelaufen, also kann er übersetzt werden. Tippe in deinem Code irgendwo ein Leerzeichen, dann prüft die IDE neu.', 'Bleibt die Meldung danach stehen, ist der Fehler echt.'] }];
             Object.keys(dateien).filter(n => !istTest(n) && /\b(class|interface)\s+\w+/.test(rein(dateien[n]).slice(0, 4000))).forEach(n => {
                 const f = struktur(dateien[n]);
                 if (f.length && meine.length) liste.push(strukturHinweis(n, f[0]));
@@ -328,13 +405,19 @@
             if (liste.length) return liste;
             if (still) (R.muster || []).forEach(m => { const t = pruefe(m.wenn, c); if (t) liste.push({ art: 'warnung', titel: 'Alles steht still. ' + m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile }); });
             if (still) liste.push({ art: 'warnung', titel: 'Nichts geht mehr: Alle Threads stehen still', hilfen: (R.stillstand || []).concat(['Seit einigen Sekunden arbeitet kein Thread mehr. Wahrscheinlich warten alle aufeinander oder darauf, geweckt zu werden. Halte das Programm mit dem Quadrat ■ an.', 'Frage dich für jeden Thread: Worauf wartet er, und wer müsste ihn wecken oder etwas freigeben?']) });
-            else if (lange && !R.dauerlauf) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
-            if (lauf && lauf.exception && lauf.stand !== JSON.stringify(dateien)) lauf.exception = null;      // Code seitdem geändert
-            if (lauf && lauf.exception && !(lauf.testlauf && mehrere)) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: absturzText(lauf.exception, c) || [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
+            else if (lange) liste.push({ art: 'warnung', titel: 'Das Programm rechnet schon sehr lange', hilfen: ['Seit mehr als 8 Sekunden rechnet es ohne Pause. Endet eine Schleife nicht? Prüfe: Kann ihre Bedingung irgendwann falsch werden, und ändert sich in der Schleife etwas daran?', 'Halte das Programm mit dem Quadrat ■ an. Nur wenn es wirklich viel zu rechnen hat, lohnt sich das Warten.'] });
+            if (lauf && lauf.stand && lauf.stand !== JSON.stringify(dateien)) { lauf.exception = null; lauf.ueberlauf = null; }      // Code seitdem geändert
+            const endlos = lauf && lauf.ueberlauf || (ueberlaufImTest && tests && testStand === JSON.stringify(dateien) && st.teile.some(x => x.art === 'test' && x.ok === false) && ueberlaufImTest);
+            if (endlos) liste.push({ art: 'fehler', titel: 'StackOverflowError: ' + endlos.methode + ' endet nicht', hilfen: ['Beim Anhalten warteten ' + endlos.tiefe.toLocaleString('de-DE') + ' Aufrufe gleichzeitig' + (endlos.aufruf === 'unbekannt' ? '.' : ', zuletzt ' + endlos.aufruf + '.')]
+                .concat(R.ueberlauf && R.ueberlauf(endlos, c) || ['Wird die Abbruchbedingung irgendwann erreicht? Und kommt jeder Aufruf ihr näher?'], 'Echtes Java bricht nach einigen Tausend wartenden Aufrufen von selbst ab, weil der Speicher für den Aufrufstapel voll ist. Hier übernimmt das der Wächter der Website.') });
+            if (lauf && lauf.exception && !(lauf.testlauf && mehrere) && !(endlos && /StackOverflow/.test(lauf.exception.text))) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: absturzText(lauf.exception, c) || [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
             (R.muster || []).filter(m => !m.schritt || m.schritt === s.nr).forEach(m => {
                 const t = pruefe(m.wenn, c);
                 if (t) liste.push({ art: m.art || 'tipp', titel: m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile });
             });
+            // Passt ein typischer Denkfehler, erklärt er „rechnet sehr lange“ und interne Fehler der IDE besser: nach vorn damit
+            const m0 = liste.findIndex(x => (x.art === 'tipp') && !/^(StackOverflow|Absturz)/.test(x.titel));
+            if (m0 > 0 && liste.slice(0, m0).every(x => /rechnet schon sehr lange$|Interner Fehler/.test(x.titel))) liste.unshift(liste.splice(m0, 1)[0]);
             if (liste.length) return liste;
             const rot = st.teile.find(x => x.art === 'test' && x.ok === false && !x.alt);
             const wartet = st.teile.find(x => x.wartet), codeDa = st.teile.filter(x => x.art === 'code').every(x => x.ok);
@@ -352,6 +435,7 @@
                 liste.push({ art: 'tipp', datei: ort, zeile: f && f.zeile, titel: 'Fast: Der Test findet deinen Code noch nicht', hilfen: ['Der Test in ' + ort + ' benutzt deine Klasse so: ' + zeile.trim(),
                     'Vergleiche genau: Heißt bei dir alles gleich (Groß- und Kleinschreibung)? Passen Anzahl, Reihenfolge und Datentypen der Parameter? Passt der Rückgabetyp?', f ? 'Die IDE meldet dazu: ' + f.text : ''] });
             } else if (st.fertig) liste.push({ art: 'gut', titel: 'Geschafft: ' + (s.kurz || 'TODO ' + s.nr), hilfen: [s.lob || 'Alles, was hier erwartet wird, klappt.'] });
+            else if (st.teile.length > 1 && st.teile.every(x => x.ok === true || x.art === 'lauf') && !st.teile.some(x => x.alt)) liste.push({ art: 'info', titel: 'Code und Tests passen. Jetzt das Programm starten', hilfen: ['Es fehlt noch: ' + st.teile.find(x => x.art === 'lauf').t + '.'].concat(s.hilfen || []) });
             else if (!s.code && !wartet && st.teile.some(x => x.ok === null)) liste.push({ art: 'info', titel: 'Jetzt testen', hilfen: ['Klicke oben auf „Alle Tests starten“.'] });
             else if (codeDa && !wartet && st.teile.some(x => x.art === 'test' && (x.ok === null || x.alt))) liste.push({ art: 'info', titel: 'Sieht gut aus. Jetzt testen!', hilfen: ['Im Code ist alles da, was man sehen kann. Ob es auch richtig rechnet, zeigen die Tests: „Alle Tests starten“.'] });
             else if (fehlt.length && codeDa && s.tests) liste.push({ art: 'info', titel: 'Du hast noch die ältere Fassung dieses Projekts', hilfen: ['In deiner IDE fehlen die Testdateien. Sie kommen, wenn du unter der IDE auf „Code Reset“ klickst. Achtung: Dabei geht dein bisheriger Code verloren. Speichere ihn vorher als Datei oder kopiere ihn heraus.'] });
@@ -387,6 +471,7 @@
             if (tests) {
                 const n = Object.keys(tests), ok = n.filter(k => tests[k]).length, alt = testStand !== JSON.stringify(dateien), w = wartend().length;
                 chipT.textContent = alt ? 'Code geändert: neu testen' : 'Tests: ' + ok + ' von ' + n.length + ' bestanden' + (w ? ', weitere warten auf deinen Code' : '');
+                if (n.length && ok === n.length && !alt && !w && !gemeldet.tests) { gemeldet.tests = true; window.dispatchEvent(new CustomEvent('coach-tests-gruen', { detail: id })); }
                 chipT.className = 'c2-chip ' + (alt ? '' : ok === n.length ? 'gut' : 'mittel');
             }
             R.schritte.forEach((s, i) => { if (alle[i].fertig && !gemeldet[s.nr]) { gemeldet[s.nr] = true; if (gewaehlt === s.nr) gewaehlt = null; window.dispatchEvent(new CustomEvent('coach-schritt', { detail: { id, nr: s.nr } })); } });
@@ -395,6 +480,11 @@
             let offen = alle.findIndex((x, i) => !x.fertig && !R.schritte[i].zusatz);
             if (sperrt().length) {      // Tests lassen sich gerade nicht starten: weiter zum ersten TODO, bei dem noch Code fehlt
                 const k = alle.findIndex((x, i) => !R.schritte[i].zusatz && x.teile.some(y => y.art === 'code' && !y.ok));
+                if (k >= 0) offen = k;
+            }
+            else if (offen >= 0 && !R.schritte[offen].code && !R.schritte[offen].tests) {      // reine Beobachtungsaufgabe offen, aber an einem TODO wird schon gearbeitet: dort helfen
+                const code = x => x.teile.filter(y => y.art === 'code'), rot = x => x.teile.some(y => y.art === 'test' && y.ok === false);
+                const k = alle.findIndex((x, j) => j > offen && !x.fertig && code(x).some(y => y.ok) && (rot(x) || (code(x).every(y => y.ok) && x.teile.some(y => y.art === 'test' && y.ok === null))));
                 if (k >= 0) offen = k;
             }
             let i = gewaehlt !== null ? R.schritte.findIndex(s => s.nr === gewaehlt) : offen >= 0 ? offen : R.schritte.length - 1;

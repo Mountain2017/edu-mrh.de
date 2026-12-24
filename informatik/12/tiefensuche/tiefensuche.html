@@ -14,7 +14,9 @@
     <link rel="stylesheet" href="escape.css">
     <script defer src="escape.js"></script>
     <script defer src="../rekursive-datenstrukturen/datenstrukturen.js"></script>
-    <script defer src="../binaerbaeume/ide-coach.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -236,11 +238,91 @@ class Knoten extends Circle {
    }
 }
 </script>
+<script type="text/plain" title="TiefensucheTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ * Die Tests bauen eigene, kleine Höhlen. Sie verraten nichts über den Ausgang.
+ */
+public class TiefensucheTest {
+
+   private Graph hoehlenOhneGaenge() {
+      new World(800, 600);
+      Graph g = new Graph();
+      g.adja = new boolean[20][20];
+      return g;
+   }
+
+   private void gang(Graph g, int a, int b) {
+      g.adja[a][b] = true;
+      g.adja[b][a] = true;
+   }
+
+   // ---------- TODO 1 ----------
+   @Test
+   public void markiertDieHoehle() {
+      Graph g = hoehlenOhneGaenge();
+      boolean[] besucht = new boolean[10];
+      g.tiefensucheRekursiv(4, 5, besucht);
+      Assertions.assertTrue(besucht[4], "Wer Höhle 4 betritt, muss besucht[4] auf true setzen.");
+      Assertions.assertFalse(besucht[5], "Höhle 5 wurde nicht betreten.");
+      World.clear();
+   }
+
+   // ---------- TODO 2 ----------
+   @Test
+   public void amZielTrue() {
+      Graph g = hoehlenOhneGaenge();
+      Assertions.assertTrue(g.tiefensucheRekursiv(4, 4, new boolean[10]), "Wer schon in der Zielhöhle steht, ist fertig: true.");
+      World.clear();
+   }
+
+   @Test
+   public void ohneGangFalse() {
+      Graph g = hoehlenOhneGaenge();
+      Assertions.assertFalse(g.tiefensucheRekursiv(4, 5, new boolean[10]), "Ohne Gang kommt man von Höhle 4 nicht zu Höhle 5: false.");
+      World.clear();
+   }
+
+   // ---------- TODO 3 ----------
+   @Test
+   public void durchMehrereHoehlen() {
+      Graph g = hoehlenOhneGaenge();
+      gang(g, 0, 1);
+      gang(g, 1, 2);
+      gang(g, 2, 3);
+      Assertions.assertTrue(g.tiefensucheRekursiv(0, 3, new boolean[10]), "Gänge 0-1, 1-2, 2-3: Von 0 aus ist 3 erreichbar.");
+      World.clear();
+   }
+
+   @Test
+   public void zurueckAusDerSackgasse() {
+      Graph g = hoehlenOhneGaenge();
+      gang(g, 0, 1);
+      gang(g, 0, 2);
+      gang(g, 2, 3);
+      Assertions.assertTrue(g.tiefensucheRekursiv(0, 3, new boolean[10]), "Höhle 1 ist eine Sackgasse. Danach muss die Suche bei Höhle 2 weitergehen und 3 finden.");
+      World.clear();
+   }
+
+   @Test
+   public void imKreisNichtEndlos() {
+      Graph g = hoehlenOhneGaenge();
+      gang(g, 0, 1);
+      gang(g, 1, 2);
+      gang(g, 2, 0);
+      boolean[] besucht = new boolean[10];
+      Assertions.assertFalse(g.tiefensucheRekursiv(0, 9, besucht), "Drei Höhlen im Kreis, Ziel 9 ist unerreichbar: false.");
+      Assertions.assertTrue(besucht[2], "Vorher müssen alle erreichbaren Höhlen besucht sein.");
+      World.clear();
+   }
+}
+</script>
 </div>
 <!-- IDE-ENDE p25 -->
                         <p class="ide-downloads">💾 Stand sichern: Diskettensymbol in der IDE-Leiste (<code>12-2-5 Tiefensuche.json</code>). · <a href="Online-IDE/12-2-5%20Tiefensuche.json" download>Ausgangsprojekt für online-ide.de</a></p>
                     </div>
-                    <div class="coach" data-coach="i12-25-tiefensuche"></div>
+                    <div class="coach2" data-coach2="i12-25-tiefensuche"></div>
                     <div class="lw" data-loesungsweg="Finale: tiefensucheRekursiv">
                         <template data-stufe="Tipp"><p>Die sechs Zeilen aus dem Code-Schloss (Raum 5) gehören genau so in die Methode. Zwischen ① und ② steht schon <code>knoten[aktuellerKnoten].betreten();</code>, das die Höhle grün färbt und ihren Buchstaben ausgibt.</p></template>
                         <template data-stufe="Lösung" data-halten><pre class="jv"><span class="k">boolean</span> tiefensucheRekursiv(<span class="k">int</span> aktuellerKnoten, <span class="k">int</span> zielKnoten, <span class="k">boolean</span>[] besucht) {
@@ -274,6 +356,7 @@ class Knoten extends Circle {
                     <p><strong>Idee:</strong> Die Räume vermitteln die Kernkompetenzen, das Blatt 2.5 („Logbuch“) hält nur die Verbindungsstellen fest: Regel und Backtracking (Raum 1), Aufrufstapel aus 1.5 (Raum 2), besucht-Feld, Baum als kreisfreier Graph, Tiefensuche im Baum = Preorder aus 2.3 (Raum 3), Adjazenzmatrix aus Klasse 11 (Raum 4), Java-Code ①–⑥ (Raum 5), Vergleich mit der Breitensuche aus Klasse 11 (Raum 6), Implementierung (Raum 7).</p>
                     <p><strong>Lösungen:</strong> Alle Codes, Reihenfolgen und das Lösungswort stehen in der Lösung zu Blatt 2.5 (nicht hier, damit der Escape Room spannend bleibt).</p>
                     <p><strong>Spielregeln:</strong> Zeit läuft ab „Expedition starten“, jeder Fackel-Tipp kostet 2 Minuten. Stand nur im Browser (<code>localStorage 'tsEscape'</code>), „Neu starten“ setzt ihn zurück. Mit <code>?offen</code> an der Adresse sind alle Räume frei (Vorschau, Wiederholung). Die Urkunde lässt sich drucken (nur die Urkunde wird gedruckt).</p>
+                    <p><strong>Tests:</strong> <code>TiefensucheTest.java</code> (schreibgeschützt) mit 6 Tests zu ① bis ⑥. Sie bauen eigene, kleine Höhlen und verraten nichts über den Ausgang.</p>
                     <p><strong>Java-Projekt:</strong> Graph-Klasse wie in Klasse 11 (<code>adja</code>, <code>anzKnoten</code>, <code>kanteHinzufuegen</code>, fertige <code>breitensuche</code> zum Vergleich). Der Coach (Projekt-ID <code>i12-25-tiefensuche</code>) erkennt endlose Rekursion ohne besucht-Markierung (Stapelgrenze 2000), vorzeitiges <code>return false</code> in der Schleife und fehlendes Weitergeben von <code>true</code>.</p>
                     <p><strong>Frühere Fassung:</strong> Die alten Seiten <code>index.html</code> und <code>Protocol_DFS_MicroSteps.html</code> leiten hierher weiter. Das alte Projekt <code>12-2-2 Tiefensuche.json</code> liegt weiter im Ordner.</p>
                 </details>

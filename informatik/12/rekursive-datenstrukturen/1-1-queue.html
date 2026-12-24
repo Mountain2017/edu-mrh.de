@@ -13,7 +13,9 @@
     <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
     <link rel="stylesheet" href="datenstrukturen.css">
     <script defer src="datenstrukturen.js"></script>
-    <script defer src="ide-coach.js"></script>
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <script defer src="coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -502,10 +504,85 @@ public class WartezimmerAufruecken implements Wartezimmer {
    }
 }
                             </script>
+<script type="text/plain" title="WarteschlangeTest.java" data-online-ide="{ 'readOnly': true }">
+/**
+ * Tests zu den TODOs. Bitte nicht verändern!
+ * Starten: im Coach unter der IDE "Alle Tests starten" oder das kleine Dreieck neben "@Test".
+ */
+public class WarteschlangeTest {
+
+   private Patient hans = new Patient("Hans", "Husten");
+   private Patient vroni = new Patient("Vroni", "Fieber");
+   private Patient resi = new Patient("Resi", "Grippe");
+
+   // ---------- TODO 3 ----------
+   @Test
+   public void addMeldetErfolg() {
+      Warteschlange w = new Warteschlange();
+      Assertions.assertTrue(w.add(hans), "Das Anstellen in einer verketteten Warteschlange klappt immer: true.");
+      Assertions.assertTrue(w.add(vroni), "Auch beim zweiten Patienten muss add true liefern.");
+   }
+
+   @Test
+   public void nachAddNichtLeer() {
+      Warteschlange w = new Warteschlange();
+      w.add(hans);
+      Assertions.assertFalse(w.isEmpty(), "Nach dem ersten add wartet jemand: isEmpty() muss false liefern.");
+   }
+
+   // ---------- TODO 4 ----------
+   @Test
+   public void pollBeiLeererSchlange() {
+      Warteschlange w = new Warteschlange();
+      Assertions.assertTrue(w.poll() == null, "Wartet niemand, liefert poll null.");
+   }
+
+   @Test
+   public void pollHoltDenErsten() {
+      Warteschlange w = new Warteschlange();
+      w.add(hans);
+      w.add(vroni);
+      Assertions.assertTrue(w.poll() == hans, "Zuerst kommt Hans dran, denn er war zuerst da.");
+   }
+
+   @Test
+   public void reihenfolgeBleibt() {
+      Warteschlange w = new Warteschlange();
+      w.add(hans);
+      w.add(vroni);
+      w.add(resi);
+      Assertions.assertTrue(w.poll() == hans, "Als Erster kommt Hans dran.");
+      Assertions.assertTrue(w.poll() == vroni, "Als Zweite kommt Vroni dran.");
+      Assertions.assertTrue(w.poll() == resi, "Als Dritte kommt Resi dran.");
+      Assertions.assertTrue(w.isEmpty(), "Danach ist die Schlange leer.");
+   }
+
+   @Test
+   public void nachDemLeerenWiederAnstellen() {
+      Warteschlange w = new Warteschlange();
+      w.add(hans);
+      w.poll();
+      w.add(vroni);
+      w.add(resi);
+      Assertions.assertTrue(w.poll() == vroni, "Die Schlange war leer, dann kamen Vroni und Resi: Vroni ist zuerst dran.");
+      Assertions.assertTrue(w.poll() == resi, "Danach ist Resi dran.");
+   }
+
+   // ---------- Bonus: peek ----------
+   @Test
+   public void peekSchautNur() {
+      Warteschlange w = new Warteschlange();
+      Assertions.assertTrue(w.peek() == null, "Wartet niemand, liefert peek null.");
+      w.add(hans);
+      Assertions.assertTrue(w.peek() == hans, "peek liefert den Vordersten.");
+      Assertions.assertFalse(w.isEmpty(), "peek holt niemanden heraus: Hans wartet noch.");
+   }
+}
+</script>
                         </div>
                         <p class="ide-downloads">💾 Eigenen Stand sichern: Diskettensymbol in der IDE-Leiste („Workspace in Datei speichern“), der Name <code>12-1-1 Praxis.json</code> ist schon vorgeschlagen. Laden: Ordnersymbol daneben. · <a href="Online-IDE/12-1-1%20Praxis.json" download>Ausgangsprojekt für online-ide.de</a></p>
                     </div>
-                    <div class="coach" data-coach="i12-11-praxis"></div>
+                    <div class="coach2" data-coach2="i12-11-praxis"></div>
                     <div class="lw" data-loesungsweg="Aufgabe 3: add()">
                         <template data-stufe="Tipp 1"><p>Bei einer leeren Schlange ist <code>ende</code> gleich <code>null</code>. Was bedeutet dann <code>ende.setNachfolger(neu)</code>? Probier es in der Zeiger-Werkstatt mit „Fehler: add ohne Sonderfall“ und einer leeren Schlange aus.</p></template>
                         <template data-stufe="Tipp 2"><p>Halte dich an die Bilder auf dem Blatt: Schritt ① erzeugt den Knoten, ② hängt ihn an den bisher letzten Knoten, ③ lässt <code>ende</code> weiterrücken. In der leeren Schlange zeigen <code>anfang</code> und <code>ende</code> beide auf den neuen Knoten.</p></template>
@@ -654,6 +731,7 @@ public class WartezimmerAufruecken implements Wartezimmer {
                     <p><strong>Entscheidungen mit Blick auf 1.2 bis 1.4:</strong> Die Namen <code>Knoten</code>, <code>anfang</code>, <code>ende</code>, <code>nachfolger</code>, <code>getDaten()</code>, <code>setNachfolger(…)</code> sind dieselben wie in den folgenden Stationen. <code>add</code> bekommt die <em>Daten</em> (nicht den Knoten) und liefert <code>boolean</code>, <code>poll</code>/<code>peek</code> liefern die Daten oder <code>null</code>. Das entspricht <code>java.util.Queue</code> bzw. der <code>LinkedList</code> aus der Breitensuche (Klasse 11). In 1.2 wird nur <code>Patient</code> durch <code>DatenElement</code> ersetzt. In 1.3 kommt die Liste mit <code>anfang</code> allein aus, und <code>laenge()</code> bzw. <code>add</code> werden rekursiv im Knoten umgesetzt. Die iterative Methode <code>anzahl()</code> (Selbst bauen b) bietet sich dort als Vergleich an. Beim Kompositum (1.4) liefert <code>add</code> im <em>Knoten</em> ein <code>ListenElement</code> zurück; die öffentliche Methode der Liste bleibt unverändert.</p>
                     <p><strong>Frühere Fassung:</strong> Im alten Projekt (12-1 Queue) nahm <code>PatientQueue.add</code> einen <code>ListElement</code> entgegen und <code>poll</code> gab ihn zurück. Das Hauptprogramm musste Knoten also selbst bauen und auspacken. Außerdem wurde <code>ende</code> beim Leeren nicht zurückgesetzt, und die Array-Variante „MoveUp“ nutzte nur 4 von 5 Plätzen. Die Varianten sind überarbeitet: Jede zeigt jetzt genau ein Problem.</p>
                     <p><strong>Interface <code>Wartezimmer</code>:</strong> Es dient nur dazu, im Hauptprogramm mit einer Zeile zwischen den Varianten umzuschalten, und wird im Unterricht nicht thematisiert (Vorgriff auf 1.2). Das Projekt hat eine eigene ID (<code>i12-11-praxis</code>), der Bearbeitungsstand bleibt im Browser der Schüler:innen.</p>
+                    <p><strong>Tests:</strong> <code>WarteschlangeTest.java</code> (schreibgeschützt) prüft <code>add</code>, <code>poll</code> und als Zusatz <code>peek</code>. Die Tests zu <code>poll</code> brauchen ein fertiges <code>add</code>. Fehlt in <code>poll</code> nur Schritt ③ (<code>ende = null</code>), bleiben sie grün, weil <code>isEmpty()</code> allein auf <code>anfang</code> schaut. Der Coach vermisst die Zeile trotzdem.</p>
                     <p><strong>Coach:</strong> Unter dem Projekt wertet ein Coach Compilerfehler, Abstürze und die Ausgabe aus (über die Zugriffsschnittstelle der Online-IDE, <code>enableFileAccess</code> und <code>enableRunExitStatusAccess</code>). Er merkt sich, welche Varianten schon liefen, und erkennt typische Fehler wie den fehlenden Sonderfall oder vertauschte Schritte. Alles bleibt im Browser.</p>
                     <p><strong>Wartezimmer-Simulator:</strong> Er übernimmt die Array- und Queue-Visualisierungen der früheren Seite <a href="../rekursion-queue-listen/rekursion.html">Rekursion, Queue und Listen</a>, spielt aber statt freier Eingaben das Hauptprogramm des Projekts ab. Mit „Vorher tippen“ sagen die Schüler:innen jeden Schritt voraus, bevor sie ihn sehen. Die Ankunftsnummern machen das Überholen in Variante 1 sichtbar, ohne es zu benennen: Das Problem formulieren die Schüler:innen auf dem Blatt selbst. In Variante 2 zeigt <code>naechster</code> nach Benes Aufruf auf Platz 5, den es nicht gibt; der Absturz folgt beim nächsten Aufruf. Der Stolperstein nennt die Variante deshalb nicht mehr. Variante 2b prüft die naheliegende Reparatur (<code>naechster</code> springt auf 0): Im Hauptprogramm stimmt die Reihenfolge damit zufällig, erst eine Zusatzrunde nach leerer Schlange zeigt den Fehler (Toni und Zoe warten auf Platz 0 und 1, <code>naechster</code> steht auf 3). Gut als Bestätigung, nachdem die Idee im Unterrichtsgespräch entstanden ist. Die Regeln der Varianten (wie in den Code-Kommentaren) sind standardmäßig ausgeblendet. Die Vergleichstabelle füllt sich mit den durchgespielten Läufen und passt zu Aufgabe 1 und 5. Der Merkkasten „Probleme mit Arrays“ steht auf der Seite nur als Leitfragen zum Simulator; der vollständige Text erscheint erst nach Gedrückthalten.</p>
                 </details>

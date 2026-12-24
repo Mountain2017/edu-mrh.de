@@ -89,7 +89,7 @@
             return 'Jede Unterklasse muss alle abstrakten Methoden überschreiben. In ' + m[1] + ' fehlt noch: ' + m[2] + '.'; } },
         { muster: /hat den Datentyp (\w+) und kann daher der Variablen auf der linken Seite \(Datentyp (\w+)\) nicht zugewiesen werden/, text: function (m) {
             return 'Rechts steht ein ' + m[1] + ', links eine Variable vom Typ ' + m[2] + '. Nicht jedes ' + m[1] + ' ist ein ' + m[2] + '. Passt der Typ der Variablen?'; } },
-        { muster: /In Interfaces können nur default-Methoden einen Methodenrumpf haben/, text: function () { return 'Im Interface steht nur der Methodenkopf mit Semikolon, z. B. String gibSchluesselwert(); – ohne { }.'; } },
+        { muster: /In Interfaces können nur default-Methoden/, text: function () { return 'Im Interface steht nur der Methodenkopf mit Semikolon, z. B. String gibSchluesselwert(); – ohne { }.'; } },
         { muster: /Es konnte keine passende Methode/, text: function () { return 'Eine Methode mit diesem Namen und diesen Parametertypen gibt es nicht. Prüfe Schreibweise und Typen der Parameter.'; } }
     ];
 
@@ -267,17 +267,33 @@
         }
         if (intern && intern.it && intern.it.eventManager && intern.it.eventManager.on) {
             try {
-                intern.it.eventManager.on('start', function () { self.startZeit = Date.now(); self.laeuftLange = false; });
+                intern.it.eventManager.on('start', function () {
+                    self.startZeit = Date.now(); self.laeuftLange = false;
+                    if (!self.testsLaufen) try { intern.it.exception = undefined; } catch (e) { /* andere IDE */ }
+                });
+                // auch von Hand angehalten: dann nicht mehr „läuft lange“ melden
+                intern.it.eventManager.on('stop', function () { self.startZeit = null; if (self.laeuftLange) { self.laeuftLange = false; self.werte(); } });
             } catch (e) { /* ältere IDE */ }
         }
+        // Testläufe erkennen: Die IDE hängt das letzte Testergebnis auch an jeden späteren Programmlauf
+        try {
+            var tr = this.ide.ide.getTestRunner(), starte = tr.executeTests.bind(tr);
+            tr.executeTests = function (k) {
+                self.testsLaufen = true;
+                try { intern.it.exception = undefined; } catch (e) { /* andere IDE */ }
+                return Promise.resolve(starte(k)).finally(function () { self.testsLaufen = false; });
+            };
+            intern.am.registerActionListener('interpreter.start', function () { self.testsLaufen = false; });
+            this.erkenntTests = true;
+        } catch (e) { /* andere IDE: dann zählt wie früher jeder Lauf mit Testergebnis als Testlauf */ }
         this.leseDateien();
         setInterval(function () { self.leseDateien(); self.pruefeLaufzeit(); }, 1500);
         if (this.regeln.stapelGrenze) this.waechter();
     };
 
     // ---------- Stapel-Wächter (nur bei Regeln mit stapelGrenze) ----------
-    // Die Online-IDE legt den Aufrufstapel im Speicher des Browsers an und kennt keine Grenze:
-    // Endlose Rekursion läuft weiter, bis der Tab abstürzt (gemessen: fast 3 GB nach 30 s).
+    // Bis Dez. 2026 kannte die Online-IDE keine Grenze: Endlose Rekursion lief weiter, bis der Tab abstürzte (fast 3 GB nach 30 s).
+    // Seitdem bricht sie selbst ab, aber erst bei 1 000 000 Aufrufen und ohne zu sagen, welcher Aufruf es war.
     // Der Wächter liest alle 100 ms die Aufruftiefe aus dem Interpreter, hält das Programm
     // oberhalb der Grenze an und meldet es wie Java. Interne Felder der IDE, daher alles in try.
     function wertText(v) {
@@ -287,16 +303,23 @@
         return '…';
     }
 
+    // „Klasse.methode“, in der eine Zeile steht (für Abbrüche der IDE, die nur Datei und Zeile nennen)
+    function methodeInZeile(code, zeile, datei) {
+        var teile = ohneKommentare(code).split('\n').slice(0, zeile || 0), m = null;
+        for (var i = teile.length - 1; i >= 0 && !m; i--) m = /^\s*(?:(?:public|private|protected|static|final)\s+)*[\w<>\[\]]+\s+(\w+)\s*\([^)]*\)\s*\{/.exec(teile[i]);
+        return m ? String(datei || '').replace(/\.java$/, '') + '.' + m[1] : 'eine Methode';
+    }
+
     Coach.prototype.waechter = function () {
         var self = this, grenze = this.regeln.stapelGrenze;
         setInterval(function () {
             if (self.gestopptUm && Date.now() - self.gestopptUm < 1500) return;
             var i = self.intern();
             try {
-                var threads = i.it.scheduler.runningThreads || [];
+                var sch = i.it.scheduler, threads = sch.getAllThreads ? sch.getAllThreads() : (sch.runningThreads || []);
                 for (var k = 0; k < threads.length; k++) {
                     var th = threads[k];
-                    var tiefe = th && th.programStack ? th.programStack.length : 0;
+                    var stapel = th && (th.frames || th.programStack), tiefe = stapel ? stapel.length : 0;      // frames: IDE ab Dez. 2026
                     if (tiefe > grenze) { self.ueberlauf(i, th, tiefe); return; }
                 }
             } catch (e) { /* IDE noch nicht bereit oder andere Version */ }
@@ -306,7 +329,7 @@
     Coach.prototype.ueberlauf = function (i, th, tiefe) {
         var info = { tiefe: tiefe, methode: 'eine Methode', aufruf: 'unbekannt', parameter: '' };
         try {
-            var ps = th.currentProgramState, p = ps.program;
+            var ps = th.currentFrame || th.currentProgramState, p = ps.program;
             info.methode = p.methodIdentifierWithClass || info.methode;
             var start = ps.stackBase + (p.numberOfThisObjects || 0), werte = [];
             for (var j = 0; j < (p.numberOfParameters || 0); j++) werte.push(wertText(th.s[start + j]));
@@ -317,7 +340,7 @@
         try {
             i.it.printManager.print('\nStackOverflowError: Mehr als ' + this.regeln.stapelGrenze.toLocaleString('de-DE') +
                 ' Aufrufe warten gleichzeitig.\nZuletzt aufgerufen: ' + info.aufruf +
-                '\n(Echtes Java bricht hier selbst ab. Die Online-IDE nicht, deshalb hat der Wächter der Website das Programm angehalten.)', true, '#ff5050');
+                '\n(Echtes Java bricht hier von selbst ab. Die Online-IDE erst nach einer Million Aufrufen, deshalb hat der Wächter der Website das Programm angehalten.)', true, '#ff5050');
         } catch (e) { /* Ausgabe nicht erreichbar */ }
         try { i.am.trigger('interpreter.stop'); } catch (e) { /* nichts */ }
         this.startZeit = null;
@@ -345,6 +368,8 @@
     };
 
     Coach.prototype.pruefeLaufzeit = function () {
+        // Nur das Grafikfenster ist noch offen, kein Thread arbeitet mehr: Das ist kein langes Programm
+        try { var sch = this.intern().it.scheduler; if (sch.getAllThreads && !sch.getAllThreads().length) return; } catch (e) { /* andere IDE */ }
         if (this.startZeit && !this.laeuftLange && Date.now() - this.startZeit > 6000) {
             this.laeuftLange = true;
             this.werte();
@@ -417,9 +442,14 @@
                                line: ex.range && ex.range.startLineNumber };
             lauf.exception.zeileText = zeileVon(this.dateien[lauf.exception.file], lauf.exception.line);
         }
-        if (r.testProgress && (r.testProgress.passed + r.testProgress.failed) > 0) {
+        if (r.testProgress && (r.testProgress.passed + r.testProgress.failed) > 0 && (this.testsLaufen || !this.erkenntTests)) {
             this.tests = testsFlach(r.testProgress);
             lauf.testlauf = true;
+        }
+        // Endlose Rekursion, die die IDE selbst abgebrochen hat, bevor der Wächter sie gesehen hat
+        if (this.regeln.stapelGrenze && lauf.exception && !lauf.testlauf && /Methodenaufrufe ineinander geschachtelt/.test(lauf.exception.message)) {
+            lauf.ueberlauf = { tiefe: 1000000, methode: methodeInZeile(this.dateien[lauf.exception.file], lauf.exception.line, lauf.exception.file), aufruf: 'unbekannt', parameter: '' };
+            lauf.exception.message = 'StackOverflowError';
         }
         this.lauf = lauf;
         if (this.regeln.nachLauf) this.regeln.nachLauf(this.kontext(), lauf);

@@ -145,7 +145,8 @@ Schritt – **was auf `main` liegt, ist online.**
 
 Die eingebetteten Werkzeuge unter `/embed/` (Java-Online-IDE, SQL-IDE, Snap!)
 werden von eigenen Workflows gebaut und hochgeladen:
-[`online-ide-deploy.yml`](.github/workflows/online-ide-deploy.yml), [`sql-ide-deploy.yml`](.github/workflows/sql-ide-deploy.yml) (täglich)
+[`online-ide-deploy.yml`](.github/workflows/online-ide-deploy.yml), [`sql-ide-deploy.yml`](.github/workflows/sql-ide-deploy.yml) (beide auf
+einen geprüften Stand eingefroren, Neubau von Hand in den Ferien, siehe „Ferien-Wartung“ in [CLAUDE.md](CLAUDE.md))
 und [`deploy-snap.yml`](.github/workflows/deploy-snap.yml) (manuell bzw. bei
 Änderung des Workflows; Snap!-Version dort über `SNAP_REF` gepinnt). Snap!
 wird dabei ohne Tracker und ohne Cloud-Anbindung als `edu-snap.html`
