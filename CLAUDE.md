@@ -152,6 +152,12 @@ deployt automatisch per FTPS auf edu-mrh.de. Details: [README.md](README.md).
   darunter `<div class="coach" data-coach="<IDE-id>"></div>` und
   `ide-coach.js` im Themenordner; Regeln je IDE-id in `REGELN`. Tests als
   JUnit-Klasse (`@Test`, `Assertions.…`, Datei `readOnly`).
+- **Gemessen Dez. 2026 (Sonderseite Spiel):** `new Sprite(shape)`/`super(shape)` malt die Form nur ab, wenn sie ganz sichtbar
+  **links oben** in der Welt liegt (sonst leeres Sprite oder verrutschter Umriss für Berührungen); `scale(…)` + `mirrorX()` verzerrt solche
+  Sprites (mit `ScaleMode.linear` nicht); nach einem von Hand aufgerufenen `act()` meldet `getCenterY()` teils den alten Ort (in Tests
+  `move(0, 0)` davor); `void act()` ohne `public` wird aufgerufen; `void Klassenname()` ist nur eine Warnung. Die Fehlerliste der IDE
+  hat seit Dez. 2026 einen neuen Aufbau (`.jo_error-filenameText`, `.jo_error-position`): alle Coach-Kopien lesen beide Fassungen.
+  Coach-Option `dauerlauf: true` für Spiele (keine Warnung „läuft schon sehr lange“).
 - Eigenheiten der Online-IDE (nicht darauf bauen, ggf. im Lehrkräfte-Bereich
   erwähnen): `==` vergleicht Strings nach Inhalt; ein falscher Rückgabetyp
   beim Implementieren einer Interface-Methode (`int` statt `String`) und
@@ -447,6 +453,13 @@ Dateien, damit Design-Änderungen sofort ankommen).
   `ab-0-grundwissen` = Grundwissen 6–9; Lösungen `ab-…-lsg.pdf`, verlinkt im
   Lehrkräfte-Bereich von `java.html`. `Material_Java/` = Rohmaterial der
   Lehrkraft (nur lokal, `.gitignore`).
+  Sonderseite **„Ein Spiel programmieren“** `10/java/spiel-programmieren.html` (nach 2.0.2, Schritte wie im Skript der Lehrkraft
+  „Programming a Game: The Apple Collector“, das Skript selbst nicht veröffentlichen): Fang-Spiel zur Wahl Apfelernte / Geschenkeregen
+  (weihnachtlich) / Kristalljagd (`?spiel=apfel|weihnachten|weltraum`, `localStorage 'spielWahl'`; je Spiel ein `<template>` mit IDE,
+  ein Inline-Skript setzt nur das gewählte ein, `data-nur`/`data-g` in `spiel.js`), Tests + Coach (`spiel-coach-regeln.js`, Boni als ⭐),
+  Sprite-Werkstatt `spiel-werkstatt.js` (Pixel-Editor, eigenes Bild laden/freistellen, Ausgabe als Java für `Bilder.java` oder PNG für
+  die große IDE). Eigene Bilder in der eingebetteten IDE über die Hilfsklasse `Pixelbild` (nur lesbar): Bitmap → `super(Bilder.x())`.
+  **Quellen nur im Generator:** erst `Material_Java/generator/spiel_quellen.py` (Bilder, Java, Tests, `spiel-bilder.js`), dann `gen_ide.py`
 - 11 Algorithmik mit Snap!: `11/algorithmik/` (Stationen 0–7, HTML-Arbeitsblätter
   in `arbeitsblaetter/*.html`, `snap-ide.html`; Snap!-Vorlagen aus `projekte/erzeuge_projekte.py`;
   Station 6 Listen `6-listen.html` mit Listen-Labor/Durchlauf-Tafel in `listen.js`; Station 7 Projekt

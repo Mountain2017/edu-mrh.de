@@ -377,13 +377,14 @@
         var tab = this.ideDiv && this.ideDiv.querySelector('.jo_errorsTab');
         if (!tab) return liste;
         Array.prototype.forEach.call(tab.querySelectorAll('.jo_error-filename, .jo_error-line'), function (e) {
-            if (e.classList.contains('jo_error-filename')) { datei = e.textContent.replace(/ /g, ' ').trim(); return; }
+            if (e.classList.contains('jo_error-filename')) { datei = (e.querySelector('.jo_error-filenameText') || e).textContent.replace(/ /g, ' ').trim(); return; }   // neuere IDE: Zähl-Knöpfe neben dem Namen
             var lc = e.querySelectorAll('.jo_linecolumn');
             var cat = e.querySelector('.jo_error_category');
             var txt = e.querySelector('.jo_error-text');
             var kategorie = cat ? cat.textContent.replace(':', '').trim() : '';
             if (kategorie !== 'Fehler') return;
-            liste.push({ file: datei, line: lc[0] ? +lc[0].textContent : 0,
+            var pos = e.querySelector('.jo_error-position'), pz = pos && /\[(\d+)/.exec(pos.textContent);      // neuere IDE: „[Zeile/Spalte]“
+            liste.push({ file: datei, line: lc[0] ? +lc[0].textContent : pz ? +pz[1] : 0,
                          text: txt ? txt.textContent.replace(cat ? cat.textContent : '', '').trim() : e.textContent.trim() });
         });
         return liste;

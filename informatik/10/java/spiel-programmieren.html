@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ein Spiel programmieren | Informatik – edu-mrh.de</title>
+    <meta name="description" content="Objektorientierte Programmierung mit Java, Informatik 10: ein Fang-Spiel in der Online-IDE programmieren, Schritt für Schritt mit Tests und Coach. Drei Spiele zur Wahl: Apfelernte, Geschenkeregen (weihnachtlich) und Kristalljagd, dazu eine Sprite-Werkstatt für eigene Grafiken.">
+    <link rel="icon" type="image/png" href="https://edu-mrh.de/embed/icons/favicon.png">
+    <script>
+        // Gewähltes Spiel vor dem Laden der IDE festlegen (?spiel=… oder zuletzt gewählt). Nur im Browser gespeichert.
+        (function () {
+            var alle = ['apfel', 'weihnachten', 'weltraum'], w = new URLSearchParams(location.search).get('spiel');
+            try { if (alle.indexOf(w) >= 0) localStorage.setItem('spielWahl', w); else w = localStorage.getItem('spielWahl'); } catch (e) { /* kein Speicher */ }
+            document.documentElement.setAttribute('data-spiel', alle.indexOf(w) >= 0 ? w : 'apfel');
+        })();
+    </script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/style.css">
+    <script defer src="https://edu-mrh.de/embed/script.js"></script>
+    <script defer src="/sidebar-anker.js"></script>
+    <link rel="stylesheet" href="https://edu-mrh.de/embed/include/online-ide-embedded.css">
+    <link rel="stylesheet" href="java.css">
+    <link rel="stylesheet" href="../../coach/coach.css">
+    <link rel="stylesheet" href="../../uml/uml.css">
+    <link rel="stylesheet" href="spiel.css">
+    <script defer src="spiel-bilder.js"></script>
+    <script defer src="../../uml/uml.js"></script>
+    <script defer src="spiel.js"></script>
+    <script defer src="spiel-werkstatt.js"></script>
+    <script defer src="spiel-coach-regeln.js"></script>
+    <script defer src="../../coach/ide-coach.js"></script>
+    <!-- zuletzt: Die IDE ist groß, die Seite soll vorher schon bedienbar sein (der Coach wartet auf die IDE) -->
+    <script type="module" src="https://edu-mrh.de/embed/include/online-ide-embedded.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand"><span class="icon"><a href="https://edu-mrh.de/">💻</a></span><span>edu-mrh Informatik</span></div>
+            <div class="nav-links">
+                <a href="java.html" class="btn btn-outline">Übersicht</a>
+                <a href="https://edu-mrh.de/impressum.html" class="btn btn-outline">Impressum</a>
+                <a href="https://edu-mrh.de/datenschutz.html" class="btn btn-outline">Datenschutz</a>
+            </div>
+        </div>
+    </nav>
+    <aside class="sidebar">
+        <div class="sidebar-header"><h3>Ein Spiel programmieren</h3></div>
+        <ul class="sidebar-menu">
+            <li><a href="#wahl">🎮 Spiel wählen</a></li>
+            <li><a href="#plan">💬 0 Wo anfangen?</a></li>
+            <li><a href="#schritt-1">🌍 1 Die Welt</a></li>
+            <li><a href="#schritt-2">🧺 2 Der Spieler</a></li>
+            <li><a href="#schritt-3">⬇️ 3 Das Fallobjekt</a></li>
+            <li><a href="#schritt-4">⭐ Boni</a></li>
+            <li><a href="#ide">💻 IDE und Coach</a></li>
+            <li><a href="#werkstatt">🎨 Sprite-Werkstatt</a></li>
+            <li><a href="#gross">🖥️ In der großen IDE</a></li>
+            <li><a href="#lehrkraft">👩‍🏫 Für Lehrkräfte</a></li>
+        </ul>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Alle Stationen</div>
+            <ul class="sidebar-menu">
+                <li><a href="java.html">Übersicht</a></li>
+                <li><a href="2-0-wiederholung-oop.html">2.0 Wiederholung OOP</a></li>
+                <li><a href="2-0-1-kontrollstrukturen.html">2.0.1 Kontrollstrukturen</a></li>
+                <li><a href="2-0-2-vererbung.html">2.0.2 Vererbung</a></li>
+                <li><a href="2-1-referenzen.html">2.1 Referenzen</a></li>
+                <li><a href="2-2-typumwandlung.html">2.2 Typumwandlung</a></li>
+                <li><a href="2-3-polymorphie.html">2.3 Polymorphie</a></li>
+                <li><a href="2-4-zugriffsrechte.html">2.4 Zugriffsrechte</a></li>
+                <li><a href="2-5-arrays.html">2.5 Arrays</a></li>
+                <li><a href="2-6-suchen.html">2.6 Suchen</a></li>
+                <li><a href="2-7-sortieren.html">2.7 Sortieren</a></li>
+            </ul>
+        </div>
+    </aside>
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><span></span><span></span><span></span></button>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="hero jv-hero">
+                <h1 class="hero-title">Ein Spiel programmieren</h1>
+                <p class="hero-subtitle">Objektorientierte Programmierung mit Java · Informatik 10 · Projekt, ca. 3 bis 4 Stunden</p>
+                <span class="jv-kompetenz">Du kannst: eine Klasse von Sprite erben lassen, mit super(…) ein Bild wählen, in act() steuern und bewegen, Berührungen erkennen und eigene Grafiken einbinden.</span>
+                <p class="mt-2">Du baust ein Fang-Spiel: Unten steuerst du eine Figur nach links und rechts, von oben fällt etwas herunter. Die Schritte sind dieselben wie im Skript <em>„Programming a Game: The Apple Collector“</em> (gleiche Nummern 1, 2.1 bis 2.6, 3.1 bis 3.6). Programmiert wird direkt hier auf der Seite, mit Tests und einem Coach. Wer lieber in der großen Online-IDE mit Login arbeitet, nimmt das Projekt mit.</p>
+                <div class="jv-actions">
+                    <a class="btn btn-primary" href="#wahl">🎮 Spiel wählen</a>
+                    <a class="btn btn-outline" href="#ide">💻 Zur IDE</a>
+                    <a class="btn btn-outline" href="#werkstatt">🎨 Sprite-Werkstatt</a>
+                </div>
+            </section>
+
+            <div class="phase-bar">
+                <a class="p-neutral" href="#wahl">🎮 Wählen</a><a class="p-predict" href="#plan">💬 Planen</a><a class="p-make" href="#schritt-1">🛠️ Bauen</a><a class="p-modify" href="#schritt-4">⭐ Boni</a><a class="p-investigate" href="#werkstatt">🎨 Grafiken</a>
+            </div>
+
+            <!-- ================================================================ Spielwahl -->
+            <section id="wahl" class="phase">
+                <div class="phase-head"><span class="phase-icon">🎮</span><h2>Wähle dein Spiel<small>Alle drei haben denselben Aufbau, dieselben TODOs und Tests</small></h2></div>
+                <div class="phase-body">
+                    <div class="sp-wahl">
+                        <button type="button" class="sp-karte" data-waehle="apfel">
+                            <canvas class="sp-vorschau" data-vorschau="korb apfel" width="260" height="130" aria-hidden="true"></canvas>
+                            <strong>🍎 Apfelernte</strong>
+                            <span>Wie im Skript: Ein Korb fängt Äpfel. Alle Bilder sind selbst gemalte Pixelbilder.</span>
+                        </button>
+                        <button type="button" class="sp-karte" data-waehle="weihnachten">
+                            <canvas class="sp-vorschau nacht" data-vorschau="schlitten geschenk stern" width="260" height="130" aria-hidden="true"></canvas>
+                            <strong>🎄 Geschenkeregen</strong>
+                            <span>Weihnachtlich: Dein Schlitten fängt Geschenke. Später kommen Sterne und Kohle dazu.</span>
+                        </button>
+                        <button type="button" class="sp-karte" data-waehle="weltraum">
+                            <span class="sp-vorschau all" aria-hidden="true">🚀 <span>💎</span> ✨</span>
+                            <strong>🚀 Kristalljagd</strong>
+                            <span>Im All: Ein Raumschiff sammelt Kristalle. Die Bilder kommen aus der Sprite-Bibliothek der IDE.</span>
+                        </button>
+                    </div>
+                    <p class="ide-note">Gewählt: <strong data-g="titel">Apfelernte</strong>. Jedes Spiel hat seinen eigenen Stand im Browser. Wechseln geht jederzeit, dein Code im anderen Spiel bleibt erhalten.</p>
+                </div>
+            </section>
+
+            <!-- ================================================================ 0 Planen -->
+            <section id="plan" class="phase predict">
+                <div class="phase-head"><span class="phase-icon">💬</span><h2>0 Wo anfangen?<small>Erst überlegen, dann zerlegen, dann Stück für Stück bauen</small></h2></div>
+                <div class="phase-body">
+                    <p>Beim Programmieren gehst du vom Ganzen zu den Teilen: Erst überlegst du, was am Ende herauskommen soll. Dann zerlegst du es in Einzelteile und setzt sie nacheinander um. Nach jedem Teil probierst du aus.</p>
+                    <ol class="aufgaben">
+                        <li>Beschreibe das fertige Spiel in zwei Sätzen: Was sieht man, was kann man tun, wann gibt es einen Punkt?</li>
+                        <li>Welche <strong>Objekte</strong> braucht das Spiel? Was muss jedes davon können? Notiere je Objekt zwei bis drei Fähigkeiten.</li>
+                    </ol>
+                    <details class="denk">
+                        <summary>Vergleichen: So ist das Spiel aufgebaut</summary>
+                        <p>Drei Teile: das <strong>Hauptprogramm</strong> erzeugt die Welt und die Objekte. Die Klasse <code>Spieler</code> lässt sich mit Tasten steuern, die Klasse <code data-g="fall">Apfel</code> fällt und merkt, wenn sie etwas berührt. Beide erben von <code>Sprite</code>. Diese Klasse bringt fast alles schon mit: ein Bild, Bewegung, Tastenabfrage und Berührungen. Du ergänzt nur, was dein Spiel besonders macht.</p>
+                        <div class="sp-uml" id="sp-klassen" aria-label="Klassendiagramm des Spiels"></div>
+                    </details>
+                    <div class="sp-zwei">
+                        <div>
+                            <h4>Das Koordinatensystem</h4>
+                            <p>Die Welt ist 800 Pixel breit und 600 Pixel hoch. Der Punkt (0 | 0) liegt <strong>links oben</strong>, die y-Achse zeigt <strong>nach unten</strong>.</p>
+                            <svg class="sp-koord" viewBox="0 0 440 330" role="img" aria-label="Koordinatensystem der Welt: Ursprung links oben, x nach rechts bis 800, y nach unten bis 600. Der Spieler steht bei (400 | 530), das Fallobjekt startet oben bei y = 0 an einer zufälligen Stelle zwischen x = 50 und x = 750.">
+                                <rect x="20" y="20" width="400" height="300" class="k-welt"/>
+                                <path d="M20 20 H430" class="k-achse" marker-end="url(#k-pfeil)"/><path d="M20 20 V325" class="k-achse" marker-end="url(#k-pfeil)"/>
+                                <defs><marker id="k-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker></defs>
+                                <text x="6" y="14" class="k-text">(0 | 0)</text><text x="396" y="14" class="k-text">x = 800</text><text x="30" y="312" class="k-text">y = 600</text>
+                                <path d="M45 20 H395" class="k-zone"/><text x="150" y="50" class="k-text k-mitte">Start: x zwischen 50 und 750, y = 0</text>
+                                <rect x="294" y="10" width="22" height="20" rx="4" class="k-fall"/>
+                                <path d="M305 36 V220" class="k-weg"/>
+                                <rect x="195" y="254" width="50" height="22" rx="5" class="k-spieler"/><text x="220" y="294" class="k-text k-mitte">Spieler bei (400 | 530)</text>
+                                <text x="312" y="140" class="k-text">fällt: move(0, 10)</text>
+                                <path d="M150 265 H185 M290 265 H255" class="k-weg"/><text x="96" y="245" class="k-text">a: links</text><text x="300" y="245" class="k-text">d: rechts</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4>Spickzettel: Was Sprite schon kann</h4>
+                            <p>Auszug aus dem API-Verzeichnis (in der großen IDE unter <em>Hilfe → API-Verzeichnis</em>). Tipp: Tippe in der IDE die ersten Buchstaben und nimm den Vorschlag mit <kbd>Enter</kbd> oder <kbd>Tab</kbd>. So vermeidest du Tippfehler.</p>
+                            <table class="jv-tab sp-api">
+                                <tr><td><code>move(dx, dy)</code></td><td>verschiebt um dx nach rechts und dy nach unten</td></tr>
+                                <tr><td><code>moveTo(x, y)</code></td><td>setzt die Mitte an den Punkt (x | y)</td></tr>
+                                <tr><td><code>isKeyDown("a")</code></td><td>true, solange die Taste gedrückt ist</td></tr>
+                                <tr><td><code>collidesWithAnyShape()</code></td><td>true, wenn das Sprite irgendein anderes Grafikobjekt berührt</td></tr>
+                                <tr><td><code>collidesWith(anderes)</code></td><td>true, wenn es genau dieses andere Objekt berührt</td></tr>
+                                <tr><td><code>isOutsideView()</code></td><td>true, wenn es ganz aus dem Bild ist</td></tr>
+                                <tr><td><code>mirrorX()</code></td><td>spiegelt das Bild waagrecht</td></tr>
+                                <tr><td><code>scale(0.5)</code></td><td>streckt oder staucht das Bild</td></tr>
+                                <tr><td><code>getCenterX()</code>, <code>getCenterY()</code></td><td>liefern die Koordinaten der Mitte</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================ Schritte 1–4 -->
+            <section id="bauen" class="phase make">
+                <div class="phase-head"><span class="phase-icon">🛠️</span><h2>Bauen: Schritt für Schritt<small>Wähle den Schritt, programmiere unten in der IDE, der Coach prüft mit</small></h2></div>
+                <div class="phase-body">
+                    <div class="sp-reiter" role="tablist" aria-label="Schritte">
+                        <button type="button" role="tab" data-schritt="1">🌍 1 Die Welt</button>
+                        <button type="button" role="tab" data-schritt="2">🧺 2 Der Spieler</button>
+                        <button type="button" role="tab" data-schritt="3">⬇️ 3 <span data-g="Fall">Apfel</span></button>
+                        <button type="button" role="tab" data-schritt="4">⭐ Boni</button>
+                    </div>
+
+                    <!-- ---------------------------------------------- 1 -->
+                    <div class="sp-panel" id="schritt-1" role="tabpanel">
+                        <h3>1 Hauptprogramm: die Welt</h3>
+                        <p>Zuerst brauchst du eine <strong>Welt</strong>, in die du die Objekte setzen kannst. Die Klasse <code>World</code> stellt schon alles bereit. Öffne in der IDE die Datei <code>Hauptprogramm.java</code> und erzeuge bei TODO 1 ein Objekt:</p>
+<pre class="jv"><span class="k">World</span> world = <span class="k">new</span> World();
+world.setBackgroundColor(<span data-nur="apfel">Color.lightblue</span><span data-nur="weihnachten">Color.midnightblue</span><span data-nur="weltraum">Color.black</span>);</pre>
+                        <p>Starte mit ▶. Du siehst eine leere Fläche in deiner Farbe. Die Farben findest du mit der Autoergänzung: Tippe <code>Color.</code> und schau, was die IDE vorschlägt. Später erzeugst du direkt darunter den Spieler und das Fallobjekt.</p>
+                        <div class="tipp"><strong>Du wirst unterwegs Fehler sehen.</strong> Rot markierte Stellen und rote Testdateien sind normal, solange du noch nicht fertig bist. Die Testdateien warten auf Klassen, die du erst noch schreibst. Die meisten Fehler verschwinden in den nächsten Schritten von selbst.</div>
+                        <p class="sp-weiter"><button type="button" class="btn btn-primary btn-sm" data-geh="2">Weiter: 2 Der Spieler →</button></p>
+                    </div>
+
+                    <!-- ---------------------------------------------- 2 -->
+                    <div class="sp-panel" id="schritt-2" role="tabpanel" hidden>
+                        <h3>2 Die Klasse Spieler</h3>
+                        <p><strong>2.0</strong> Die Datei <code>Spieler.java</code> ist hier schon da. In der großen IDE legst du sie selbst an (Neue Datei, Name <code>Spieler</code>). Wenn du sie gleich passend benennst, schlägt dir die Autoergänzung <code>class Spieler</code> vor.</p>
+                        <p><strong>2.1</strong> Damit der Spieler ein bewegliches Grafikobjekt wird, erbt die Klasse von <code>Sprite</code>. Das Schlüsselwort dafür heißt <code>extends</code>:</p>
+<pre class="jv"><span class="k">class</span> Spieler <span class="k">extends</span> Sprite {
+   <span class="c">// alles, was zum Spieler gehört</span>
+}</pre>
+                        <p><strong>2.2</strong> Ein Sprite braucht beim Erzeugen ein Bild. Deshalb legst du einen <strong>Konstruktor</strong> an, der als Erstes mit <code>super(…)</code> den Konstruktor der Oberklasse <code>Sprite</code> aufruft. Es gibt zwei Arten von Bildern:</p>
+                        <div class="sp-zwei">
+                            <div class="sp-weg" data-aktiv-bei="weltraum">
+                                <h4>📚 Bild aus der Sprite-Bibliothek</h4>
+                                <p>So wie im Skript: Position und Bild stehen in <code>super(x, y, SpriteLibrary.…, index)</code>. Welche Bilder es gibt, zeigt die große IDE unter <em>Sprites → Sprite-Bilderübersicht</em>, oder du tippst <code>SpriteLibrary.</code> und schaust in die Vorschläge.</p>
+<pre class="jv">Spieler() {
+   <span class="k">super</span>(400, 530, SpriteLibrary.Space_Shooter_2, 4);
+}</pre>
+                                <p class="ide-note">Zu groß oder zu klein? Unter <code>super(…)</code> zum Beispiel <code>scale(1.5);</code></p>
+                            </div>
+                            <div class="sp-weg" data-aktiv-bei="apfel weihnachten">
+                                <h4>🎨 Eigenes Bild aus Bilder.java</h4>
+                                <p><code>Bilder.<span data-g="spielerbild">korb</span>()</code> liefert ein selbst gemaltes Bild aus der Datei <code>Bilder.java</code>. Es entsteht links oben in der Ecke, <code>moveTo</code> stellt es an seinen Platz:</p>
+<pre class="jv">Spieler() {
+   <span class="k">super</span>(Bilder.<span data-g="spielerbild">korb</span>());
+   moveTo(400, 530);
+}</pre>
+                                <p class="ide-note">Zu groß oder zu klein? Ändere die Pixelgröße in <code>Bilder.java</code> (die Zahl am Ende), nicht <code>scale(…)</code>: Zusammen mit <code>mirrorX()</code> verrutscht das Bild sonst.</p>
+                            </div>
+                        </div>
+                        <p>In deinem Spiel ist <span data-nur="apfel weihnachten">rechts</span><span data-nur="weltraum">links</span> der vorgesehene Weg. Der andere geht aber auch. <code>Bilder.<span data-g="spielerbild">korb</span>()</code> gehört zur Klasse <code>Bilder</code> selbst, so wie <code>Random.randint(…)</code> zur Klasse <code>Random</code>. Deshalb steht vor dem Punkt der Klassenname.</p>
+                        <details class="denk">
+                            <summary>Kurz überlegen: Wo steht der Spieler, wenn moveTo fehlt?</summary>
+                            <p data-nur="apfel weihnachten">Links oben in der Ecke, denn dort wird das eigene Bild gemalt und abgeschrieben. Probier es aus, indem du die Zeile mit <code>//</code> auskommentierst. Danach wieder einkommentieren.</p>
+                            <p data-nur="weltraum">Bei einem Bild aus der Bibliothek gibt es kein <code>moveTo</code>: Die Position steht schon in <code>super(400, 530, …)</code>. Bei eigenen Bildern dagegen entsteht das Sprite links oben in der Ecke.</p>
+                        </details>
+                        <p><strong>2.3 Testen:</strong> Erzeuge im <strong>Hauptprogramm</strong> bei TODO 2.3 einen Spieler und starte:</p>
+<pre class="jv">Spieler s1 = <span class="k">new</span> Spieler();</pre>
+                        <p>Unter der IDE startest du mit <em>„✓ Alle Tests starten“</em> die Tests. Zu Schritt 2.2 gehören zwei: Ist der Spieler ein Sprite mit Bild, und steht er unten in der Mitte?</p>
+
+                        <h4 class="mt-3">2.4 Die Methode act()</h4>
+                        <p>Eine der wichtigsten Methoden der Online-IDE ist <code>act()</code>. Sie wird für jedes Objekt <strong>30-mal pro Sekunde</strong> automatisch aufgerufen. Hier fragst du die Tasten ab:</p>
+<pre class="jv"><span class="k">public void</span> act() {
+   <span class="k">if</span> (isKeyDown(<span class="s">"a"</span>)) {
+      bewegeNachLinks();
+   }
+   <span class="c">// genauso für d und bewegeNachRechts()</span>
+}</pre>
+                        <p>Die IDE meldet jetzt, dass es <code>bewegeNachLinks()</code> nicht gibt. Das stimmt: Die Methode schreibst du im nächsten Schritt.</p>
+                        <p><strong>2.5</strong> Der Spieler soll sich nur nach links und rechts bewegen. Schreibe die beiden Methoden. Die für links sieht so aus, die für rechts passt du selbst an:</p>
+<pre class="jv"><span class="k">void</span> bewegeNachLinks() {
+   move(-10, 0);
+}</pre>
+                        <p><strong>2.6 Testen!</strong> Starte, <strong>klicke einmal ins Grafikfenster</strong> (sonst kommen die Tasten nicht an) und steuere mit <kbd>a</kbd> und <kbd>d</kbd>. Danach die Tests: Zu 2.5 gehören drei.</p>
+                        <div class="idee" data-nur="apfel weihnachten">
+                            <strong>⭐ Bonusaufgabe: Spiegeln.</strong> Der Spieler soll in die Richtung schauen, in die er läuft. Ergänze das Attribut <code>boolean isMirrored</code> und in <code>bewegeNachLinks()</code>:
+<pre class="jv"><span class="k">if</span> (!isMirrored) {
+   mirrorX();
+   isMirrored = <span class="k">true</span>;
+}</pre>
+                            Was gehört dann in <code>bewegeNachRechts()</code>? <span data-nur="apfel">Beim Korb siehst du das Spiegeln kaum, er ist fast gleich auf beiden Seiten. Mit dem Schlitten oder einer Figur aus der Bibliothek, etwa <code>super(400, 530, SpriteLibrary.Characters_1, 0)</code>, sieht man es gut.</span>
+                        </div>
+                        <p class="sp-weiter"><button type="button" class="btn btn-primary btn-sm" data-geh="3">Weiter: 3 <span data-g="Fall">Apfel</span> →</button></p>
+                    </div>
+
+                    <!-- ---------------------------------------------- 3 -->
+                    <div class="sp-panel" id="schritt-3" role="tabpanel" hidden>
+                        <h3>3 Die Klasse <span data-g="Fall">Apfel</span></h3>
+                        <p>Wiederhole die Schritte 2.0 bis 2.3, angepasst für <span data-g="den">den Apfel</span>:</p>
+                        <ul>
+                            <li><strong>3.1</strong> Die Klasse <code data-g="Fall">Apfel</code> erbt ebenfalls von <code>Sprite</code>.</li>
+                            <li><strong>3.2</strong> Der Konstruktor wählt das Bild und stellt <span data-g="den">den Apfel</span> <strong>oben an eine zufällige Stelle</strong>:</li>
+                        </ul>
+<pre class="jv" data-nur="apfel weihnachten"><span data-g="Fall">Apfel</span>() {
+   <span class="k">super</span>(Bilder.<span data-g="fallbild">apfel</span>());
+   moveTo(Random.randint(50, 750), 0);
+}</pre>
+<pre class="jv" data-nur="weltraum">Kristall() {
+   <span class="k">super</span>(Random.randint(50, 750), 0, SpriteLibrary.Plattforms, 150);
+}</pre>
+                        <ul>
+                            <li><strong>3.3</strong> Im Hauptprogramm: <code><span data-g="Fall">Apfel</span> <span data-g="var">a1</span> = new <span data-g="Fall">Apfel</span>();</code></li>
+                        </ul>
+                        <h4 class="mt-3">3.4 act(): fallen, gefangen werden, verschwinden</h4>
+                        <p><span data-g="DerFall">Der Apfel</span> soll fallen, statt gesteuert zu werden. Er bewegt sich also bei jedem <code>act()</code> ein Stück nach unten:</p>
+<pre class="jv"><span class="k">public void</span> act() {
+   move(0, 10);
+   <span class="c">// …</span>
+}</pre>
+                        <p>Damit der Spieler <span data-g="den">den Apfel</span> fangen kann, prüfst du mit einer bedingten Anweisung, ob <span data-g="er">er</span> etwas berührt: <code>if (collidesWithAnyShape())</code>. Ist die Bedingung wahr, startet <span data-g="der">der Apfel</span> wieder oben an einer zufälligen Stelle: <code>moveTo(Random.randint(50, 750), 0);</code></p>
+                        <p>Dasselbe soll passieren, wenn <span data-g="der">der Apfel</span> unten aus dem Bild gefallen ist: <code>if (isOutsideView())</code>.</p>
+                        <div class="denk">
+                            <strong>Zum Nachdenken (mündlich):</strong> <code>collidesWithAnyShape()</code> fragt, ob <em>irgendetwas</em> berührt wird. Warum nimmst du hier nicht <code>collidesWith(s1)</code>? Was müsste <span data-g="der">der Apfel</span> dafür kennen?
+                        </div>
+                        <p><strong>3.5 Testen!</strong> Spiel eine Runde. Dann die Tests: Zu 3.2 gehören zwei, zu 3.4 drei (fällt, gefangen, verpasst).</p>
+                        <p class="sp-weiter"><button type="button" class="btn btn-primary btn-sm" data-geh="4">Weiter: Boni →</button></p>
+                    </div>
+
+                    <!-- ---------------------------------------------- 4 -->
+                    <div class="sp-panel" id="schritt-4" role="tabpanel" hidden>
+                        <h3>3.6 Boni 😊</h3>
+                        <p>Die Grundlagen sind fertig. Jetzt machst du daraus ein richtiges Spiel. Such dir aus, was dir gefällt. Der Coach zeigt die Boni als ⭐-Reiter und erkennt, was du eingebaut hast. Tests gibt es hier keine, denn jede Lösung darf anders aussehen.</p>
+                        <div class="sp-boni">
+                            <div class="sp-bonus">
+                                <h4>🔢 Punkte zählen</h4>
+                                <p>+1 für jedes gefangene Objekt. Nimm ein Attribut <code>int punkte</code> und erhöhe es dort, wo gefangen wird. Gib den Wert erst mit <code>println(…)</code> auf der Konsole aus, dann mit einem Objekt der Klasse <code>Text</code> im Bild.</p>
+                            </div>
+                            <div class="sp-bonus">
+                                <h4>❤️ Leben</h4>
+                                <p>Wer nicht fängt, verliert ein Leben. Zähle mit einem <code>int</code> rückwärts. Bei 0: <code>new Text(250, 280, 60, "GAME OVER");</code> und Schluss. Als Anzeige gehen Herzen: eine eigene Klasse mit dem Bild <code>SpriteLibrary.Plattforms</code>, Index 198.</p>
+                            </div>
+                            <div class="sp-bonus">
+                                <h4>⚡ Immer schneller</h4>
+                                <p>Ersetze die 10 in <code>move(0, 10)</code> durch ein Attribut <code>tempo</code>, das mit jedem gefangenen Objekt ein bisschen wächst.</p>
+                            </div>
+                            <div class="sp-bonus">
+                                <h4>🌧️ Mehrere zeitversetzt</h4>
+                                <p>Ein zweites Objekt im Hauptprogramm. Damit nicht beide gleichzeitig unten ankommen, stellst du das zweite höher, z. B. auf y = −300.</p>
+                            </div>
+                            <div class="sp-bonus">
+                                <h4>🎁 Weitere Fallobjekte</h4>
+                                <p data-nur="apfel">Ein goldener Apfel für Extrapunkte, ein Wurmapfel kostet ein Leben. Die Bilder <code>Bilder.goldapfel()</code> und <code>Bilder.wurmapfel()</code> sind schon da.</p>
+                                <p data-nur="weihnachten">Ein Stern für Extrapunkte, ein Stück Kohle kostet ein Leben. Die Bilder <code>Bilder.stern()</code> und <code>Bilder.kohle()</code> sind schon da.</p>
+                                <p data-nur="weltraum">Ein Ufo für Extrapunkte (<code>Bilder.ufo()</code>, ein eigenes Bild), ein Meteor kostet ein Leben (<code>SpriteLibrary.Space_Shooter_1</code>, Index 10).</p>
+                                <p>Schreib dafür eigene Klassen. Mit <code>extends <span data-g="Fall">Apfel</span></code> erben sie das Fallen schon.</p>
+                            </div>
+                            <div class="sp-bonus">
+                                <h4>🎨 Eigenes Bild</h4>
+                                <p>Mal dein eigenes Sprite in der <a href="#werkstatt">Sprite-Werkstatt</a> oder lade dort ein Bild. Den fertigen Code kopierst du in <code>Bilder.java</code>.</p>
+                            </div>
+                        </div>
+                        <div class="stolper">
+                            <strong>⚠️ Stolperstein: Plötzlich wird alles „gefangen“.</strong> Sobald noch andere Grafikobjekte im Bild sind, etwa ein <code>Text</code> mit dem Punktestand oder ein zweites Fallobjekt, meldet <code>collidesWithAnyShape()</code> auch diese. Dann zählt ein Objekt, das am Text vorbeifällt, als gefangen. Überlege zuerst selbst: Was müsste <span data-g="der">der Apfel</span> wissen, damit er nur den Spieler meint?
+                            <details class="denk mt-2">
+                                <summary>Ein Weg (Station 2.1 Referenzen)</summary>
+                                <p>Das Fallobjekt bekommt beim Erzeugen den Spieler mitgegeben und merkt ihn sich in einem Attribut. Dann kann es genau fragen: <code>collidesWith(spieler)</code>. So sieht das in einem anderen Zusammenhang aus:</p>
+<pre class="jv"><span class="k">class</span> Ball <span class="k">extends</span> Sprite {
+   Tor tor;                       <span class="c">// Referenzattribut</span>
+   Ball(Tor torNeu) { … tor = torNeu; }
+   <span class="k">public void</span> act() { <span class="k">if</span> (collidesWith(tor)) { … } }
+}
+<span class="c">// im Hauptprogramm:  Tor t = new Tor();  Ball b = new Ball(t);</span></pre>
+                                <p>Achtung: Ändert sich der Konstruktor, finden die Tests ihn nicht mehr. Speichere deinen Stand vorher (Diskettensymbol). Danach zählt, was im Spiel passiert.</p>
+                            </details>
+                        </div>
+                        <p class="sp-weiter"><a class="btn btn-outline btn-sm" href="#werkstatt">Weiter: Sprite-Werkstatt →</a></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================ IDE -->
+            <section id="ide" class="phase run">
+                <div class="phase-head"><span class="phase-icon">💻</span><h2>IDE und Coach: <span data-g="titel">Apfelernte</span><small>Dein Stand bleibt in diesem Browser. Sichern: Diskettensymbol in der IDE-Leiste</small></h2></div>
+                <div class="phase-body">
+                    <div class="ide-block">
+                        <div class="ide-kopf"><h3>Projekt <span data-g="titel">Apfelernte</span></h3><span class="ide-hinweis">Vollbild: Symbol rechts oben in der IDE · <code>Pixelbild.java</code> nur lesen</span></div>
+                        <div id="ide-platz"></div>
+                    </div>
+                    <p class="ide-note">Du willst ein anderes Spiel? <a href="#wahl">Oben wählen</a>. Dieses Projekt bleibt so, wie du es verlassen hast.</p>
+                </div>
+            </section>
+
+            <!-- Projekte (je Spiel eins). Ein kleines Skript setzt nur das gewählte in die Seite, bevor die IDE lädt. -->
+            <template id="ide-apfel">
+                <!-- IDE-START spiel-apfel -->
+<div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'j10-spiel-apfel', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-Spiel Apfelernte.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Fang-Spiel „Apfelernte“: Schritt für Schritt wie im Skript „Programming a Game“.
+// Was zu tun ist, steht auf der Seite. Der Coach unter der IDE zeigt, was schon passt.
+
+// TODO 1: Erzeuge eine Welt (Klasse World), in der die Spielobjekte leben.
+//         Gib ihr eine Hintergrundfarbe, z. B. Color.lightblue
+
+
+// TODO 2.3: Erzeuge ein Spieler-Objekt s1.
+
+
+// TODO 3.3: Erzeuge ein Apfel-Objekt a1.
+</script>
+<script type="text/plain" title="Spieler.java">
+// TODO 2.1: Deklariere die Klasse Spieler. Sie erbt von Sprite (Schlüsselwort extends).
+//           Alles Weitere gehört zwischen ihre geschweiften Klammern.
+
+   // TODO 2.2: Konstruktor Spieler(). Er ruft mit super(…) den Konstruktor von Sprite auf.
+   //           Bild: Bilder.korb()   Position: unten in der Mitte, x = 400 und y = 530 (mit moveTo)
+
+   // TODO 2.4: act() wird 30-mal pro Sekunde aufgerufen.
+   //           Taste a: bewegeNachLinks(), Taste d: bewegeNachRechts()
+
+   // TODO 2.5: Methoden bewegeNachLinks() und bewegeNachRechts()
+</script>
+<script type="text/plain" title="Apfel.java">
+// TODO 3.1: Deklariere die Klasse Apfel. Auch sie erbt von Sprite.
+
+   // TODO 3.2: Konstruktor Apfel(). Bild: Bilder.apfel()
+   //           Start oben an einer zufälligen Stelle: moveTo(Random.randint(50, 750), 0);
+
+   // TODO 3.4: act(): der Apfel fällt nach unten. Wird er gefangen oder fällt er unten aus dem Bild,
+   //           startet er wieder oben an einer zufälligen Stelle.
+</script>
+<script type="text/plain" title="Bilder.java">
+// Eigene Bilder für dieses Spiel. Jede Methode liefert ein Bild, aus dem ein Sprite werden kann:
+//
+//    super(Bilder.korb());
+//
+// Neue Bilder malst du in der Sprite-Werkstatt auf der Seite (oder lädst dort ein eigenes Bild).
+// Den fertigen Code fügst du hier vor der letzten Klammer } ein.
+class Bilder {
+
+   // Korb: 20 × 11 Bildpunkte, je 5 Pixel groß
+   static Bitmap korb() {
+      return Pixelbild.malen(new String[] {
+         ".......dddddd.......",
+         ".....dd......dd.....",
+         "....d..........d....",
+         "...d............d...",
+         "dddddddddddddddddddd",
+         "dhhbhhbhhbhhbhhbhhbd",
+         ".dbbhbbhbbhbbhbbhbd.",
+         ".dhhbhhbhhbhhbhhbhd.",
+         "..dbbhbbhbbhbbhbbd..",
+         "..dhhbhhbhhbhhbhhd..",
+         "...dddddddddddddd..."
+      }, "d=#5e3b1a b=#8b5a2b h=#c08a4e", 5);
+   }
+
+   // Apfel: 12 × 13 Bildpunkte, je 4 Pixel groß
+   static Bitmap apfel() {
+      return Pixelbild.malen(new String[] {
+         "......s.....",
+         ".....s.gg...",
+         ".....sggg...",
+         "..rrrsrrr...",
+         ".rrrrrrrrrr.",
+         "rwwrrrrrrrrd",
+         "rwrrrrrrrrrd",
+         "rrrrrrrrrrrd",
+         "rrrrrrrrrrdd",
+         "rrrrrrrrrrdd",
+         ".rrrrrrrrdd.",
+         "..rrrdrrrd..",
+         "...dd..dd..."
+      }, "r=#d62828 d=#9d0208 w=#ffb3b3 s=#6b3e1e g=#2a9d3a", 4);
+   }
+
+   // Goldener Apfel: 12 × 13 Bildpunkte, je 4 Pixel groß
+   static Bitmap goldapfel() {
+      return Pixelbild.malen(new String[] {
+         "......s.....",
+         ".....s.gg...",
+         ".....sggg...",
+         "..rrrsrrr...",
+         ".rrrrrrrrrr.",
+         "rwwrrrrrrrrd",
+         "rwrrrrrrrrrd",
+         "rrrrrrrrrrrd",
+         "rrrrrrrrrrdd",
+         "rrrrrrrrrrdd",
+         ".rrrrrrrrdd.",
+         "..rrrdrrrd..",
+         "...dd..dd..."
+      }, "r=#f4c430 d=#c9971c w=#fff7c2 s=#6b3e1e g=#2a9d3a", 4);
+   }
+
+   // Wurmapfel: 12 × 13 Bildpunkte, je 4 Pixel groß
+   static Bitmap wurmapfel() {
+      return Pixelbild.malen(new String[] {
+         "......s.....",
+         ".....s......",
+         ".....s......",
+         "..rrrsrrr...",
+         ".rrrrrrrrrr.",
+         "rrrrrrrrrrrd",
+         "rrrrrrrkkrrd",
+         "rrrrrrkpkrrd",
+         "rrrrrrrkpppd",
+         "rrrrrrrrrrpd",
+         ".rrrrrrrrdp.",
+         "..rrrdrrrd..",
+         "...dd..dd..."
+      }, "r=#8a6a3b d=#5a4325 s=#4a2f17 k=#3b2a14 p=#f4a6c0", 4);
+   }
+}
+</script>
+<script type="text/plain" title="Pixelbild.java" data-online-ide="{ 'readOnly': true }">
+// Hilfsklasse (nur lesen, nicht ändern). Sie macht aus Zeilen mit Zeichen ein Bild für ein Sprite.
+//
+//    So benutzt du sie:   super(Bilder.korb());   danach mit moveTo(x, y) an den richtigen Platz
+//
+// Jedes Zeichen einer Zeile ist ein Bildpunkt. Welche Farbe es bekommt, steht in farben,
+// z. B. "r=#d62828 g=#2a9d3a". Ein Punkt (oder ein Zeichen ohne Farbe) bleibt durchsichtig.
+// groesse: So viele Pixel breit und hoch wird jeder Bildpunkt.
+// Größer oder kleiner? Ändere groesse in Bilder.java und nimm nicht scale(…):
+// Zusammen mit mirrorX() verrutscht das Bild sonst.
+class Pixelbild extends Actor {
+
+   private Bitmap vorlage;
+   private int takte = 0;
+
+   private Pixelbild(Bitmap vorlage) {
+      this.vorlage = vorlage;
+   }
+
+   static Bitmap malen(String[] zeilen, String farben, int groesse) {
+      int hoehe = zeilen.length;
+      int breite = 0;
+      for (int y = 0; y < hoehe; y++) {
+         if (zeilen[y].length() > breite) {
+            breite = zeilen[y].length();
+         }
+      }
+      // Das Sprite malt die Vorlage ab. Dafür muss sie ganz im Bild liegen, und zwar links oben in der Ecke:
+      // Nur dort stimmt danach auch der Umriss, mit dem die IDE Berührungen prüft.
+      double links = 0;
+      double oben = 0;
+      World welt = World.getWorld();
+      if (welt != null) {
+         links = welt.getLeft();
+         oben = welt.getTop();
+      }
+      Bitmap bild = new Bitmap(breite * groesse, hoehe * groesse, links, oben, breite * groesse, hoehe * groesse);
+      String[] paare = farben.split(" ");
+      for (int y = 0; y < hoehe; y++) {
+         for (int x = 0; x < zeilen[y].length(); x++) {
+            String zeichen = zeilen[y].substring(x, x + 1);
+            for (int i = 0; i < paare.length; i++) {
+               if (paare[i].startsWith(zeichen + "=")) {
+                  fuellen(bild, x * groesse, y * groesse, groesse, paare[i].substring(2));
+               }
+            }
+         }
+      }
+      new Pixelbild(bild);
+      return bild;
+   }
+
+   private static void fuellen(Bitmap bild, int links, int oben, int groesse, String farbe) {
+      for (int dy = 0; dy < groesse; dy++) {
+         for (int dx = 0; dx < groesse; dx++) {
+            bild.setColor(links + dx, oben + dy, farbe, 1.0);
+         }
+      }
+   }
+
+   // Sobald das Sprite das Bild kopiert hat, räumt sich die Vorlage weg (spätestens nach einer Sekunde).
+   public void act() {
+      takte++;
+      if (takte >= 30 || istKopiert()) {
+         if (!vorlage.isDestroyed()) {
+            vorlage.destroy();
+         }
+         destroy();
+      }
+   }
+
+   // Ist nach der Vorlage schon ein weiteres Grafikobjekt entstanden, das Sprite mit der Kopie?
+   private boolean istKopiert() {
+      World welt = World.getWorld();
+      if (welt == null) {
+         return false;
+      }
+      Shape[] alle = welt.getAllShapes();
+      boolean vorlageGesehen = false;
+      for (int i = 0; i < alle.length; i++) {
+         if (vorlageGesehen) {
+            return true;
+         }
+         if (alle[i] == vorlage) {
+            vorlageGesehen = true;
+         }
+      }
+      return false;
+   }
+}
+</script>
+<script type="text/plain" title="TestApfel.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestApfel {
+
+   @Test
+   void startetOben() {
+      new World();
+      Apfel x = new Apfel();
+      x.stopActing();
+      double y = x.getCenterY();
+      Assertions.assertTrue(y <= 10, "Ein neuer Apfel soll oben am Rand starten (y = 0). Er startet bei y = " + y + ".");
+      Assertions.assertTrue(y >= -60, "Ein neuer Apfel soll oben am Rand starten (y = 0), nicht weit darüber. Er startet bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void startetZufaellig() {
+      new World();
+      double kleinstes = 10000;
+      double groesstes = -10000;
+      for (int i = 0; i < 6; i++) {
+         Apfel x = new Apfel();
+         x.stopActing();
+         double wo = x.getCenterX();
+         Assertions.assertTrue(wo >= 40, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         Assertions.assertTrue(wo <= 760, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         if (wo < kleinstes) {
+            kleinstes = wo;
+         }
+         if (wo > groesstes) {
+            groesstes = wo;
+         }
+      }
+      Assertions.assertTrue(groesstes - kleinstes > 30, "Die Äpfel sollen an zufälligen Stellen starten. Sechs Stück starteten alle zwischen x = " + kleinstes + " und x = " + groesstes + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestApfelFaellt.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.4 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestApfelFaellt {
+
+   // Nach act() meldet getCenterY() manchmal noch den alten Ort (Eigenheit der IDE).
+   // Eine Bewegung um 0 Pixel frischt ihn auf.
+   double yNachAct(Sprite figur) {
+      figur.move(0, 0);
+      return figur.getCenterY();
+   }
+
+   // Die Grafik kennt einen neuen Ort erst nach dem nächsten Bild.
+   void warteAufGrafik(Sprite figur, boolean draussen) {
+      int versuche = 0;
+      while (versuche < 60) {
+         SystemTools.pause(50);
+         versuche++;
+         if (figur.isOutsideView() == draussen) {
+            versuche = 60;
+         }
+      }
+   }
+
+   @Test
+   void faellt() {
+      new World();
+      Apfel x = new Apfel();
+      x.stopActing();
+      x.moveTo(400, 200);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y > 200, "Bei jedem act() soll der Apfel ein Stück nach unten fallen. y war 200, jetzt " + y + ".");
+      Assertions.assertTrue(y < 260, "In einem act() soll der Apfel nur ein kleines Stück fallen, z. B. 10 Pixel.");
+      World.clear();
+   }
+
+   @Test
+   void gefangen() {
+      new World();
+      new Rectangle(300, 400, 200, 100);   // etwas zum Fangen
+      Apfel x = new Apfel();
+      x.stopActing();
+      x.moveTo(400, 440);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Berührt der Apfel etwas (zum Beispiel den Spieler), soll er wieder oben starten (y = 0). Jetzt ist er bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void verpasst() {
+      new World();
+      Apfel x = new Apfel();
+      x.stopActing();
+      x.moveTo(400, 2000);
+      warteAufGrafik(x, true);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Fällt der Apfel unten aus dem Bild, soll er wieder oben starten (y = 0). Jetzt ist er bei y = " + y + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestBewegung.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.5 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestBewegung {
+
+   @Test
+   void links() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachLinks();
+      Assertions.assertTrue(s.getCenterX() < x, "bewegeNachLinks() soll den Spieler nach links schieben: x wird kleiner.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void rechts() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachRechts();
+      Assertions.assertTrue(s.getCenterX() > x, "bewegeNachRechts() soll den Spieler nach rechts schieben: x wird größer.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void hinUndZurueck() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      s.bewegeNachLinks();
+      s.bewegeNachRechts();
+      Assertions.assertEquals(x, s.getCenterX(), "Einmal links, einmal rechts: Der Spieler soll wieder am selben Platz stehen.");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestSpieler.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestSpieler {
+
+   @Test
+   void spielerIstEinSprite() {
+      new World();
+      Sprite figur = new Spieler();
+      figur.stopActing();
+      Assertions.assertTrue(figur.getWidth() > 10, "Der Spieler soll ein Bild haben, das man sieht.");
+      World.clear();
+   }
+
+   @Test
+   void spielerStehtUnten() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      Assertions.assertTrue(y > 400, "Der Spieler soll unten stehen (y größer als 400). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(y < 580, "Der Spieler soll ganz im Bild stehen (y kleiner als 580). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(x > 200, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      Assertions.assertTrue(x < 600, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      World.clear();
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-Spiel%20Apfelernte.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-spiel-apfel"></div>
+                <!-- IDE-ENDE spiel-apfel -->
+            </template>
+            <template id="ide-weihnachten">
+                <!-- IDE-START spiel-weihnachten -->
+<div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'j10-spiel-weihnachten', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-Spiel Geschenkeregen.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Fang-Spiel „Geschenkeregen“: Schritt für Schritt wie im Skript „Programming a Game“.
+// Was zu tun ist, steht auf der Seite. Der Coach unter der IDE zeigt, was schon passt.
+
+// TODO 1: Erzeuge eine Welt (Klasse World), in der die Spielobjekte leben.
+//         Gib ihr eine Hintergrundfarbe, z. B. Color.midnightblue
+
+
+// TODO 2.3: Erzeuge ein Spieler-Objekt s1.
+
+
+// TODO 3.3: Erzeuge ein Geschenk-Objekt g1.
+</script>
+<script type="text/plain" title="Spieler.java">
+// TODO 2.1: Deklariere die Klasse Spieler. Sie erbt von Sprite (Schlüsselwort extends).
+//           Alles Weitere gehört zwischen ihre geschweiften Klammern.
+
+   // TODO 2.2: Konstruktor Spieler(). Er ruft mit super(…) den Konstruktor von Sprite auf.
+   //           Bild: Bilder.schlitten()   Position: unten in der Mitte, x = 400 und y = 530 (mit moveTo)
+
+   // TODO 2.4: act() wird 30-mal pro Sekunde aufgerufen.
+   //           Taste a: bewegeNachLinks(), Taste d: bewegeNachRechts()
+
+   // TODO 2.5: Methoden bewegeNachLinks() und bewegeNachRechts()
+</script>
+<script type="text/plain" title="Geschenk.java">
+// TODO 3.1: Deklariere die Klasse Geschenk. Auch sie erbt von Sprite.
+
+   // TODO 3.2: Konstruktor Geschenk(). Bild: Bilder.geschenk()
+   //           Start oben an einer zufälligen Stelle: moveTo(Random.randint(50, 750), 0);
+
+   // TODO 3.4: act(): das Geschenk fällt nach unten. Wird es gefangen oder fällt es unten aus dem Bild,
+   //           startet es wieder oben an einer zufälligen Stelle.
+</script>
+<script type="text/plain" title="Bilder.java">
+// Eigene Bilder für dieses Spiel. Jede Methode liefert ein Bild, aus dem ein Sprite werden kann:
+//
+//    super(Bilder.schlitten());
+//
+// Neue Bilder malst du in der Sprite-Werkstatt auf der Seite (oder lädst dort ein eigenes Bild).
+// Den fertigen Code fügst du hier vor der letzten Klammer } ein.
+class Bilder {
+
+   // Schlitten: 24 × 16 Bildpunkte, je 4 Pixel groß
+   static Bitmap schlitten() {
+      return Pixelbild.malen(new String[] {
+         "........................",
+         "..........yyy...........",
+         "......bwbby.y.......dd..",
+         "......bwbbgyyg.....drrd.",
+         "..pp..wwwwgyyg....drd.d.",
+         "..pyp.bwbbggyg...drd....",
+         "dd.pp.bwbbgyyg..drd.....",
+         "drd............drd......",
+         "drrrrrrrrrrrrrrrrd......",
+         "dyyyyyyyyyyyyyyyyd......",
+         "drrrrrrrrrrrrrrrd.......",
+         ".drrrrrrrrrrrrrd........",
+         "..ddddddddddddd.........",
+         "...k...k....k...k.......",
+         "kkkkkkkkkkkkkkkkkkkkkk..",
+         ".....................kk."
+      }, "r=#c1121f d=#780000 y=#ffd166 k=#3d2b1f g=#2a9d3a b=#4361ee w=#ffffff p=#9d4edd", 4);
+   }
+
+   // Geschenk: 12 × 12 Bildpunkte, je 4 Pixel groß
+   static Bitmap geschenk() {
+      return Pixelbild.malen(new String[] {
+         "...yy..yy...",
+         "..y..yy..y..",
+         "...yyyyyy...",
+         "rrrrryyrrrrr",
+         "rrrrryyrrrrr",
+         "yyyyyyyyyyyy",
+         "rrrrryyrrrrr",
+         "rrrrryyrrrrr",
+         "rrrrryyrrrrr",
+         "rrrrryyrrrrr",
+         "rrrrryyrrrrr",
+         "dddddyyddddd"
+      }, "r=#e63946 d=#a4161a y=#ffd166", 4);
+   }
+
+   // Stern: 11 × 10 Bildpunkte, je 4 Pixel groß
+   static Bitmap stern() {
+      return Pixelbild.malen(new String[] {
+         ".....y.....",
+         "....yyy....",
+         "....yyy....",
+         "yyyyyyyyyyy",
+         ".yyyywyyyy.",
+         "..yyywyyy..",
+         "..yyyyyyy..",
+         ".yyyy.yyyy.",
+         ".yyy...yyy.",
+         "yy.......yy"
+      }, "y=#ffd166 w=#fff7c2", 4);
+   }
+
+   // Kohle: 10 × 8 Bildpunkte, je 4 Pixel groß
+   static Bitmap kohle() {
+      return Pixelbild.malen(new String[] {
+         "...kkkk...",
+         ".kkgkkkkk.",
+         "kkgkkkkkkk",
+         "kgkkkkkgkk",
+         "kkkkkkgkkk",
+         "kkkkkkkkkk",
+         ".kkkkkkkk.",
+         "..kkkkkk.."
+      }, "k=#2b2d42 g=#8d99ae", 4);
+   }
+}
+</script>
+<script type="text/plain" title="Pixelbild.java" data-online-ide="{ 'readOnly': true }">
+// Hilfsklasse (nur lesen, nicht ändern). Sie macht aus Zeilen mit Zeichen ein Bild für ein Sprite.
+//
+//    So benutzt du sie:   super(Bilder.korb());   danach mit moveTo(x, y) an den richtigen Platz
+//
+// Jedes Zeichen einer Zeile ist ein Bildpunkt. Welche Farbe es bekommt, steht in farben,
+// z. B. "r=#d62828 g=#2a9d3a". Ein Punkt (oder ein Zeichen ohne Farbe) bleibt durchsichtig.
+// groesse: So viele Pixel breit und hoch wird jeder Bildpunkt.
+// Größer oder kleiner? Ändere groesse in Bilder.java und nimm nicht scale(…):
+// Zusammen mit mirrorX() verrutscht das Bild sonst.
+class Pixelbild extends Actor {
+
+   private Bitmap vorlage;
+   private int takte = 0;
+
+   private Pixelbild(Bitmap vorlage) {
+      this.vorlage = vorlage;
+   }
+
+   static Bitmap malen(String[] zeilen, String farben, int groesse) {
+      int hoehe = zeilen.length;
+      int breite = 0;
+      for (int y = 0; y < hoehe; y++) {
+         if (zeilen[y].length() > breite) {
+            breite = zeilen[y].length();
+         }
+      }
+      // Das Sprite malt die Vorlage ab. Dafür muss sie ganz im Bild liegen, und zwar links oben in der Ecke:
+      // Nur dort stimmt danach auch der Umriss, mit dem die IDE Berührungen prüft.
+      double links = 0;
+      double oben = 0;
+      World welt = World.getWorld();
+      if (welt != null) {
+         links = welt.getLeft();
+         oben = welt.getTop();
+      }
+      Bitmap bild = new Bitmap(breite * groesse, hoehe * groesse, links, oben, breite * groesse, hoehe * groesse);
+      String[] paare = farben.split(" ");
+      for (int y = 0; y < hoehe; y++) {
+         for (int x = 0; x < zeilen[y].length(); x++) {
+            String zeichen = zeilen[y].substring(x, x + 1);
+            for (int i = 0; i < paare.length; i++) {
+               if (paare[i].startsWith(zeichen + "=")) {
+                  fuellen(bild, x * groesse, y * groesse, groesse, paare[i].substring(2));
+               }
+            }
+         }
+      }
+      new Pixelbild(bild);
+      return bild;
+   }
+
+   private static void fuellen(Bitmap bild, int links, int oben, int groesse, String farbe) {
+      for (int dy = 0; dy < groesse; dy++) {
+         for (int dx = 0; dx < groesse; dx++) {
+            bild.setColor(links + dx, oben + dy, farbe, 1.0);
+         }
+      }
+   }
+
+   // Sobald das Sprite das Bild kopiert hat, räumt sich die Vorlage weg (spätestens nach einer Sekunde).
+   public void act() {
+      takte++;
+      if (takte >= 30 || istKopiert()) {
+         if (!vorlage.isDestroyed()) {
+            vorlage.destroy();
+         }
+         destroy();
+      }
+   }
+
+   // Ist nach der Vorlage schon ein weiteres Grafikobjekt entstanden, das Sprite mit der Kopie?
+   private boolean istKopiert() {
+      World welt = World.getWorld();
+      if (welt == null) {
+         return false;
+      }
+      Shape[] alle = welt.getAllShapes();
+      boolean vorlageGesehen = false;
+      for (int i = 0; i < alle.length; i++) {
+         if (vorlageGesehen) {
+            return true;
+         }
+         if (alle[i] == vorlage) {
+            vorlageGesehen = true;
+         }
+      }
+      return false;
+   }
+}
+</script>
+<script type="text/plain" title="TestBewegung.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.5 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestBewegung {
+
+   @Test
+   void links() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachLinks();
+      Assertions.assertTrue(s.getCenterX() < x, "bewegeNachLinks() soll den Spieler nach links schieben: x wird kleiner.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void rechts() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachRechts();
+      Assertions.assertTrue(s.getCenterX() > x, "bewegeNachRechts() soll den Spieler nach rechts schieben: x wird größer.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void hinUndZurueck() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      s.bewegeNachLinks();
+      s.bewegeNachRechts();
+      Assertions.assertEquals(x, s.getCenterX(), "Einmal links, einmal rechts: Der Spieler soll wieder am selben Platz stehen.");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestGeschenk.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestGeschenk {
+
+   @Test
+   void startetOben() {
+      new World();
+      Geschenk x = new Geschenk();
+      x.stopActing();
+      double y = x.getCenterY();
+      Assertions.assertTrue(y <= 10, "Ein neues Geschenk soll oben am Rand starten (y = 0). Er startet bei y = " + y + ".");
+      Assertions.assertTrue(y >= -60, "Ein neues Geschenk soll oben am Rand starten (y = 0), nicht weit darüber. Er startet bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void startetZufaellig() {
+      new World();
+      double kleinstes = 10000;
+      double groesstes = -10000;
+      for (int i = 0; i < 6; i++) {
+         Geschenk x = new Geschenk();
+         x.stopActing();
+         double wo = x.getCenterX();
+         Assertions.assertTrue(wo >= 40, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         Assertions.assertTrue(wo <= 760, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         if (wo < kleinstes) {
+            kleinstes = wo;
+         }
+         if (wo > groesstes) {
+            groesstes = wo;
+         }
+      }
+      Assertions.assertTrue(groesstes - kleinstes > 30, "Die Geschenke sollen an zufälligen Stellen starten. Sechs Stück starteten alle zwischen x = " + kleinstes + " und x = " + groesstes + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestGeschenkFaellt.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.4 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestGeschenkFaellt {
+
+   // Nach act() meldet getCenterY() manchmal noch den alten Ort (Eigenheit der IDE).
+   // Eine Bewegung um 0 Pixel frischt ihn auf.
+   double yNachAct(Sprite figur) {
+      figur.move(0, 0);
+      return figur.getCenterY();
+   }
+
+   // Die Grafik kennt einen neuen Ort erst nach dem nächsten Bild.
+   void warteAufGrafik(Sprite figur, boolean draussen) {
+      int versuche = 0;
+      while (versuche < 60) {
+         SystemTools.pause(50);
+         versuche++;
+         if (figur.isOutsideView() == draussen) {
+            versuche = 60;
+         }
+      }
+   }
+
+   @Test
+   void faellt() {
+      new World();
+      Geschenk x = new Geschenk();
+      x.stopActing();
+      x.moveTo(400, 200);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y > 200, "Bei jedem act() soll das Geschenk ein Stück nach unten fallen. y war 200, jetzt " + y + ".");
+      Assertions.assertTrue(y < 260, "In einem act() soll das Geschenk nur ein kleines Stück fallen, z. B. 10 Pixel.");
+      World.clear();
+   }
+
+   @Test
+   void gefangen() {
+      new World();
+      new Rectangle(300, 400, 200, 100);   // etwas zum Fangen
+      Geschenk x = new Geschenk();
+      x.stopActing();
+      x.moveTo(400, 440);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Berührt das Geschenk etwas (zum Beispiel den Spieler), soll es wieder oben starten (y = 0). Jetzt ist es bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void verpasst() {
+      new World();
+      Geschenk x = new Geschenk();
+      x.stopActing();
+      x.moveTo(400, 2000);
+      warteAufGrafik(x, true);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Fällt das Geschenk unten aus dem Bild, soll es wieder oben starten (y = 0). Jetzt ist es bei y = " + y + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestSpieler.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestSpieler {
+
+   @Test
+   void spielerIstEinSprite() {
+      new World();
+      Sprite figur = new Spieler();
+      figur.stopActing();
+      Assertions.assertTrue(figur.getWidth() > 10, "Der Spieler soll ein Bild haben, das man sieht.");
+      World.clear();
+   }
+
+   @Test
+   void spielerStehtUnten() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      Assertions.assertTrue(y > 400, "Der Spieler soll unten stehen (y größer als 400). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(y < 580, "Der Spieler soll ganz im Bild stehen (y kleiner als 580). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(x > 200, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      Assertions.assertTrue(x < 600, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      World.clear();
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-Spiel%20Geschenkeregen.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-spiel-weihnachten"></div>
+                <!-- IDE-ENDE spiel-weihnachten -->
+            </template>
+            <template id="ide-weltraum">
+                <!-- IDE-START spiel-weltraum -->
+<div class="java-online" style="width:100%;height:680px" data-java-online="{ 'id': 'j10-spiel-weltraum', 'speed': 1000000, 'withBottomPanel': true, 'withFileList': true, 'withConsole': true, 'withErrorList': true, 'jsonFilename': '10-Spiel Kristalljagd.json', 'enableFileAccess': true, 'enableRunExitStatusAccess': true }">
+<script type="text/plain" title="Hauptprogramm.java">
+// Fang-Spiel „Kristalljagd“: Schritt für Schritt wie im Skript „Programming a Game“.
+// Was zu tun ist, steht auf der Seite. Der Coach unter der IDE zeigt, was schon passt.
+
+// TODO 1: Erzeuge eine Welt (Klasse World), in der die Spielobjekte leben.
+//         Gib ihr eine Hintergrundfarbe, z. B. Color.black
+
+
+// TODO 2.3: Erzeuge ein Spieler-Objekt s1.
+
+
+// TODO 3.3: Erzeuge ein Kristall-Objekt k1.
+</script>
+<script type="text/plain" title="Spieler.java">
+// TODO 2.1: Deklariere die Klasse Spieler. Sie erbt von Sprite (Schlüsselwort extends).
+//           Alles Weitere gehört zwischen ihre geschweiften Klammern.
+
+   // TODO 2.2: Konstruktor Spieler(). Er ruft mit super(…) den Konstruktor von Sprite auf.
+   //           Bild: SpriteLibrary.Space_Shooter_2, Index 4   Position: x = 400, y = 530
+
+   // TODO 2.4: act() wird 30-mal pro Sekunde aufgerufen.
+   //           Taste a: bewegeNachLinks(), Taste d: bewegeNachRechts()
+
+   // TODO 2.5: Methoden bewegeNachLinks() und bewegeNachRechts()
+</script>
+<script type="text/plain" title="Kristall.java">
+// TODO 3.1: Deklariere die Klasse Kristall. Auch sie erbt von Sprite.
+
+   // TODO 3.2: Konstruktor Kristall(). Bild: SpriteLibrary.Plattforms, Index 150
+   //           Start oben (y = 0) an einer zufälligen Stelle: x = Random.randint(50, 750)
+
+   // TODO 3.4: act(): der Kristall fällt nach unten. Wird er gefangen oder fällt er unten aus dem Bild,
+   //           startet er wieder oben an einer zufälligen Stelle.
+</script>
+<script type="text/plain" title="Bilder.java">
+// Eigene Bilder für dieses Spiel. Jede Methode liefert ein Bild, aus dem ein Sprite werden kann:
+//
+//    super(Bilder.ufo());
+//
+// Neue Bilder malst du in der Sprite-Werkstatt auf der Seite (oder lädst dort ein eigenes Bild).
+// Den fertigen Code fügst du hier vor der letzten Klammer } ein.
+class Bilder {
+
+   // Ufo: 16 × 8 Bildpunkte, je 4 Pixel groß
+   static Bitmap ufo() {
+      return Pixelbild.malen(new String[] {
+         "......cccc......",
+         ".....cwccwc.....",
+         ".....cccccc.....",
+         "..gggggggggggg..",
+         ".gggyggyggyggyg.",
+         "gggggggggggggggg",
+         "..dddddddddddd..",
+         "....l..l..l....."
+      }, "c=#90e0ef w=#ffffff g=#6c757d y=#ffd166 d=#343a40 l=#80ffdb", 4);
+   }
+}
+</script>
+<script type="text/plain" title="Pixelbild.java" data-online-ide="{ 'readOnly': true }">
+// Hilfsklasse (nur lesen, nicht ändern). Sie macht aus Zeilen mit Zeichen ein Bild für ein Sprite.
+//
+//    So benutzt du sie:   super(Bilder.korb());   danach mit moveTo(x, y) an den richtigen Platz
+//
+// Jedes Zeichen einer Zeile ist ein Bildpunkt. Welche Farbe es bekommt, steht in farben,
+// z. B. "r=#d62828 g=#2a9d3a". Ein Punkt (oder ein Zeichen ohne Farbe) bleibt durchsichtig.
+// groesse: So viele Pixel breit und hoch wird jeder Bildpunkt.
+// Größer oder kleiner? Ändere groesse in Bilder.java und nimm nicht scale(…):
+// Zusammen mit mirrorX() verrutscht das Bild sonst.
+class Pixelbild extends Actor {
+
+   private Bitmap vorlage;
+   private int takte = 0;
+
+   private Pixelbild(Bitmap vorlage) {
+      this.vorlage = vorlage;
+   }
+
+   static Bitmap malen(String[] zeilen, String farben, int groesse) {
+      int hoehe = zeilen.length;
+      int breite = 0;
+      for (int y = 0; y < hoehe; y++) {
+         if (zeilen[y].length() > breite) {
+            breite = zeilen[y].length();
+         }
+      }
+      // Das Sprite malt die Vorlage ab. Dafür muss sie ganz im Bild liegen, und zwar links oben in der Ecke:
+      // Nur dort stimmt danach auch der Umriss, mit dem die IDE Berührungen prüft.
+      double links = 0;
+      double oben = 0;
+      World welt = World.getWorld();
+      if (welt != null) {
+         links = welt.getLeft();
+         oben = welt.getTop();
+      }
+      Bitmap bild = new Bitmap(breite * groesse, hoehe * groesse, links, oben, breite * groesse, hoehe * groesse);
+      String[] paare = farben.split(" ");
+      for (int y = 0; y < hoehe; y++) {
+         for (int x = 0; x < zeilen[y].length(); x++) {
+            String zeichen = zeilen[y].substring(x, x + 1);
+            for (int i = 0; i < paare.length; i++) {
+               if (paare[i].startsWith(zeichen + "=")) {
+                  fuellen(bild, x * groesse, y * groesse, groesse, paare[i].substring(2));
+               }
+            }
+         }
+      }
+      new Pixelbild(bild);
+      return bild;
+   }
+
+   private static void fuellen(Bitmap bild, int links, int oben, int groesse, String farbe) {
+      for (int dy = 0; dy < groesse; dy++) {
+         for (int dx = 0; dx < groesse; dx++) {
+            bild.setColor(links + dx, oben + dy, farbe, 1.0);
+         }
+      }
+   }
+
+   // Sobald das Sprite das Bild kopiert hat, räumt sich die Vorlage weg (spätestens nach einer Sekunde).
+   public void act() {
+      takte++;
+      if (takte >= 30 || istKopiert()) {
+         if (!vorlage.isDestroyed()) {
+            vorlage.destroy();
+         }
+         destroy();
+      }
+   }
+
+   // Ist nach der Vorlage schon ein weiteres Grafikobjekt entstanden, das Sprite mit der Kopie?
+   private boolean istKopiert() {
+      World welt = World.getWorld();
+      if (welt == null) {
+         return false;
+      }
+      Shape[] alle = welt.getAllShapes();
+      boolean vorlageGesehen = false;
+      for (int i = 0; i < alle.length; i++) {
+         if (vorlageGesehen) {
+            return true;
+         }
+         if (alle[i] == vorlage) {
+            vorlageGesehen = true;
+         }
+      }
+      return false;
+   }
+}
+</script>
+<script type="text/plain" title="TestBewegung.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.5 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestBewegung {
+
+   @Test
+   void links() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachLinks();
+      Assertions.assertTrue(s.getCenterX() < x, "bewegeNachLinks() soll den Spieler nach links schieben: x wird kleiner.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void rechts() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      s.bewegeNachRechts();
+      Assertions.assertTrue(s.getCenterX() > x, "bewegeNachRechts() soll den Spieler nach rechts schieben: x wird größer.");
+      Assertions.assertEquals(y, s.getCenterY(), "Der Spieler soll nur waagrecht laufen: y bleibt gleich.");
+      World.clear();
+   }
+
+   @Test
+   void hinUndZurueck() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      s.bewegeNachLinks();
+      s.bewegeNachRechts();
+      Assertions.assertEquals(x, s.getCenterX(), "Einmal links, einmal rechts: Der Spieler soll wieder am selben Platz stehen.");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestKristall.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestKristall {
+
+   @Test
+   void startetOben() {
+      new World();
+      Kristall x = new Kristall();
+      x.stopActing();
+      double y = x.getCenterY();
+      Assertions.assertTrue(y <= 10, "Ein neuer Kristall soll oben am Rand starten (y = 0). Er startet bei y = " + y + ".");
+      Assertions.assertTrue(y >= -60, "Ein neuer Kristall soll oben am Rand starten (y = 0), nicht weit darüber. Er startet bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void startetZufaellig() {
+      new World();
+      double kleinstes = 10000;
+      double groesstes = -10000;
+      for (int i = 0; i < 6; i++) {
+         Kristall x = new Kristall();
+         x.stopActing();
+         double wo = x.getCenterX();
+         Assertions.assertTrue(wo >= 40, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         Assertions.assertTrue(wo <= 760, "Die Startstelle soll zwischen 50 und 750 liegen, nicht bei x = " + wo + ".");
+         if (wo < kleinstes) {
+            kleinstes = wo;
+         }
+         if (wo > groesstes) {
+            groesstes = wo;
+         }
+      }
+      Assertions.assertTrue(groesstes - kleinstes > 30, "Die Kristalle sollen an zufälligen Stellen starten. Sechs Stück starteten alle zwischen x = " + kleinstes + " und x = " + groesstes + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestKristallFaellt.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 3.4 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestKristallFaellt {
+
+   // Nach act() meldet getCenterY() manchmal noch den alten Ort (Eigenheit der IDE).
+   // Eine Bewegung um 0 Pixel frischt ihn auf.
+   double yNachAct(Sprite figur) {
+      figur.move(0, 0);
+      return figur.getCenterY();
+   }
+
+   // Die Grafik kennt einen neuen Ort erst nach dem nächsten Bild.
+   void warteAufGrafik(Sprite figur, boolean draussen) {
+      int versuche = 0;
+      while (versuche < 60) {
+         SystemTools.pause(50);
+         versuche++;
+         if (figur.isOutsideView() == draussen) {
+            versuche = 60;
+         }
+      }
+   }
+
+   @Test
+   void faellt() {
+      new World();
+      Kristall x = new Kristall();
+      x.stopActing();
+      x.moveTo(400, 200);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y > 200, "Bei jedem act() soll der Kristall ein Stück nach unten fallen. y war 200, jetzt " + y + ".");
+      Assertions.assertTrue(y < 260, "In einem act() soll der Kristall nur ein kleines Stück fallen, z. B. 10 Pixel.");
+      World.clear();
+   }
+
+   @Test
+   void gefangen() {
+      new World();
+      new Rectangle(300, 400, 200, 100);   // etwas zum Fangen
+      Kristall x = new Kristall();
+      x.stopActing();
+      x.moveTo(400, 440);
+      warteAufGrafik(x, false);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Berührt der Kristall etwas (zum Beispiel den Spieler), soll er wieder oben starten (y = 0). Jetzt ist er bei y = " + y + ".");
+      World.clear();
+   }
+
+   @Test
+   void verpasst() {
+      new World();
+      Kristall x = new Kristall();
+      x.stopActing();
+      x.moveTo(400, 2000);
+      warteAufGrafik(x, true);
+      x.act();
+      double y = yNachAct(x);
+      Assertions.assertTrue(y < 20, "Fällt der Kristall unten aus dem Bild, soll er wieder oben starten (y = 0). Jetzt ist er bei y = " + y + ".");
+      World.clear();
+   }
+}
+</script>
+<script type="text/plain" title="TestSpieler.java" data-online-ide="{ 'readOnly': true }">
+// Tests zu TODO 2.2 (nur lesen, nicht ändern).
+// Ist hier etwas rot, fehlt in deinem Code noch etwas oder es heißt anders.
+class TestSpieler {
+
+   @Test
+   void spielerIstEinSprite() {
+      new World();
+      Sprite figur = new Spieler();
+      figur.stopActing();
+      Assertions.assertTrue(figur.getWidth() > 10, "Der Spieler soll ein Bild haben, das man sieht.");
+      World.clear();
+   }
+
+   @Test
+   void spielerStehtUnten() {
+      new World();
+      Spieler s = new Spieler();
+      s.stopActing();
+      double x = s.getCenterX();
+      double y = s.getCenterY();
+      Assertions.assertTrue(y > 400, "Der Spieler soll unten stehen (y größer als 400). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(y < 580, "Der Spieler soll ganz im Bild stehen (y kleiner als 580). Er steht bei y = " + y + ".");
+      Assertions.assertTrue(x > 200, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      Assertions.assertTrue(x < 600, "Der Spieler soll ungefähr in der Mitte starten (x = 400). Er steht bei x = " + x + ".");
+      World.clear();
+   }
+}
+</script>
+</div>
+<div class="ide-downloads"><a href="Online-IDE/10-Spiel%20Kristalljagd.json" download>⬇️ Projekt als Datei</a></div>
+<div class="coach2" data-coach2="j10-spiel-weltraum"></div>
+                <!-- IDE-ENDE spiel-weltraum -->
+            </template>
+            <script>
+                (function () {
+                    var w = document.documentElement.getAttribute('data-spiel'), t = document.getElementById('ide-' + w);
+                    if (t) document.getElementById('ide-platz').appendChild(t.content.cloneNode(true));
+                })();
+            </script>
+
+            <!-- ================================================================ Werkstatt -->
+            <section id="werkstatt" class="phase investigate">
+                <div class="phase-head"><span class="phase-icon">🎨</span><h2>Sprite-Werkstatt<small>Eigene Grafiken malen oder laden, als Code für hier oder als PNG für die große IDE</small></h2></div>
+                <div class="phase-body">
+                    <p>Ein Pixelbild besteht aus Zeilen mit Zeichen: Jedes Zeichen ist ein Bildpunkt, ein Punkt <code>.</code> bleibt durchsichtig. Welche Farbe ein Zeichen bekommt, steht dahinter, etwa <code>"r=#d62828 g=#2a9d3a"</code>. Hier malst du so ein Bild, oder du lädst ein eigenes Bild. Es wird verkleinert, der Hintergrund wird entfernt und die Farben werden zusammengefasst. Alles passiert nur in deinem Browser, nichts wird hochgeladen.</p>
+                    <div data-werkstatt></div>
+                    <div class="sp-zwei mt-3">
+                        <div class="konzept">
+                            <h4>💻 Bild hier in die IDE bringen</h4>
+                            <ol>
+                                <li>Name eingeben (klein, ohne Umlaute, z. B. <code>herz</code>) und <em>„Java-Code kopieren“</em>.</li>
+                                <li>In der IDE <code>Bilder.java</code> öffnen und den Code vor der letzten Klammer <code>}</code> einfügen.</li>
+                                <li>Im Konstruktor deiner Klasse: <code>super(Bilder.herz());</code> und darunter <code>moveTo(x, y);</code></li>
+                            </ol>
+                        </div>
+                        <div class="konzept">
+                            <h4>🖥️ Bild in die große IDE bringen</h4>
+                            <ol>
+                                <li><em>„PNG herunterladen“</em>. Das Bild ist schon in der richtigen Größe und durchsichtig.</li>
+                                <li>In der großen IDE <em>Sprites → Spritesheet ergänzen …</em> (neuere Fassung: <em>Eigene Bilder hochladen</em>). Sinnvollen Namen wählen, z. B. <code>Herz</code>, ab Index 1. <strong>Speichern</strong> nicht vergessen.</li>
+                                <li>Im Konstruktor: <code>super(x, y, SpriteLibrary.Herz, 1);</code></li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="tipp"><strong>Fremde Bilder?</strong> Nimm am besten selbst gemalte Bilder. Bilder aus dem Internet dürfen nur ins Spiel, wenn die Lizenz das erlaubt (z. B. CC0). Für eigene Bilder brauchst du keinen fremden Konverter und keine Website zum Freistellen: Das macht die Werkstatt.</div>
+                </div>
+            </section>
+
+            <!-- ================================================================ Große IDE -->
+            <section id="gross" class="phase note">
+                <div class="phase-head"><span class="phase-icon">🖥️</span><h2>Parallel in der großen Online-IDE<small>Mit Schul-Login, wie im Skript</small></h2></div>
+                <div class="phase-body">
+                    <p>Du kannst genauso gut in der großen Online-IDE arbeiten, zum Beispiel weil dort deine eigenen Sprites liegen oder weil du lieber im Vollbild programmierst. Lass diese Seite daneben offen: Die Schritte, das Koordinatensystem und die Werkstatt brauchst du weiter.</p>
+                    <ol class="aufgaben">
+                        <li>Melde dich mit den Zugangsdaten an, die du von deiner Lehrkraft bekommen hast.</li>
+                        <li><strong>Mit Projekt:</strong> Lade <a data-g-href="json" href="Online-IDE/10-Spiel%20Apfelernte.json" download>das Projekt <span data-g="titel">Apfelernte</span> (JSON)</a> herunter und importiere es in der Workspace-Liste (Rechtsklick → Importieren). Es enthält alle Dateien mit den TODOs und die Tests. <strong>Ohne Projekt:</strong> Lege wie im Skript einen neuen Workspace und die Dateien selbst an, dann kopiere die Dateien <code>Pixelbild.java</code> und <code>Bilder.java</code> aus der IDE dieser Seite dazu.</li>
+                        <li>Die Tests laufen dort genauso (Testrunner). Den Coach gibt es nur hier auf der Seite.</li>
+                        <li>Hochgeladene Bilder (<code>SpriteLibrary.Korb</code> usw.) gibt es nur in deinem Workspace der großen IDE. Bringst du so ein Projekt hierher, kennt diese IDE die Bilder nicht. Dann nimm hier ein Bild aus <code>Bilder.java</code>.</li>
+                        <li>Hier weiterarbeiten: In der großen IDE den Workspace als Datei exportieren und hier über das Diskettensymbol der IDE-Leiste laden.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ================================================================ Lehrkräfte -->
+            <section id="lehrkraft" class="mt-4 mb-4 lehrkraft">
+                <div class="chapter-header">
+                    <span class="chapter-number">Hintergrund</span>
+                    <h2>Für Lehrkräfte</h2>
+                </div>
+                <details>
+                    <summary><strong>Idee, Ablauf, Technik</strong></summary>
+                    <h4 class="mt-2">Einordnung</h4>
+                    <p>Übungsprojekt zum Lernbereich „Objektorientierte Modellierung und Programmierung“ der Jahrgangsstufe 10 (NTG): Vererbung von einer vorgegebenen Klasse (<code>extends Sprite</code>), Konstruktor mit <code>super(…)</code>, Überschreiben von <code>act()</code>, eigene Methoden, bedingte Anweisungen, Zufall. Passt nach Station 2.0.2 (Vererbung). Der Stolperstein bei den Boni (<code>collidesWithAnyShape()</code> trifft auch den Text) führt zu Station 2.1 (Referenzen), wo das Fangspiel „Sterne fangen“ genau das löst.</p>
+                    <p>Die Seite folgt dem Skript „Programming a Game: The Apple Collector“ (gleiche Schrittnummern). Das Skript selbst liegt nicht auf der Seite. Die drei Spiele unterscheiden sich nur in Namen und Bildern, Tests und TODOs sind gleich. So können Schüler:innen nach Vorliebe wählen, und die Klasse bespricht trotzdem dieselben Schritte.</p>
+                    <h4>Tests und Coach</h4>
+                    <p>Je Projekt vier Testdateien (nur lesbar): <code>TestSpieler</code> (2.2: Sprite mit Bild, steht unten), <code>TestBewegung</code> (2.5: links, rechts, hin und zurück), <code>Test&lt;Fall&gt;</code> (3.2: startet oben, zufällig) und <code>Test&lt;Fall&gt;Faellt</code> (3.4: fällt, gefangen, verpasst). Jede Datei wartet nur auf ihre eigene Klasse, man kann also auch springen. Tastensteuerung lässt sich nicht testen: Dort prüft der Coach nur den Code. Die Boni haben keine Tests, der Coach erkennt Punkte, Leben, Tempo, weitere Objekte und eigene Bilder am Code.</p>
+                    <h4>Eigene Bilder in der eingebetteten IDE</h4>
+                    <p>Hochgeladene Spritesheets liegen auf dem Server der großen Online-IDE und kommen bei einem JSON-Export nicht mit. Deshalb enthält jedes Projekt die Hilfsklasse <code>Pixelbild</code> (nur lesbar): Sie malt Pixel-Zeilen aus <code>Bilder.java</code> in eine <code>Bitmap</code>, aus der <code>new Sprite(Shape)</code> bzw. <code>super(bild)</code> ein Sprite macht. Gemessene Eigenheiten der IDE (Dezember 2026): Die Vorlage muss ganz sichtbar und links oben in der Welt liegen, sonst bleibt das Sprite leer oder der Umriss für Berührungen verrutscht. Die Vorlage räumt sich danach selbst weg, sobald das Sprite existiert (ein unsichtbarer Hilfs-Actor). <code>scale(…)</code> zusammen mit <code>mirrorX()</code> verzerrt solche Sprites, deshalb wird die Größe in <code>Bilder.java</code> eingestellt. Die Werkstatt erzeugt denselben Code und eine passende PNG-Datei für die große IDE.</p>
+                    <p>Weitere Eigenheit: Nach einem von Hand aufgerufenen <code>act()</code> meldet <code>getCenterY()</code> manchmal den alten Ort. Die Tests frischen ihn mit <code>move(0, 0)</code> auf. Im laufenden Spiel spielt das keine Rolle. <code>void act()</code> ohne <code>public</code> (wie im Bild des Skripts) funktioniert in der Online-IDE, in echtem Java wäre es ein Fehler. Die Lösungen nutzen <code>public void act()</code>.</p>
+                    <h4>Wer das Projekt früher schon geöffnet hatte</h4>
+                    <p>… sieht den eigenen alten Stand, bis „Code Reset“ gedrückt wird (der eigene Code geht dabei verloren).</p>
+                </details>
+                <details class="mt-2">
+                    <summary><strong>Projekte als Datei: Ausgangsstand und Lösung (JSON)</strong></summary>
+                    <p class="mt-2">In der Online-IDE über die Workspace-Liste importieren. Beide Fassungen enthalten die Tests. Die Lösung umfasst Schritt 1 bis 3.5 und das Spiegeln, keine weiteren Boni.</p>
+                    <table>
+                        <tr><th>Spiel</th><th>Ausgangsstand</th><th>Lösung</th></tr>
+                        <tr><td>🍎 Apfelernte</td><td><a class="btn btn-tex btn-sm" href="Online-IDE/10-Spiel%20Apfelernte.json" download>Apfelernte</a></td><td><a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2010-Spiel%20Apfelernte.json" download>Apfelernte</a></td></tr>
+                        <tr><td>🎄 Geschenkeregen</td><td><a class="btn btn-tex btn-sm" href="Online-IDE/10-Spiel%20Geschenkeregen.json" download>Geschenkeregen</a></td><td><a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2010-Spiel%20Geschenkeregen.json" download>Geschenkeregen</a></td></tr>
+                        <tr><td>🚀 Kristalljagd</td><td><a class="btn btn-tex btn-sm" href="Online-IDE/10-Spiel%20Kristalljagd.json" download>Kristalljagd</a></td><td><a class="btn btn-tex btn-sm" href="Online-IDE/LSG%2010-Spiel%20Kristalljagd.json" download>Kristalljagd</a></td></tr>
+                    </table>
+                </details>
+            </section>
+
+            <div class="station-nav">
+                <a class="btn btn-outline" href="2-0-2-vererbung.html">← 2.0.2 Vererbung</a>
+                <a class="btn btn-primary" href="2-1-referenzen.html">Weiter: 2.1 Referenzen →</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 edu-mrh.de · <a href="https://edu-mrh.de/impressum.html#lizenz">CC BY-NC-SA 4.0</a> | <a href="https://edu-mrh.de/impressum.html">Impressum</a> | <a href="https://edu-mrh.de/datenschutz.html">Datenschutz</a> · Bilder der Sprite-Bibliothek: Online-IDE von Martin Pabst · Pixelbilder: selbst gezeichnet</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -16,7 +16,7 @@
  * Regeln je Projekt
  *   { titel, testdatei: 'XTest.java' oder testdateien: ['TestA.java', 'TestB.java'] (je TODO eine; siehe unten), klassen: ['Kasse.java', …] (Dateien für die Strukturprüfung, Standard: alle mit einer Klasse),
  *     schritte: [{ nr: '1', titel, ziel, zusatz: true,
- *                  code:  [{ t: 'Text', ok: c => true|false }],      c = Kontext, siehe kontext()
+ *                  code:  [{ t: 'Text', ok: c => true|false }],      c = Kontext, siehe kontext() (c.dateien: Namen aller Dateien)
  *                  tests: [['methodenname', 'Text', c => 'Hinweis' | ['Stufe 1', 'Stufe 2', { code: '…' }]]],
  *                  erledigt: c => bool,                              statt tests (z. B. „dreimal gestartet“)
  *                  hilfen: ['Stufe 1', 'Stufe 2', { code: '…' }] }], wenn nichts anderes zutrifft
@@ -27,7 +27,8 @@
  *     absturz: [{ muster: RegExp, text: (m, a, c) => … }],           zu Laufzeitfehlern, a = { text, datei, zeile }
  *     fehlerGewollt: ['Hauptprogramm.java'],                         Compilerfehler dort sperren die Testknöpfe nicht (z. B. Zugriffsrechte)
  *     beiStillstand: c => {}, stillstand: ['Hinweis'],              wenn sekundenlang kein Thread mehr läuft (Verklemmung, vergessenes Wecken)
- *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist' }
+ *     nachLauf: (c, lauf) => {}, abschluss: 'Text, wenn alles grün ist',
+ *     dauerlauf: true }                                              Spiele: langes Laufen ist gewollt, keine Warnung „läuft schon sehr lange“
  *
  * testdateien: Die IDE führt Tests auch dann aus, wenn ANDERE Testdateien noch nicht übersetzen (gemessen 2026-12-10). Mit einer
  * Testdatei je TODO dürfen Klassen und Methoden, die erst noch geschrieben werden, in den Tests schon vorkommen: Platzhalter sind
@@ -234,11 +235,15 @@
         function liesFehler() {
             const tab = ideDiv && ideDiv.querySelector('.jo_errorsTab'), liste = [];
             let datei = '';
+            // Aufbau der Fehlerliste: ältere Fassung der IDE mit .jo_linecolumn und „Fehler: …“ im Text, neuere (ab Dez. 2026) mit
+            // .jo_error-filenameText (daneben Zähl-Knöpfe), .jo_error-position „[Zeile/Spalte]“ und der Art in .jo_error_category
             if (tab) tab.querySelectorAll('.jo_error-filename, .jo_error-line').forEach(e => {
-                if (e.classList.contains('jo_error-filename')) { datei = e.textContent.replace(/ /g, ' ').trim(); return; }
-                const t = e.querySelector('.jo_error-text'), text = (t || e).textContent.trim(), zc = e.querySelectorAll('.jo_linecolumn');
-                if (!/^Fehler/.test(text)) return;
-                liste.push({ datei, zeile: zc[0] ? +zc[0].textContent : 0, text: text.replace(/^Fehler:\s*/, '') });
+                if (e.classList.contains('jo_error-filename')) { datei = (e.querySelector('.jo_error-filenameText') || e).textContent.replace(/ /g, ' ').trim(); return; }
+                const t = e.querySelector('.jo_error-text'), art = e.querySelector('.jo_error_category'), zc = e.querySelectorAll('.jo_linecolumn'), pos = e.querySelector('.jo_error-position');
+                const text = (t || e).textContent.trim();
+                if (!(art ? /^Fehler/.test(art.textContent.trim()) : /^Fehler/.test(text))) return;
+                const m = pos && /\[(\d+)/.exec(pos.textContent);
+                liste.push({ datei, zeile: zc[0] ? +zc[0].textContent : m ? +m[1] : 0, text: text.replace(/^Fehler:\s*/, '') });
             });
             return liste;
         }
@@ -271,7 +276,7 @@
         // ---------- Kontext für die Regeln ----------
         function kontext() {
             return {
-                datei: n => dateien[n] || '', code: n => rein(dateien[n]), tests: tests || {}, lauf, gelaufen, lange, still, fehler: eigene(), wartend: wartend(),
+                datei: n => dateien[n] || '', code: n => rein(dateien[n]), dateien: Object.keys(dateien), tests: tests || {}, lauf, gelaufen, lange, still, fehler: eigene(), wartend: wartend(),
                 // Rumpf bzw. Kopf einer Methode, z. B. c.rumpf('Kasse.java', 'kassieren')
                 rumpf(n, name) {
                     const c = rein(dateien[n]), m = new RegExp('\\b' + name + '\\s*\\([^()]*\\)\\s*\\{').exec(c);
@@ -323,7 +328,7 @@
             if (liste.length) return liste;
             if (still) (R.muster || []).forEach(m => { const t = pruefe(m.wenn, c); if (t) liste.push({ art: 'warnung', titel: 'Alles steht still. ' + m.titel, hilfen: typeof m.hilfen === 'function' ? m.hilfen(c) : m.hilfen, datei: t.datei, zeile: t.zeile }); });
             if (still) liste.push({ art: 'warnung', titel: 'Nichts geht mehr: Alle Threads stehen still', hilfen: (R.stillstand || []).concat(['Seit einigen Sekunden arbeitet kein Thread mehr. Wahrscheinlich warten alle aufeinander oder darauf, geweckt zu werden. Halte das Programm mit dem Quadrat ■ an.', 'Frage dich für jeden Thread: Worauf wartet er, und wer müsste ihn wecken oder etwas freigeben?']) });
-            else if (lange) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
+            else if (lange && !R.dauerlauf) liste.push({ art: 'warnung', titel: 'Das Programm läuft schon sehr lange', hilfen: ['Wartet ein Thread auf etwas, das nie passiert? Oder endet eine Schleife nicht? Halte das Programm mit dem Quadrat ■ an.'] });
             if (lauf && lauf.exception && lauf.stand !== JSON.stringify(dateien)) lauf.exception = null;      // Code seitdem geändert
             if (lauf && lauf.exception && !(lauf.testlauf && mehrere)) liste.push({ art: 'fehler', datei: lauf.exception.datei, zeile: lauf.exception.zeile, titel: 'Absturz' + (lauf.exception.zeile ? ' in ' + lauf.exception.datei + ', Zeile ' + lauf.exception.zeile : '') + ': ' + lauf.exception.text, hilfen: absturzText(lauf.exception, c) || [/null/.test(lauf.exception.text) ? 'Eine Variable verweist hier auf kein Objekt (null). Welche ist es, und wo hätte sie einen Wert bekommen sollen?' : 'Schau dir die Zeile an: Welche Werte haben die Variablen dort gerade?'] });
             (R.muster || []).filter(m => !m.schritt || m.schritt === s.nr).forEach(m => {
